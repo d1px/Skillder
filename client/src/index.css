@@ -1,31 +1,652 @@
-/* Phase 0 minimal tokens — the full design-system port to Tailwind v4 lands in Phase 1. */
-:root {
+@import 'tailwindcss';
+
+/*
+ * Skillder design system — ported 1:1 from design-prototype/styles.css.
+ *
+ * Architecture:
+ *  1. Raw CSS variables keep the prototype's exact names and flip with
+ *     [data-theme] — this is the single source of truth for both themes.
+ *  2. `@theme inline` maps those variables onto Tailwind v4 tokens, which
+ *     generates the utility classes (bg-primary-500, shadow-glow, …) without
+ *     freezing a single theme's values into the utilities.
+ *  3. `@utility` blocks port the prototype's signature effects (gradients,
+ *     float, shimmer, reveal-on-scroll) as first-class utilities.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ========================================================================
+   1. RAW THEME VARIABLES (prototype-faithful)
+   ======================================================================== */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Primary — Electric Violet */
+  --color-primary-50: #f4f1ff;
+  --color-primary-100: #e8e1ff;
+  --color-primary-200: #d1c2ff;
+  --color-primary-300: #b098ff;
+  --color-primary-400: #8e6bff;
+  --color-primary-500: #6e45f2;
+  --color-primary-600: #5b30dc;
+  --color-primary-700: #4621b8;
+  --color-primary-800: #321890;
+  --color-primary-900: #1f0f66;
+
+  /* Secondary — Warm Coral */
+  --color-secondary-50: #fff4f1;
+  --color-secondary-100: #ffe3dc;
+  --color-secondary-200: #ffc6b8;
+  --color-secondary-300: #ff9c85;
+  --color-secondary-400: #ff7860;
+  --color-secondary-500: #fb5e40;
+  --color-secondary-600: #e04222;
+  --color-secondary-700: #b12f15;
+
+  /* Accent — Mint */
+  --color-accent-400: #34d7a8;
+  --color-accent-500: #14b987;
+
+  /* Neutrals */
   --color-bg: #faf9f7;
   --color-surface: #ffffff;
+  --color-surface-2: #f4f2ee;
   --color-ink: #14132b;
+  --color-ink-2: #2b2a47;
   --color-muted: #6b6a86;
+  --color-muted-2: #9a99b0;
   --color-border: #e9e6e1;
+  --color-border-strong: #d8d4cc;
+
+  /* Semantic */
   --color-success: #14b987;
   --color-success-bg: #dff8ee;
-  --color-error: #e5484d;
-  --color-error-bg: #fde2e4;
+  --color-success-fg: #0b7a57;
   --color-warning: #e49b17;
   --color-warning-bg: #fff3d6;
+  --color-warning-fg: #8a5a0a;
+  --color-error: #e5484d;
+  --color-error-bg: #fde2e4;
+  --color-error-fg: #b12028;
+  --color-info: #3b82f6;
+  --color-info-bg: #ddebff;
+  --color-info-fg: #1b4fbf;
+
+  /* Category tones */
+  --cat-tech-bg: #e8e1ff;
+  --cat-tech-fg: #4621b8;
+  --cat-language-bg: #ddebff;
+  --cat-language-fg: #1b4fbf;
+  --cat-creative-bg: #ffe3dc;
+  --cat-creative-fg: #b12f15;
+  --cat-music-bg: #fff3d6;
+  --cat-music-fg: #8a5a0a;
+  --cat-fitness-bg: #dff8ee;
+  --cat-fitness-fg: #0b7a57;
+  --cat-cooking-bg: #fde2e4;
+  --cat-cooking-fg: #b12028;
+  --cat-business-bg: #e5e4f6;
+  --cat-business-fg: #322f6e;
+  --cat-academic-bg: #e3efea;
+  --cat-academic-fg: #1f5b45;
+
+  /* Stars */
+  --color-star: #f5b528;
+  --color-star-empty: #e5e1d8;
+
+  /* Gradients */
   --gradient-primary: linear-gradient(135deg, #6e45f2 0%, #b65ee3 50%, #fb5e40 100%);
+  --gradient-soft: linear-gradient(135deg, #f4f1ff 0%, #fff4f1 100%);
+  --gradient-mesh:
+    radial-gradient(at 20% 10%, #6e45f2 0%, transparent 50%),
+    radial-gradient(at 90% 20%, #fb5e40 0%, transparent 45%),
+    radial-gradient(at 60% 90%, #34d7a8 0%, transparent 45%);
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(20, 19, 43, 0.04);
+  --shadow-sm: 0 2px 6px rgba(20, 19, 43, 0.05), 0 1px 2px rgba(20, 19, 43, 0.04);
   --shadow-md: 0 6px 18px rgba(20, 19, 43, 0.07), 0 2px 4px rgba(20, 19, 43, 0.04);
+  --shadow-lg: 0 18px 40px rgba(20, 19, 43, 0.1), 0 4px 12px rgba(20, 19, 43, 0.05);
+  --shadow-glow: 0 12px 30px -8px rgba(110, 69, 242, 0.45);
+  --shadow-glow-strong: 0 18px 38px -8px rgba(110, 69, 242, 0.6);
+  --shadow-glow-coral: 0 12px 30px -8px rgba(251, 94, 64, 0.45);
+
+  /* Effects */
+  --focus-ring: #e8e1ff;
+  --nav-blur-bg: rgba(250, 249, 247, 0.78);
+  --skel-base: #eceae5;
+  --skel-hi: #f5f3ef;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Primary — brightened for contrast on dark */
+  --color-primary-50: #1a1340;
+  --color-primary-100: #251a5c;
+  --color-primary-200: #34247e;
+  --color-primary-300: #5a40c2;
+  --color-primary-400: #7c5bff;
+  --color-primary-500: #9577ff;
+  --color-primary-600: #b098ff;
+  --color-primary-700: #c9b7ff;
+  --color-primary-800: #e0d2ff;
+  --color-primary-900: #f0e8ff;
+
+  --color-secondary-50: #2a1411;
+  --color-secondary-100: #3d1f18;
+  --color-secondary-200: #5c2e22;
+  --color-secondary-300: #b14e36;
+  --color-secondary-400: #ff7860;
+  --color-secondary-500: #ff8870;
+  --color-secondary-600: #ffa68f;
+  --color-secondary-700: #ffc6b5;
+
+  --color-accent-400: #4de4b8;
+  --color-accent-500: #34d7a8;
+
+  --color-bg: #0b0a1a;
+  --color-surface: #15132a;
+  --color-surface-2: #1e1b38;
+  --color-ink: #f4f2fa;
+  --color-ink-2: #d8d4e8;
+  --color-muted: #9892b5;
+  --color-muted-2: #6e688a;
+  --color-border: #28253f;
+  --color-border-strong: #3a3658;
+
+  --color-success: #34d7a8;
+  --color-success-bg: #102e25;
+  --color-success-fg: #4de4b8;
+  --color-warning: #f5b528;
+  --color-warning-bg: #2e2410;
+  --color-warning-fg: #f5b528;
+  --color-error: #ff7177;
+  --color-error-bg: #2e1418;
+  --color-error-fg: #ff9ca0;
+  --color-info: #60a5fa;
+  --color-info-bg: #102240;
+  --color-info-fg: #93c5fd;
+
+  --cat-tech-bg: #251a5c;
+  --cat-tech-fg: #c9b7ff;
+  --cat-language-bg: #102240;
+  --cat-language-fg: #93c5fd;
+  --cat-creative-bg: #3d1f18;
+  --cat-creative-fg: #ffb298;
+  --cat-music-bg: #2e2410;
+  --cat-music-fg: #f5b528;
+  --cat-fitness-bg: #102e25;
+  --cat-fitness-fg: #4de4b8;
+  --cat-cooking-bg: #2e1418;
+  --cat-cooking-fg: #ff9ca0;
+  --cat-business-bg: #1f1d3f;
+  --cat-business-fg: #b7b3e5;
+  --cat-academic-bg: #112720;
+  --cat-academic-fg: #7dd3b0;
+
+  --color-star-empty: #3a3658;
+
+  --gradient-soft: linear-gradient(135deg, #1a1340 0%, #2a1411 100%);
+  --gradient-mesh:
+    radial-gradient(at 20% 10%, #6e45f2 0%, transparent 55%),
+    radial-gradient(at 90% 20%, #fb5e40 0%, transparent 50%),
+    radial-gradient(at 60% 90%, #14b987 0%, transparent 50%);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 12px 30px -8px rgba(149, 119, 255, 0.55);
+  --shadow-glow-strong: 0 18px 38px -8px rgba(149, 119, 255, 0.7);
+  --shadow-glow-coral: 0 12px 30px -8px rgba(255, 136, 112, 0.45);
+
+  --focus-ring: rgba(149, 119, 255, 0.18);
+  --nav-blur-bg: rgba(11, 10, 26, 0.72);
+  --skel-base: #1e1b38;
+  --skel-hi: #2a2748;
+}
+
+/* ========================================================================
+   2. TAILWIND TOKENS
+   ======================================================================== */
+
+/* Static tokens — same in both themes, emitted as CSS variables. */
+@theme {
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-pill: 999px;
 }
 
-* {
-  box-sizing: border-box;
+/* Theme-dependent tokens — `inline` bakes var() references into utilities
+   so the generated classes follow [data-theme] automatically. */
+@theme inline {
+  --color-canvas: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-muted: var(--color-muted);
+  --color-muted-2: var(--color-muted-2);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+
+  --color-primary-50: var(--color-primary-50);
+  --color-primary-100: var(--color-primary-100);
+  --color-primary-200: var(--color-primary-200);
+  --color-primary-300: var(--color-primary-300);
+  --color-primary-400: var(--color-primary-400);
+  --color-primary-500: var(--color-primary-500);
+  --color-primary-600: var(--color-primary-600);
+  --color-primary-700: var(--color-primary-700);
+  --color-primary-800: var(--color-primary-800);
+  --color-primary-900: var(--color-primary-900);
+
+  --color-secondary-50: var(--color-secondary-50);
+  --color-secondary-100: var(--color-secondary-100);
+  --color-secondary-200: var(--color-secondary-200);
+  --color-secondary-300: var(--color-secondary-300);
+  --color-secondary-400: var(--color-secondary-400);
+  --color-secondary-500: var(--color-secondary-500);
+  --color-secondary-600: var(--color-secondary-600);
+  --color-secondary-700: var(--color-secondary-700);
+
+  --color-accent-400: var(--color-accent-400);
+  --color-accent-500: var(--color-accent-500);
+
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-success-fg: var(--color-success-fg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-fg: var(--color-warning-fg);
+  --color-error: var(--color-error);
+  --color-error-bg: var(--color-error-bg);
+  --color-error-fg: var(--color-error-fg);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+  --color-info-fg: var(--color-info-fg);
+
+  --color-cat-tech-bg: var(--cat-tech-bg);
+  --color-cat-tech-fg: var(--cat-tech-fg);
+  --color-cat-language-bg: var(--cat-language-bg);
+  --color-cat-language-fg: var(--cat-language-fg);
+  --color-cat-creative-bg: var(--cat-creative-bg);
+  --color-cat-creative-fg: var(--cat-creative-fg);
+  --color-cat-music-bg: var(--cat-music-bg);
+  --color-cat-music-fg: var(--cat-music-fg);
+  --color-cat-fitness-bg: var(--cat-fitness-bg);
+  --color-cat-fitness-fg: var(--cat-fitness-fg);
+  --color-cat-cooking-bg: var(--cat-cooking-bg);
+  --color-cat-cooking-fg: var(--cat-cooking-fg);
+  --color-cat-business-bg: var(--cat-business-bg);
+  --color-cat-business-fg: var(--cat-business-fg);
+  --color-cat-academic-bg: var(--cat-academic-bg);
+  --color-cat-academic-fg: var(--cat-academic-fg);
+
+  --color-star: var(--color-star);
+  --color-star-empty: var(--color-star-empty);
+  --color-focus-ring: var(--focus-ring);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-glow: var(--shadow-glow);
+  --shadow-glow-strong: var(--shadow-glow-strong);
+  --shadow-glow-coral: var(--shadow-glow-coral);
 }
 
-body {
-  margin: 0;
-  font-family: var(--font-body);
-  background: var(--color-bg);
-  color: var(--color-ink);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+/* ========================================================================
+   3. BASE
+   ======================================================================== */
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted-2);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ========================================================================
+   4. SIGNATURE UTILITIES
+   ======================================================================== */
+
+@utility bg-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+
+@utility bg-gradient-soft {
+  background-image: var(--gradient-soft);
+}
+
+@utility bg-gradient-mesh {
+  background-image: var(--gradient-mesh);
+}
+
+/* Animated gradient headline text */
+@utility text-gradient {
+  background: linear-gradient(90deg, #6e45f2, #b65ee3, #fb5e40, #b65ee3, #6e45f2);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 7s linear infinite;
+}
+
+/* Floating hero chips — set --d (delay) and --r (rotate) via inline style */
+@utility float {
+  animation: floaty-scale 6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+@utility fade-up {
+  animation: fade-up 0.5s ease both;
+}
+
+@utility page-in {
+  animation: page-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility marquee-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+@utility pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-success);
+  animation: pulse-dot 2s ease-out infinite;
+}
+
+@utility swap-rotate {
+  animation: swap-spin 5s ease-in-out infinite;
+}
+
+/* Skeleton shimmer */
+@utility skel {
+  background: linear-gradient(
+    90deg,
+    var(--skel-base) 0%,
+    var(--skel-hi) 50%,
+    var(--skel-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+
+/* Sticky navbar blur */
+@utility nav-blur {
+  background: var(--nav-blur-bg);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+}
+
+/* Page container: 1240px, 24px gutters (16px on mobile) */
+@utility container-page {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @variant sm {
+    padding-inline: 24px;
+  }
+}
+
+/* Prototype-styled native checkbox */
+@utility checkbox {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+
+  &:checked {
+    background-color: var(--color-primary-500);
+    border-color: var(--color-primary-500);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'><path d='M13.5 4.5L6 12L2.5 8.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-size: 14px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}
+
+/* ========================================================================
+   5. REVEAL-ON-SCROLL SYSTEM (toggled by the useReveal hook)
+   ======================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: opacity, transform;
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 {
+  transition-delay: 0.08s;
+}
+.reveal-delay-2 {
+  transition-delay: 0.16s;
+}
+.reveal-delay-3 {
+  transition-delay: 0.24s;
+}
+.reveal-delay-4 {
+  transition-delay: 0.32s;
+}
+.reveal-delay-5 {
+  transition-delay: 0.4s;
+}
+
+.stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.stagger.in-view > *:nth-child(1) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.05s;
+}
+.stagger.in-view > *:nth-child(2) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+.stagger.in-view > *:nth-child(3) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+}
+.stagger.in-view > *:nth-child(4) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.2s;
+}
+.stagger.in-view > *:nth-child(5) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s;
+}
+.stagger.in-view > *:nth-child(6) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.3s;
+}
+.stagger.in-view > *:nth-child(7) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.35s;
+}
+.stagger.in-view > *:nth-child(8) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.4s;
+}
+
+/* ========================================================================
+   6. KEYFRAMES
+   ======================================================================== */
+
+@keyframes floaty-scale {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg)) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg)) scale(1.03);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 185, 135, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(20, 185, 135, 0);
+  }
+}
+
+@keyframes swap-spin {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes gradient-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+/* ========================================================================
+   7. REDUCED MOTION
+   ======================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.05s !important;
+  }
+  .reveal,
+  .stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

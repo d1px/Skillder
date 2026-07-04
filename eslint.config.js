@@ -63,6 +63,14 @@ export default tseslint.config(
     },
   },
   {
+    // shadcn convention: ui primitives export their cva variant objects
+    // (buttonVariants, …) next to the component, which trips this rule.
+    files: ['client/src/components/ui/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
     files: ['**/*.js'],
     ...tseslint.configs.disableTypeChecked,
   },
