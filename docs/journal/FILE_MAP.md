@@ -50,19 +50,68 @@ part of the app.)
 
 ## client — `@skillder/client`
 
-| File                 | What / why                                                                                                                          |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `package.json`       | Client deps (React 19, TanStack Query) + scripts.                                                                                   |
-| `tsconfig.json`      | Solution-style config that just references the two below (matches the official Vite template; makes typed ESLint work).             |
-| `tsconfig.app.json`  | Browser code config (`src/`): DOM libs, react-jsx.                                                                                  |
-| `tsconfig.node.json` | Node-side config for `vite.config.ts` only.                                                                                         |
-| `vite.config.ts`     | Vite + React plugin; proxies `/api` → `:4000` so dev is same-origin (no CORS, cookies behave like production).                      |
-| `.env.example`       | Client env template (`VITE_PROXY_TARGET`).                                                                                          |
-| `index.html`         | HTML shell: fonts (Plus Jakarta Sans + Inter, same as the design prototype), favicon, root div.                                     |
-| `public/favicon.svg` | Skillder mark — gradient rounded square + lightning bolt, drawn from the prototype's gradient tokens.                               |
-| `src/main.tsx`       | Entry: React root + `QueryClientProvider`.                                                                                          |
-| `src/App.tsx`        | Phase-0 status splash: queries `/api/health` (typed by `@skillder/shared`), renders API/DB chips with loading/error/success states. |
-| `src/index.css`      | Minimal subset of the design tokens (full Tailwind v4 port is Phase 1).                                                             |
+| File                 | What / why                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`       | Client deps (React 19, TanStack Query) + scripts.                                                                                                                                                                         |
+| `tsconfig.json`      | Solution-style config that just references the two below (matches the official Vite template; makes typed ESLint work).                                                                                                   |
+| `tsconfig.app.json`  | Browser code config (`src/`): DOM libs, react-jsx.                                                                                                                                                                        |
+| `tsconfig.node.json` | Node-side config for `vite.config.ts` only.                                                                                                                                                                               |
+| `vite.config.ts`     | Vite + React plugin; proxies `/api` → `:4000` so dev is same-origin (no CORS, cookies behave like production).                                                                                                            |
+| `.env.example`       | Client env template (`VITE_PROXY_TARGET`).                                                                                                                                                                                |
+| `index.html`         | HTML shell: fonts (Plus Jakarta Sans + Inter), favicon, root div, and the pre-paint theme script that prevents dark-mode FOUC.                                                                                            |
+| `public/favicon.svg` | Skillder mark — gradient rounded square + lightning bolt, drawn from the prototype's gradient tokens.                                                                                                                     |
+| `components.json`    | shadcn/ui CLI config (aliases, css entry) so `pnpm dlx shadcn add <component>` drops Radix parts into `components/ui/`.                                                                                                   |
+| `src/main.tsx`       | Entry: React root → Providers → RouterProvider.                                                                                                                                                                           |
+| `src/index.css`      | **The design system.** Raw theme variables (light+dark, ported 1:1 from the prototype), Tailwind v4 `@theme` token mapping, base styles, signature utilities (gradients, float, skel, reveal), keyframes, reduced-motion. |
+
+### client / src/app
+
+| File            | What / why                                                                           |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `providers.tsx` | All context providers in one place (TanStack Query for now; auth/socket join later). |
+| `router.tsx`    | React Router v7 route table: `/` (status splash), `/design` (reference page).        |
+
+### client / src/components/ui — primitives
+
+| File              | What / why                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `button.tsx`      | CVA-variant Button (primary gradient w/ shine sweep, solid, secondary, ghost × 5 sizes) with `asChild` via Radix Slot.                                                  |
+| `card.tsx`        | Surface card; `hover` prop adds the lift + violet border effect.                                                                                                        |
+| `badge.tsx`       | Base Badge + CategoryBadge (8 tones), StatusBadge (exchange lifecycle), FormatBadge (Online/In-Person/Both), WantBadge. Exports `ExchangeStatus`/`SessionFormat` types. |
+| `avatar.tsx`      | Initials-on-gradient avatar with optional double ring; photos replace it in the profile phase.                                                                          |
+| `star-rating.tsx` | 1–5 stars, read-only or interactive (`onChange`), optional numeric value.                                                                                               |
+| `input.tsx`       | 44px text field with theme-aware violet focus ring.                                                                                                                     |
+| `skeleton.tsx`    | Shimmer placeholder built on the `.skel` utility.                                                                                                                       |
+
+### client / src/components — composites
+
+| File                     | What / why                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `logo.tsx`               | Skillder mark: gradient zap tile + wordmark (sizes, white-on-dark option).           |
+| `theme-toggle.tsx`       | Sliding sun/moon switch bound to the Zustand theme store ('app' and 'pub' variants). |
+| `search-bar.tsx`         | Icon + borderless input + clear + gradient submit (md/lg).                           |
+| `stats-card.tsx`         | KPI card (icon tile, value, label, trend badge) in 5 tones — dashboard + admin.      |
+| `empty-state.tsx`        | Dashed-border empty state with gradient icon tile and optional action.               |
+| `user-profile-mini.tsx`  | Avatar + name + rating + city inline block; exports the `MiniUser` type.             |
+| `reveal.tsx`             | Reveal-on-scroll wrapper (single or staggered children) over `useReveal`.            |
+| `skill-listing-card.tsx` | The signature browse-grid listing card (badges, owner, "looking for", request CTA).  |
+
+### client / src/features
+
+| File                                   | What / why                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `home/home-page.tsx`                   | Status splash (API/DB health chips) restyled with the token system.                                     |
+| `design-system/design-system-page.tsx` | `/design` — living reference: swatches, gradients, type scale, geometry, all components in both themes. |
+| `design-system/demo-data.ts`           | Sample users/listing for the reference page only (mirrors prototype mock data).                         |
+
+### client / src/lib · hooks · stores
+
+| File                    | What / why                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/utils.ts`          | `cn()` — clsx + tailwind-merge, the class-combining helper every component uses.                                                      |
+| `lib/categories.ts`     | The 8-category taxonomy (ids, names, icons, literal tone classes — Tailwind can't see dynamic class names) + avatar gradient palette. |
+| `hooks/use-reveal.ts`   | IntersectionObserver hook that adds `.in-view` once; respects reduced motion.                                                         |
+| `stores/theme-store.ts` | Persisted Zustand store owning light/dark; applies `data-theme` to `<html>`; contract shared with the index.html pre-paint script.    |
 
 ## docker
 
@@ -79,7 +128,8 @@ part of the app.)
 
 ## docs
 
-| File                        | What / why                                                                                     |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `journal/01-scaffolding.md` | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As. |
-| `journal/FILE_MAP.md`       | This file.                                                                                     |
+| File                          | What / why                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `journal/01-scaffolding.md`   | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                             |
+| `journal/02-design-system.md` | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As. |
+| `journal/FILE_MAP.md`         | This file.                                                                                                                 |
