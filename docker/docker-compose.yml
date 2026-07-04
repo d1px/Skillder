@@ -1,0 +1,54 @@
+# Dev stack: API with hot reload + MongoDB + Mailpit (SMTP catcher).
+# Run from the repo root:  pnpm compose        (full stack)
+#                          pnpm dev:infra      (mongo + mailpit only, API on host)
+name: skillder
+
+services:
+  mongo:
+    image: mongo:8.0
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    ports:
+      - '1025:1025' # SMTP — the server sends mail here
+      - '8025:8025' # Web UI — read caught emails at http://localhost:8025
+
+  server:
+    build:
+      context: ..
+      dockerfile: docker/server.dev.Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: '4000'
+      MONGO_URI: mongodb://mongo:27017/skillder
+      CLIENT_ORIGIN: http://localhost:5173
+      LOG_LEVEL: debug
+    ports:
+      - '4000:4000'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      # Bind-mount the repo for hot reload, but keep node_modules in named
+      # volumes so Linux-built binaries never clash with macOS/Windows ones.
+      - ..:/app
+      - root-node-modules:/app/node_modules
+      - server-node-modules:/app/server/node_modules
+      - client-node-modules:/app/client/node_modules
+      - shared-node-modules:/app/packages/shared/node_modules
+
+volumes:
+  mongo-data:
+  root-node-modules:
+  server-node-modules:
+  client-node-modules:
+  shared-node-modules:
