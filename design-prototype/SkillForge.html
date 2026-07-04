@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillForge — Trade Skills. Grow Together.</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Responsive helpers used across pages */
+    .hide-mobile { display: inherit; }
+    .show-mobile { display: none; }
+
+    @media (max-width: 880px) {
+      .hide-mobile { display: none !important; }
+      .show-mobile { display: inline-flex !important; }
+      .hero-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
+      .hero-grid > div:last-child { display: none; }
+      .browse-layout { flex-direction: column !important; }
+      .browse-layout > .hide-mobile + div { width: 100% !important; }
+      .detail-grid { grid-template-columns: 1fr !important; }
+      .detail-side { position: static !important; }
+      .auth-grid { grid-template-columns: 1fr !important; }
+      .auth-grid > div:first-child { min-height: 320px !important; padding: 32px !important; }
+      .auth-grid > div:last-child { padding: 32px !important; }
+      .footer-grid { grid-template-columns: 1fr 1fr !important; }
+      .app-sidebar { display: none !important; }
+      .app-main { padding: 24px !important; }
+      .admin-grid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 540px) {
+      .footer-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Data + components -->
+  <script src="data.js"></script>
+  <script type="text/babel" data-presets="react" src="components.jsx"></script>
+
+  <!-- Pages -->
+  <script type="text/babel" data-presets="react" src="pages/design-system.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages/landing.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages/browse.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages/detail.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages/dashboard.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages/admin.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages/auth.jsx"></script>
+
+  <!-- App -->
+  <script type="text/babel" data-presets="react" src="app.jsx"></script>
+</body>
+</html>

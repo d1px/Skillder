@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+*.tsbuildinfo
+
+# Environment — never commit real env files
+.env
+.env.*
+!.env.example
+
+# Test artifacts
+coverage/
+
+# Logs
+*.log
+pino-debug.log
+
+# Uploads (local disk fallback for dev)
+server/uploads/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local tool state
