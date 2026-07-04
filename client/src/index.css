@@ -1,0 +1,31 @@
+/* Phase 0 minimal tokens — the full design-system port to Tailwind v4 lands in Phase 1. */
+:root {
+  --color-bg: #faf9f7;
+  --color-surface: #ffffff;
+  --color-ink: #14132b;
+  --color-muted: #6b6a86;
+  --color-border: #e9e6e1;
+  --color-success: #14b987;
+  --color-success-bg: #dff8ee;
+  --color-error: #e5484d;
+  --color-error-bg: #fde2e4;
+  --color-warning: #e49b17;
+  --color-warning-bg: #fff3d6;
+  --gradient-primary: linear-gradient(135deg, #6e45f2 0%, #b65ee3 50%, #fb5e40 100%);
+  --shadow-md: 0 6px 18px rgba(20, 19, 43, 0.07), 0 2px 4px rgba(20, 19, 43, 0.04);
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
