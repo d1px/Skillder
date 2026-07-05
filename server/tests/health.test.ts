@@ -12,7 +12,9 @@ describe('GET /api/health', () => {
 
     expect(res.status).toBe(200);
     expect(body).toMatchObject({ success: true, message: 'OK', error: null });
-    expect(body.data).toMatchObject({ status: 'up', db: 'disconnected' });
+    // The shared test setup connects mongoose to an in-memory MongoDB,
+    // so a healthy test run reports a connected database.
+    expect(body.data).toMatchObject({ status: 'up', db: 'connected' });
     expect(typeof body.data?.uptime).toBe('number');
   });
 });
