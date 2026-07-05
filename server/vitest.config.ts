@@ -7,6 +7,8 @@ export default defineConfig({
     setupFiles: ['tests/setup.ts'],
     env: {
       NODE_ENV: 'test',
+      // Keep test uploads away from the real dev uploads dir.
+      UPLOAD_DIR: 'test-uploads',
     },
     // First run downloads the mongod binary for mongodb-memory-server.
     hookTimeout: 120_000,
