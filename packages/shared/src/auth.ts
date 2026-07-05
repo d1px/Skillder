@@ -34,6 +34,9 @@ export interface AuthUser {
   email: string;
   role: UserRole;
   isPremium: boolean;
+  /** Gates the app shell: false → the client routes to /onboarding. */
+  onboardingCompleted: boolean;
+  avatarUrl: string | null;
   createdAt: string;
 }
 
