@@ -1,12 +1,13 @@
 import { type ApiEnvelope, type HealthStatus } from '@skillder/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Palette } from 'lucide-react';
+import { LogIn, Palette } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/stores/auth-store';
 
 const fetchHealth = async (): Promise<HealthStatus> => {
   const res = await fetch('/api/health');
@@ -40,6 +41,7 @@ const StatusChip = ({ label, value, tone }: { label: string; value: string; tone
 
 /** Temporary landing: proves the client ↔ API ↔ DB wiring end to end. */
 const HomePage = () => {
+  const isAuthenticated = useAuthStore((s) => s.status === 'authenticated');
   const { data, isPending, isError } = useQuery({
     queryKey: ['health'],
     queryFn: fetchHealth,
@@ -66,13 +68,19 @@ const HomePage = () => {
           <ThemeToggle />
         </div>
         <p className="m-0 text-[15px] leading-normal text-muted">
-          Swipe. Match. Trade skills. — Phase 1: the design system is in. Auth and the swipe deck
-          arrive next.
+          Swipe. Match. Trade skills. — Phase 2: auth is live. Onboarding and the swipe deck arrive
+          next.
         </p>
         <div className="flex flex-col gap-2">
           <StatusChip label="API" value={apiChip.value} tone={apiChip.tone} />
           <StatusChip label="Database" value={dbChip.value} tone={dbChip.tone} />
         </div>
+        <Button asChild>
+          <Link to={isAuthenticated ? '/app' : '/auth'}>
+            <LogIn size={16} aria-hidden />
+            {isAuthenticated ? 'Open your dashboard' : 'Log in / Sign up'}
+          </Link>
+        </Button>
         <Button asChild variant="secondary">
           <Link to="/design">
             <Palette size={16} aria-hidden />

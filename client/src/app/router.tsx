@@ -1,14 +1,28 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Outlet } from 'react-router';
+import { BootSplash } from '@/components/boot-splash';
+import { AuthPage } from '@/features/auth/auth-page';
+import { RequireAuth } from '@/features/auth/require-auth';
+import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { DesignSystemPage } from '@/features/design-system/design-system-page';
 import { HomePage } from '@/features/home/home-page';
+import { ensureSession } from '@/lib/api';
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <HomePage />,
-  },
-  {
-    path: '/design',
-    element: <DesignSystemPage />,
+    element: <Outlet />,
+    // Runs before the first render: restores the session from the refresh
+    // cookie (or settles on "guest"), so guards never flicker or misfire.
+    loader: () => ensureSession().then(() => null),
+    hydrateFallbackElement: <BootSplash />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'design', element: <DesignSystemPage /> },
+      { path: 'auth', element: <AuthPage /> },
+      {
+        element: <RequireAuth />,
+        children: [{ path: 'app', element: <DashboardPage /> }],
+      },
+    ],
   },
 ]);
