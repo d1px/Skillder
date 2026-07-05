@@ -1,0 +1,45 @@
+import { z } from 'zod';
+// `import type` (not inline `{ type … }`) so the statement is fully erased at
+// compile time — avoids a runtime circular import with index.ts's re-export.
+import type { UserRole } from './index.js';
+
+/**
+ * Auth request schemas — the single source of truth for what the API accepts.
+ * The server validates requests with them (validate middleware) and the client
+ * wires them into react-hook-form resolvers, so both sides always agree on
+ * what "valid" means.
+ */
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Name needs at least 2 characters').max(80, 'Name is too long'),
+  email: z.email('Enter a valid email address').max(254).toLowerCase(),
+  password: z
+    .string()
+    .min(8, 'Password needs at least 8 characters')
+    .max(128, 'Password is too long'),
+});
+
+export const loginSchema = z.object({
+  email: z.email('Enter a valid email address').max(254).toLowerCase(),
+  password: z.string().min(1, 'Enter your password').max(128),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+
+/** The user object the API sends to clients — never includes the password hash. */
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isPremium: boolean;
+  createdAt: string;
+}
+
+/** Payload of POST /api/auth/register, /login and /refresh. */
+export interface AuthResponse {
+  user: AuthUser;
+  /** Short-lived JWT — kept in memory on the client, never in storage. */
+  accessToken: string;
+}

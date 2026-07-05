@@ -30,3 +30,5 @@ export interface HealthStatus {
   db: 'connected' | 'disconnected';
   timestamp: string;
 }
+
+export * from './auth.js';
