@@ -54,6 +54,8 @@ describe('LoginForm', () => {
         email: 'maya@skillder.app',
         role: 'user',
         isPremium: false,
+        onboardingCompleted: true,
+        avatarUrl: null,
         createdAt: new Date().toISOString(),
       },
       accessToken: 'test-access-token',

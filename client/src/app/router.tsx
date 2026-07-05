@@ -2,9 +2,11 @@ import { createBrowserRouter, Outlet } from 'react-router';
 import { BootSplash } from '@/components/boot-splash';
 import { AuthPage } from '@/features/auth/auth-page';
 import { RequireAuth } from '@/features/auth/require-auth';
+import { RequireOnboarded } from '@/features/auth/require-onboarded';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { DesignSystemPage } from '@/features/design-system/design-system-page';
 import { HomePage } from '@/features/home/home-page';
+import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import { ensureSession } from '@/lib/api';
 
 export const router = createBrowserRouter([
@@ -21,7 +23,13 @@ export const router = createBrowserRouter([
       { path: 'auth', element: <AuthPage /> },
       {
         element: <RequireAuth />,
-        children: [{ path: 'app', element: <DashboardPage /> }],
+        children: [
+          { path: 'onboarding', element: <OnboardingPage /> },
+          {
+            element: <RequireOnboarded />,
+            children: [{ path: 'app', element: <DashboardPage /> }],
+          },
+        ],
       },
     ],
   },
