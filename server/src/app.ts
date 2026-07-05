@@ -9,6 +9,8 @@ import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { sanitizeInput } from './middleware/sanitize.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
+import { usersRouter } from './routes/user.routes.js';
+import { uploadDir } from './services/upload.service.js';
 
 /**
  * Builds the Express app without binding a port or touching the database,
@@ -35,6 +37,11 @@ export const createApp = (): Express => {
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/users', usersRouter);
+
+  // Local-disk avatars (dev fallback). With Cloudinary configured, avatar
+  // URLs are absolute and this mount simply never matches.
+  app.use('/uploads', express.static(uploadDir, { dotfiles: 'deny', maxAge: '7d' }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

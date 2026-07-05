@@ -18,8 +18,9 @@ coverage/
 *.log
 pino-debug.log
 
-# Uploads (local disk fallback for dev)
+# Uploads (local disk fallback for dev + test artifacts)
 server/uploads/
+server/test-uploads/
 
 # OS / editor noise
 .DS_Store

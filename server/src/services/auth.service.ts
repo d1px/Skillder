@@ -12,6 +12,7 @@ import {
   refreshTokenExpiry,
   signAccessToken,
 } from './token.service.js';
+import { toAuthUser } from './user.service.js';
 
 export interface AuthResult {
   user: AuthUser;
@@ -19,15 +20,6 @@ export interface AuthResult {
   /** Raw refresh token — the controller puts it in the cookie; it is never stored raw. */
   refreshToken: string;
 }
-
-const toAuthUser = (user: UserDocument): AuthUser => ({
-  id: user.id as string,
-  name: user.name,
-  email: user.email,
-  role: user.role,
-  isPremium: user.isPremium,
-  createdAt: user.createdAt.toISOString(),
-});
 
 /** Issues a fresh access token + refresh token, persisting only the refresh hash. */
 const issueTokens = async (user: UserDocument, familyId: string): Promise<AuthResult> => {

@@ -30,6 +30,14 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   /** bcrypt cost factor. 12 ≈ 250ms per hash — slow for attackers, fine for logins. */
   BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
+
+  /**
+   * Cloudinary connection string (cloudinary://key:secret@cloud). When unset,
+   * avatar uploads fall back to local disk under UPLOAD_DIR.
+   */
+  CLOUDINARY_URL: z.string().startsWith('cloudinary://').optional(),
+  /** Local-disk fallback directory for uploads, relative to the server cwd. */
+  UPLOAD_DIR: z.string().min(1).default('uploads'),
 });
 
 const parsed = envSchema.safeParse(process.env);
