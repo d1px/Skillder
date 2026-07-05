@@ -13,6 +13,8 @@ interface AuthState {
    */
   accessToken: string | null;
   setSession: (user: AuthUser, accessToken: string) => void;
+  /** Sync identity fields after profile changes (e.g. onboarding completed, new avatar). */
+  updateUser: (user: AuthUser) => void;
   clearSession: () => void;
 }
 
@@ -21,5 +23,6 @@ export const useAuthStore = create<AuthState>()((set) => ({
   user: null,
   accessToken: null,
   setSession: (user, accessToken) => set({ user, accessToken, status: 'authenticated' }),
+  updateUser: (user) => set({ user }),
   clearSession: () => set({ user: null, accessToken: null, status: 'guest' }),
 }));

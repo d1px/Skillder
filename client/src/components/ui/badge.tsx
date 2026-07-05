@@ -1,3 +1,4 @@
+import { type SessionFormat } from '@skillder/shared';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
   ArrowDownUp,
@@ -81,7 +82,9 @@ const StatusBadge = ({ status, className, size, ...props }: StatusBadgeProps) =>
 
 /* ---------------------------------------------------------------- */
 
-export type SessionFormat = 'Online' | 'In-Person' | 'Both';
+// Canonical union lives in the shared API contract; re-exported here so UI
+// consumers keep one import site.
+export type { SessionFormat };
 
 const FORMAT_ICON: Record<SessionFormat, LucideIcon> = {
   Online: Wifi,

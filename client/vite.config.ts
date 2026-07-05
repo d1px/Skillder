@@ -19,6 +19,11 @@ export default defineConfig({
         target: process.env.VITE_PROXY_TARGET ?? 'http://localhost:4000',
         changeOrigin: true,
       },
+      // Local-disk avatars in dev
+      '/uploads': {
+        target: process.env.VITE_PROXY_TARGET ?? 'http://localhost:4000',
+        changeOrigin: true,
+      },
     },
   },
 });

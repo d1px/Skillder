@@ -1,3 +1,4 @@
+import { CATEGORY_IDS, type CategoryId } from '@skillder/shared';
 import {
   Briefcase,
   ChefHat,
@@ -11,24 +12,13 @@ import {
 } from 'lucide-react';
 
 /**
- * The 8-category skill taxonomy from the design prototype. The server seed
- * uses the same ids; this module owns everything presentational about them.
+ * Presentational metadata for the canonical taxonomy (ids live in
+ * @skillder/shared — the same enum the API validates against).
  *
  * Tone classes are written out literally (never template-built) so the
  * Tailwind compiler can see and generate them.
  */
-export const CATEGORY_IDS = [
-  'tech',
-  'language',
-  'creative',
-  'music',
-  'fitness',
-  'cooking',
-  'business',
-  'academic',
-] as const;
-
-export type CategoryId = (typeof CATEGORY_IDS)[number];
+export { CATEGORY_IDS, type CategoryId };
 
 export interface CategoryMeta {
   id: CategoryId;
