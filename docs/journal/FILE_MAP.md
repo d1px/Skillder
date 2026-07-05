@@ -21,12 +21,13 @@ part of the app.)
 
 ## packages/shared — `@skillder/shared`
 
-| File            | What / why                                                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package.json`  | Internal package manifest: `main`/`types` point at raw TS source (no build step — consumers compile it).                                       |
-| `tsconfig.json` | Typecheck config for the package on its own.                                                                                                   |
-| `src/index.ts`  | The API contract: `ApiEnvelope<T>`, `ApiErrorShape`, `USER_ROLES`/`UserRole`, `HealthStatus`. Imported by both apps so they can't drift apart. |
-| `src/auth.ts`   | Auth contract: `registerSchema`/`loginSchema` (Zod — validated by the server AND wired into client forms), `AuthUser`, `AuthResponse`.         |
+| File             | What / why                                                                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`   | Internal package manifest: `main`/`types` point at raw TS source (no build step — consumers compile it).                                                                          |
+| `tsconfig.json`  | Typecheck config for the package on its own.                                                                                                                                      |
+| `src/index.ts`   | The API contract: `ApiEnvelope<T>`, `ApiErrorShape`, `USER_ROLES`/`UserRole`, `HealthStatus`. Imported by both apps so they can't drift apart.                                    |
+| `src/auth.ts`    | Auth contract: `registerSchema`/`loginSchema` (Zod — validated by the server AND wired into client forms), `AuthUser` (incl. `onboardingCompleted`, `avatarUrl`), `AuthResponse`. |
+| `src/profile.ts` | Canonical taxonomy (categories, proficiency, formats, availability) + skill/preferences schemas, `updateProfileSchema` (partial PATCH), `UserProfile` DTO.                        |
 
 ## server — `@skillder/server`
 
@@ -47,7 +48,13 @@ part of the app.)
 | `src/controllers/auth.controller.ts` | Thin HTTP layer: validated body → service → cookie + envelope. No business logic.                                                                                                |
 | `src/services/auth.service.ts`       | The auth business logic: register (409 on dup, bcrypt 12), login (uniform 401), refresh **rotation with family reuse detection**, logout, me.                                    |
 | `src/services/token.service.ts`      | Access JWT sign/verify, opaque refresh token generation + sha256 hashing, cookie options (`httpOnly`, `SameSite=Strict`, `Path=/api/auth`).                                      |
-| `src/models/user.model.ts`           | User schema: unique email, `passwordHash` with `select: false`, role enum, `isPremium` flag.                                                                                     |
+| `src/models/user.model.ts`           | User schema: identity (unique email, hidden `passwordHash`, role, `isPremium`) + profile (bio, city, avatar, skills subdocs, preferences, `onboardingCompleted`).                |
+| `src/services/user.service.ts`       | Profile logic: DTO mappers (`toAuthUser`/`toUserProfile`), partial updates, server-side onboarding completeness check, avatar replace-then-cleanup.                              |
+| `src/services/upload.service.ts`     | Env-gated storage: Cloudinary (512² face crop) when configured, disk + `/uploads` otherwise. Server-generated filenames only.                                                    |
+| `src/controllers/user.controller.ts` | Thin HTTP layer for `/api/users/me` (get/patch/avatar/onboarding).                                                                                                               |
+| `src/routes/user.routes.ts`          | `/api/users` router — all routes behind `requireAuth`; avatar via Multer.                                                                                                        |
+| `src/middleware/upload.ts`           | Multer 2 memory storage: 5MB cap, JPEG/PNG/WebP allow-list.                                                                                                                      |
+| `tests/users.test.ts`                | Profile API suite: defaults, partial updates, validation limits, privilege-escalation stripping, completeness rules, upload accept/reject/serve.                                 |
 | `src/models/refresh-token.model.ts`  | One doc per issued refresh token: hash (never raw), `familyId` for reuse detection, TTL index self-cleans expired docs.                                                          |
 | `src/middleware/auth.ts`             | `requireAuth` (Bearer verify → `req.user`; expired vs invalid distinguished) and `requireRole` (403 gate).                                                                       |
 | `src/middleware/validate.ts`         | Zod validation middleware — every route's inputs parse through a schema or 400 with per-field details.                                                                           |
@@ -97,6 +104,9 @@ part of the app.)
 | `star-rating.tsx` | 1–5 stars, read-only or interactive (`onChange`), optional numeric value.                                                                                               |
 | `input.tsx`       | 44px text field with theme-aware violet focus ring.                                                                                                                     |
 | `skeleton.tsx`    | Shimmer placeholder built on the `.skel` utility.                                                                                                                       |
+| `textarea.tsx`    | Multiline sibling of Input — same border/focus treatment.                                                                                                               |
+| `select.tsx`      | Styled native select with chevron (accessible for free).                                                                                                                |
+| `segmented.tsx`   | Pill-track radio group (session format picker, browse filters later).                                                                                                   |
 
 ### client / src/components — composites
 
@@ -113,18 +123,22 @@ part of the app.)
 
 ### client / src/features
 
-| File                                        | What / why                                                                                                             |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `home/home-page.tsx`                        | Status splash (API/DB health chips) + auth-aware CTA.                                                                  |
-| `design-system/design-system-page.tsx`      | `/design` — living reference: swatches, gradients, type scale, geometry, all components in both themes.                |
-| `design-system/demo-data.ts`                | Sample users/listing for the reference page only (mirrors prototype mock data).                                        |
-| `auth/api.ts`                               | login/register/logout requests; logout clears the store even if the network call fails.                                |
-| `auth/login-form.tsx` / `register-form.tsx` | react-hook-form + the SHARED Zod schemas (register extends with confirm/terms client-side); server errors in a banner. |
-| `auth/auth-page.tsx`                        | Split-screen /auth: showcase left, form card right, login/signup toggle (prototype port).                              |
-| `auth/auth-showcase.tsx`                    | Decorative mesh panel: floating skill chips, teach/learn glass cards, copy per mode.                                   |
-| `auth/require-auth.tsx`                     | Route guard: guests → /auth with return-to state. Session already settled by the root loader.                          |
-| `auth/login-form.test.tsx`                  | RTL: validation messages, successful submit → store + onSuccess, 401 banner.                                           |
-| `dashboard/dashboard-page.tsx`              | Guarded /app placeholder: session card + logout. The real dashboard replaces it in later phases.                       |
+| File                                        | What / why                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `home/home-page.tsx`                        | Status splash (API/DB health chips) + auth-aware CTA.                                                                                            |
+| `design-system/design-system-page.tsx`      | `/design` — living reference: swatches, gradients, type scale, geometry, all components in both themes.                                          |
+| `design-system/demo-data.ts`                | Sample users/listing for the reference page only (mirrors prototype mock data).                                                                  |
+| `auth/api.ts`                               | login/register/logout requests; logout clears the store even if the network call fails.                                                          |
+| `auth/login-form.tsx` / `register-form.tsx` | react-hook-form + the SHARED Zod schemas (register extends with confirm/terms client-side); server errors in a banner.                           |
+| `auth/auth-page.tsx`                        | Split-screen /auth: showcase left, form card right, login/signup toggle (prototype port).                                                        |
+| `auth/auth-showcase.tsx`                    | Decorative mesh panel: floating skill chips, teach/learn glass cards, copy per mode.                                                             |
+| `auth/require-auth.tsx`                     | Route guard: guests → /auth with return-to state. Session already settled by the root loader.                                                    |
+| `auth/require-onboarded.tsx`                | Second gate: authenticated but un-onboarded users → /onboarding (flag rides on AuthUser — zero extra requests).                                  |
+| `auth/login-form.test.tsx`                  | RTL: validation messages, successful submit → store + onSuccess, 401 banner.                                                                     |
+| `profile/api.ts`                            | `/users/me` requests + `useMe()` query; every profile response also syncs the auth store.                                                        |
+| `onboarding/onboarding-page.tsx`            | 5-step wizard shell: progress bar, back button, step routing, completed-user bounce.                                                             |
+| `onboarding/steps/*`                        | basics (city/bio), photo (upload preview or skip), skills ×2 (chips; offered collects proficiency), preferences (format + availability, finish). |
+| `dashboard/dashboard-page.tsx`              | Guarded /app: the onboarded profile (avatar, bio, skills, preferences) with loading/error states. Discovery replaces it later.                   |
 
 ### client / src/lib · hooks · stores
 
@@ -155,9 +169,10 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 
 ## docs
 
-| File                          | What / why                                                                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `journal/01-scaffolding.md`   | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                               |
-| `journal/02-design-system.md` | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.   |
-| `journal/03-auth.md`          | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As. |
-| `journal/FILE_MAP.md`         | This file.                                                                                                                   |
+| File                                | What / why                                                                                                                             |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `journal/01-scaffolding.md`         | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                                         |
+| `journal/02-design-system.md`       | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.             |
+| `journal/03-auth.md`                | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As.           |
+| `journal/04-profiles-onboarding.md` | Phase 3 journal: one shared taxonomy, partial PATCH design, server-side completion checks, upload safety, guard chain, interview Q&As. |
+| `journal/FILE_MAP.md`               | This file.                                                                                                                             |
