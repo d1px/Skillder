@@ -3,6 +3,12 @@ import { z } from 'zod';
 
 config({ quiet: true });
 
+/**
+ * Dev-only fallback so `pnpm dev` works without a .env file. The guard below
+ * kills the process if this ever reaches production.
+ */
+const DEV_ACCESS_SECRET = 'skillder-dev-access-secret-change-me-in-production!!';
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // 4000, not 5000 — macOS AirPlay Receiver (ControlCenter) squats on 5000
@@ -11,6 +17,19 @@ const envSchema = z.object({
   MONGO_URI: z.string().min(1).default('mongodb://localhost:27017/skillder'),
   CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+
+  /** Signs the 15-minute access JWTs. Min 32 chars of entropy. */
+  JWT_ACCESS_SECRET: z.string().min(32).default(DEV_ACCESS_SECRET),
+  /** Access token lifetime in seconds (default 15 minutes). */
+  ACCESS_TOKEN_TTL_SEC: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15 * 60),
+  /** Refresh token lifetime in days (default 7). */
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  /** bcrypt cost factor. 12 ≈ 250ms per hash — slow for attackers, fine for logins. */
+  BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -27,3 +46,8 @@ export const env = parsed.data;
 export const isDev = env.NODE_ENV === 'development';
 export const isTest = env.NODE_ENV === 'test';
 export const isProd = env.NODE_ENV === 'production';
+
+if (isProd && env.JWT_ACCESS_SECRET === DEV_ACCESS_SECRET) {
+  process.stderr.write('JWT_ACCESS_SECRET must be set to a real secret in production.\n');
+  process.exit(1);
+}

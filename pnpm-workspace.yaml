@@ -7,3 +7,4 @@ packages:
 # safety). Only the packages listed here may run them.
 onlyBuiltDependencies:
   - esbuild
+  - bcrypt
