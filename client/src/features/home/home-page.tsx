@@ -1,6 +1,6 @@
 import { type ApiEnvelope, type HealthStatus } from '@skillder/shared';
 import { useQuery } from '@tanstack/react-query';
-import { LogIn, Palette } from 'lucide-react';
+import { LogIn, Palette, Search } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -79,6 +79,12 @@ const HomePage = () => {
           <Link to={isAuthenticated ? '/app' : '/auth'}>
             <LogIn size={16} aria-hidden />
             {isAuthenticated ? 'Open your dashboard' : 'Log in / Sign up'}
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link to="/browse">
+            <Search size={16} aria-hidden />
+            Browse skill listings
           </Link>
         </Button>
         <Button asChild variant="secondary">

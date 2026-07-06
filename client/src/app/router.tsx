@@ -6,6 +6,8 @@ import { RequireOnboarded } from '@/features/auth/require-onboarded';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { DesignSystemPage } from '@/features/design-system/design-system-page';
 import { HomePage } from '@/features/home/home-page';
+import { BrowsePage } from '@/features/listings/browse-page';
+import { ListingDetailPage } from '@/features/listings/listing-detail-page';
 import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import { ensureSession } from '@/lib/api';
 
@@ -21,6 +23,8 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'design', element: <DesignSystemPage /> },
       { path: 'auth', element: <AuthPage /> },
+      { path: 'browse', element: <BrowsePage /> },
+      { path: 'listings/:id', element: <ListingDetailPage /> },
       {
         element: <RequireAuth />,
         children: [
