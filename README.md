@@ -30,7 +30,24 @@ pnpm --filter @skillder/client dev   # terminal 2 — app on :5173
 # 3b. …or infra in Docker, both apps on the host
 pnpm dev:infra
 pnpm dev
+
+# No Docker? Boot an ephemeral MongoDB instead of `pnpm dev:infra`:
+pnpm --filter @skillder/server dev:db
+
+# 4. Populate demo data (users, listings)
+pnpm seed
 ```
+
+## Demo accounts
+
+`pnpm seed` creates the prototype cast plus these documented accounts
+(password for every seeded account: **`skillder123`**):
+
+| Email                  | Role / plan  |
+| ---------------------- | ------------ |
+| `admin@skillder.app`   | Admin        |
+| `user@skillder.app`    | Free user    |
+| `premium@skillder.app` | Premium user |
 
 ## Repository layout
 
