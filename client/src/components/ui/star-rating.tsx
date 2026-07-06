@@ -12,6 +12,11 @@ interface StarRatingProps {
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
+/**
+ * Read-only mode renders plain spans (the wrapper's role="img" + label carry
+ * the meaning — and read-only stars must be nestable inside buttons/links).
+ * Interactive mode renders real buttons per star.
+ */
 const StarRating = ({
   value,
   size = 14,
@@ -20,6 +25,7 @@ const StarRating = ({
   className,
 }: StarRatingProps) => {
   const interactive = onChange !== undefined;
+
   return (
     <span
       className={cn('inline-flex items-center gap-0.5', className)}
@@ -28,22 +34,28 @@ const StarRating = ({
     >
       {STARS.map((star) => {
         const filled = star <= Math.round(value);
-        return (
+        const icon = (
+          <Star size={size} fill={filled ? 'currentColor' : 'transparent'} aria-hidden />
+        );
+        const colorClass = filled ? 'text-star' : 'text-star-empty';
+
+        return interactive ? (
           <button
             key={star}
             type="button"
-            disabled={!interactive}
-            onClick={() => onChange?.(star)}
+            onClick={() => onChange(star)}
             className={cn(
-              'inline-flex border-none bg-transparent p-0 leading-none',
-              interactive ? 'cursor-pointer' : 'cursor-default',
-              filled ? 'text-star' : 'text-star-empty',
+              'inline-flex cursor-pointer border-none bg-transparent p-0 leading-none',
+              colorClass,
             )}
             aria-label={`${star} star${star > 1 ? 's' : ''}`}
-            tabIndex={interactive ? 0 : -1}
           >
-            <Star size={size} fill={filled ? 'currentColor' : 'transparent'} aria-hidden />
+            {icon}
           </button>
+        ) : (
+          <span key={star} className={cn('inline-flex leading-none', colorClass)}>
+            {icon}
+          </span>
         );
       })}
       {showValue && (
