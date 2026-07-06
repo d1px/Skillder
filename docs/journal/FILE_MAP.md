@@ -28,47 +28,58 @@ part of the app.)
 | `src/index.ts`   | The API contract: `ApiEnvelope<T>`, `ApiErrorShape`, `USER_ROLES`/`UserRole`, `HealthStatus`. Imported by both apps so they can't drift apart.                                    |
 | `src/auth.ts`    | Auth contract: `registerSchema`/`loginSchema` (Zod — validated by the server AND wired into client forms), `AuthUser` (incl. `onboardingCompleted`, `avatarUrl`), `AuthResponse`. |
 | `src/profile.ts` | Canonical taxonomy (categories, proficiency, formats, availability) + skill/preferences schemas, `updateProfileSchema` (partial PATCH), `UserProfile` DTO.                        |
+| `src/listing.ts` | Listing contract: create/update schemas, browse query schema (CSV categories, coercions), `Listing`/`ListingDetail`/`Paginated<T>` DTOs.                                          |
 
 ## server — `@skillder/server`
 
-| File                                 | What / why                                                                                                                                                                       |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package.json`                       | Server deps + scripts (`dev` = tsx watch, `build` = tsup bundle, `test` = vitest).                                                                                               |
-| `tsconfig.json`                      | NodeNext ESM config — matches how Node 22 actually resolves modules (hence `.js` extensions in imports).                                                                         |
-| `tsup.config.ts`                     | Production bundler config; compiles `@skillder/shared` into the bundle (`noExternal`).                                                                                           |
-| `vitest.config.ts`                   | Test runner config; forces `NODE_ENV=test` so the app skips request logging.                                                                                                     |
-| `.env.example`                       | Documented template for every env var the server reads. Copy to `.env`.                                                                                                          |
-| `src/config/env.ts`                  | Zod-validates `process.env` at boot; exports typed `env` + `isDev/isTest/isProd`. Server refuses to start if invalid.                                                            |
-| `src/config/logger.ts`               | Pino logger — JSON lines in production, pretty-printed in dev. The only sanctioned way to log.                                                                                   |
-| `src/config/db.ts`                   | Mongoose connection: fail-fast in production, background retry in dev so the health endpoint can report honestly.                                                                |
-| `src/app.ts`                         | `createApp()` — builds the Express app (helmet, cors, json, sanitize, pino-http, routes, 404, error handler) without binding a port; tests import this.                          |
-| `src/server.ts`                      | Entry point: connect DB → listen → graceful shutdown on SIGINT/SIGTERM.                                                                                                          |
-| `src/routes/health.routes.ts`        | `GET /api/health` — process status + DB readiness in the standard envelope.                                                                                                      |
-| `src/routes/auth.routes.ts`          | `/api/auth` router: register/login (validated + strictly rate-limited), refresh/logout (looser limiter), me (guarded).                                                           |
-| `src/controllers/auth.controller.ts` | Thin HTTP layer: validated body → service → cookie + envelope. No business logic.                                                                                                |
-| `src/services/auth.service.ts`       | The auth business logic: register (409 on dup, bcrypt 12), login (uniform 401), refresh **rotation with family reuse detection**, logout, me.                                    |
-| `src/services/token.service.ts`      | Access JWT sign/verify, opaque refresh token generation + sha256 hashing, cookie options (`httpOnly`, `SameSite=Strict`, `Path=/api/auth`).                                      |
-| `src/models/user.model.ts`           | User schema: identity (unique email, hidden `passwordHash`, role, `isPremium`) + profile (bio, city, avatar, skills subdocs, preferences, `onboardingCompleted`).                |
-| `src/services/user.service.ts`       | Profile logic: DTO mappers (`toAuthUser`/`toUserProfile`), partial updates, server-side onboarding completeness check, avatar replace-then-cleanup.                              |
-| `src/services/upload.service.ts`     | Env-gated storage: Cloudinary (512² face crop) when configured, disk + `/uploads` otherwise. Server-generated filenames only.                                                    |
-| `src/controllers/user.controller.ts` | Thin HTTP layer for `/api/users/me` (get/patch/avatar/onboarding).                                                                                                               |
-| `src/routes/user.routes.ts`          | `/api/users` router — all routes behind `requireAuth`; avatar via Multer.                                                                                                        |
-| `src/middleware/upload.ts`           | Multer 2 memory storage: 5MB cap, JPEG/PNG/WebP allow-list.                                                                                                                      |
-| `tests/users.test.ts`                | Profile API suite: defaults, partial updates, validation limits, privilege-escalation stripping, completeness rules, upload accept/reject/serve.                                 |
-| `src/models/refresh-token.model.ts`  | One doc per issued refresh token: hash (never raw), `familyId` for reuse detection, TTL index self-cleans expired docs.                                                          |
-| `src/middleware/auth.ts`             | `requireAuth` (Bearer verify → `req.user`; expired vs invalid distinguished) and `requireRole` (403 gate).                                                                       |
-| `src/middleware/validate.ts`         | Zod validation middleware — every route's inputs parse through a schema or 400 with per-field details.                                                                           |
-| `src/middleware/error.ts`            | `notFoundHandler` (unknown route → 404 ApiError) and `errorHandler` (every error → envelope; non-ApiError becomes an opaque 500).                                                |
-| `src/middleware/sanitize.ts`         | NoSQL-injection guard: strips `$`/dotted keys from request bodies. Replaces abandoned `express-mongo-sanitize` (breaks on Express 5).                                            |
-| `src/types/express.d.ts`             | Type augmentation: `req.user` set by requireAuth.                                                                                                                                |
-| `src/utils/api-error.ts`             | `ApiError` class + static helpers (`badRequest`, `unauthorized`, …) — the only error type translated into HTTP responses.                                                        |
-| `src/utils/respond.ts`               | `sendOk()` — the single place success envelopes are built.                                                                                                                       |
-| `scripts/dev-db.ts`                  | Ephemeral real mongod on :27017 via mongodb-memory-server — local dev without Docker (`pnpm dev:db`).                                                                            |
-| `tests/setup.ts`                     | Per-file in-memory MongoDB + collection cleanup between tests.                                                                                                                   |
-| `tests/health.test.ts`               | Supertest suite: health envelope (db connected under test setup), 404 envelope, hostile-body smoke test.                                                                         |
-| `tests/auth.test.ts`                 | The auth lifecycle: register (cookie flags, no hash leak), duplicate 409, validation 400, login 401 uniformity, /me, **rotation + reuse detection + family revocation**, logout. |
-| `tests/rbac.test.ts`                 | `requireAuth` + `requireRole` on a minimal app: 401 anonymous, 403 user, 200 admin.                                                                                              |
-| `tests/token.service.test.ts`        | Unit: JWT roundtrip/forgery/tampering, refresh token entropy + hashing, expiry window.                                                                                           |
+| File                                    | What / why                                                                                                                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`                          | Server deps + scripts (`dev` = tsx watch, `build` = tsup bundle, `test` = vitest).                                                                                               |
+| `tsconfig.json`                         | NodeNext ESM config — matches how Node 22 actually resolves modules (hence `.js` extensions in imports).                                                                         |
+| `tsup.config.ts`                        | Production bundler config; compiles `@skillder/shared` into the bundle (`noExternal`).                                                                                           |
+| `vitest.config.ts`                      | Test runner config; forces `NODE_ENV=test` so the app skips request logging.                                                                                                     |
+| `.env.example`                          | Documented template for every env var the server reads. Copy to `.env`.                                                                                                          |
+| `src/config/env.ts`                     | Zod-validates `process.env` at boot; exports typed `env` + `isDev/isTest/isProd`. Server refuses to start if invalid.                                                            |
+| `src/config/logger.ts`                  | Pino logger — JSON lines in production, pretty-printed in dev. The only sanctioned way to log.                                                                                   |
+| `src/config/db.ts`                      | Mongoose connection: fail-fast in production, background retry in dev so the health endpoint can report honestly.                                                                |
+| `src/app.ts`                            | `createApp()` — builds the Express app (helmet, cors, json, sanitize, pino-http, routes, 404, error handler) without binding a port; tests import this.                          |
+| `src/server.ts`                         | Entry point: connect DB → listen → graceful shutdown on SIGINT/SIGTERM.                                                                                                          |
+| `src/routes/health.routes.ts`           | `GET /api/health` — process status + DB readiness in the standard envelope.                                                                                                      |
+| `src/routes/auth.routes.ts`             | `/api/auth` router: register/login (validated + strictly rate-limited), refresh/logout (looser limiter), me (guarded).                                                           |
+| `src/controllers/auth.controller.ts`    | Thin HTTP layer: validated body → service → cookie + envelope. No business logic.                                                                                                |
+| `src/services/auth.service.ts`          | The auth business logic: register (409 on dup, bcrypt 12), login (uniform 401), refresh **rotation with family reuse detection**, logout, me.                                    |
+| `src/services/token.service.ts`         | Access JWT sign/verify, opaque refresh token generation + sha256 hashing, cookie options (`httpOnly`, `SameSite=Strict`, `Path=/api/auth`).                                      |
+| `src/models/user.model.ts`              | User schema: identity (unique email, hidden `passwordHash`, role, `isPremium`) + profile (bio, city, avatar, skills subdocs, preferences, `onboardingCompleted`).                |
+| `src/services/user.service.ts`          | Profile logic: DTO mappers (`toAuthUser`/`toUserProfile`), partial updates, server-side onboarding completeness check, avatar replace-then-cleanup.                              |
+| `src/services/upload.service.ts`        | Env-gated storage: Cloudinary (512² face crop) when configured, disk + `/uploads` otherwise. Server-generated filenames only.                                                    |
+| `src/controllers/user.controller.ts`    | Thin HTTP layer for `/api/users/me` (get/patch/avatar/onboarding).                                                                                                               |
+| `src/routes/user.routes.ts`             | `/api/users` router — all routes behind `requireAuth`; avatar via Multer.                                                                                                        |
+| `src/middleware/upload.ts`              | Multer 2 memory storage: 5MB cap, JPEG/PNG/WebP allow-list.                                                                                                                      |
+| `tests/users.test.ts`                   | Profile API suite: defaults, partial updates, validation limits, privilege-escalation stripping, completeness rules, upload accept/reject/serve.                                 |
+| `src/models/listing.model.ts`           | Listing schema: owner ref, category/format enums, `isActive`, weighted text index + category/createdAt compound index.                                                           |
+| `src/services/listing.service.ts`       | Browse aggregation ($lookup owner → filter → sort → $facet pagination), escaped-regex search, detail with owner profile, owner-or-admin CRUD.                                    |
+| `src/controllers/listing.controller.ts` | Thin HTTP layer for `/api/listings`.                                                                                                                                             |
+| `src/routes/listing.routes.ts`          | Public browse/detail; auth-guarded create/update/delete; ObjectId param validation.                                                                                              |
+| `src/utils/params.ts`                   | `objectIdParams` — malformed ids become 400s, not CastError 500s.                                                                                                                |
+| `src/seed/seed-data.ts`                 | Seed v1 data: the prototype's 12-person cast (structured skills, ratings) + 3 demo accounts + 12 listings.                                                                       |
+| `src/seed/run-seed.ts`                  | `runSeed()` — refuses production, wipes collections, inserts users/listings (staggered dates). Testable function.                                                                |
+| `src/seed/index.ts`                     | CLI entry for `pnpm seed`: connect → runSeed → disconnect.                                                                                                                       |
+| `tests/listings.test.ts`                | Browse filters (search/category/format/city/rating/sort/pagination), paused hiding, detail, id validation, ownership matrix.                                                     |
+| `tests/seed.test.ts`                    | Seed integrity: counts, demo logins, admin role, idempotence.                                                                                                                    |
+| `src/models/refresh-token.model.ts`     | One doc per issued refresh token: hash (never raw), `familyId` for reuse detection, TTL index self-cleans expired docs.                                                          |
+| `src/middleware/auth.ts`                | `requireAuth` (Bearer verify → `req.user`; expired vs invalid distinguished) and `requireRole` (403 gate).                                                                       |
+| `src/middleware/validate.ts`            | Zod validation middleware — every route's inputs parse through a schema or 400 with per-field details.                                                                           |
+| `src/middleware/error.ts`               | `notFoundHandler` (unknown route → 404 ApiError) and `errorHandler` (every error → envelope; non-ApiError becomes an opaque 500).                                                |
+| `src/middleware/sanitize.ts`            | NoSQL-injection guard: strips `$`/dotted keys from request bodies. Replaces abandoned `express-mongo-sanitize` (breaks on Express 5).                                            |
+| `src/types/express.d.ts`                | Type augmentation: `req.user` set by requireAuth.                                                                                                                                |
+| `src/utils/api-error.ts`                | `ApiError` class + static helpers (`badRequest`, `unauthorized`, …) — the only error type translated into HTTP responses.                                                        |
+| `src/utils/respond.ts`                  | `sendOk()` — the single place success envelopes are built.                                                                                                                       |
+| `scripts/dev-db.ts`                     | Ephemeral real mongod on :27017 via mongodb-memory-server — local dev without Docker (`pnpm dev:db`).                                                                            |
+| `tests/setup.ts`                        | Per-file in-memory MongoDB + collection cleanup between tests.                                                                                                                   |
+| `tests/health.test.ts`                  | Supertest suite: health envelope (db connected under test setup), 404 envelope, hostile-body smoke test.                                                                         |
+| `tests/auth.test.ts`                    | The auth lifecycle: register (cookie flags, no hash leak), duplicate 409, validation 400, login 401 uniformity, /me, **rotation + reuse detection + family revocation**, logout. |
+| `tests/rbac.test.ts`                    | `requireAuth` + `requireRole` on a minimal app: 401 anonymous, 403 user, 200 admin.                                                                                              |
+| `tests/token.service.test.ts`           | Unit: JWT roundtrip/forgery/tampering, refresh token entropy + hashing, expiry window.                                                                                           |
 
 ## client — `@skillder/client`
 
@@ -139,6 +150,11 @@ part of the app.)
 | `onboarding/onboarding-page.tsx`            | 5-step wizard shell: progress bar, back button, step routing, completed-user bounce.                                                             |
 | `onboarding/steps/*`                        | basics (city/bio), photo (upload preview or skip), skills ×2 (chips; offered collects proficiency), preferences (format + availability, finish). |
 | `dashboard/dashboard-page.tsx`              | Guarded /app: the onboarded profile (avatar, bio, skills, preferences) with loading/error states. Discovery replaces it later.                   |
+| `listings/api.ts`                           | Browse/detail queries (`keepPreviousData` pagination), URL-string params, DTO→card adapter.                                                      |
+| `listings/browse-page.tsx`                  | `/browse`: URL-as-filter-state, debounced search, chips, sort, grid/list toggle, mobile filter sheet, pagination.                                |
+| `listings/filter-sidebar.tsx`               | Category checkboxes, format segmented, city input, min-rating buttons (prototype refine panel).                                                  |
+| `listings/listing-row.tsx`                  | Horizontal card for the browse list view.                                                                                                        |
+| `listings/listing-detail-page.tsx`          | `/listings/:id`: breadcrumb, blurb, wants, availability, review summary, owner sidebar + safety card.                                            |
 
 ### client / src/lib · hooks · stores
 
@@ -175,4 +191,5 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 | `journal/02-design-system.md`       | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.             |
 | `journal/03-auth.md`                | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As.           |
 | `journal/04-profiles-onboarding.md` | Phase 3 journal: one shared taxonomy, partial PATCH design, server-side completion checks, upload safety, guard chain, interview Q&As. |
+| `journal/05-listings-browse.md`     | Phase 4 journal: aggregation browse ($lookup/$facet), regex-vs-text-index call, URL-as-state, nested-button pitfall, interview Q&As.   |
 | `journal/FILE_MAP.md`               | This file.                                                                                                                             |
