@@ -49,6 +49,16 @@ export interface IUser {
   };
   onboardingCompleted: boolean;
 
+  /**
+   * Denormalized review stats — kept on the user so browse can filter/sort by
+   * rating without joining reviews. The reviews phase recomputes these on
+   * every new review; until then the seed provides realistic values.
+   */
+  rating: {
+    average: number;
+    count: number;
+  };
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -99,6 +109,10 @@ const userSchema = new Schema<IUser>(
       availability: { type: [String], enum: AVAILABILITY_SLOTS, default: [] },
     },
     onboardingCompleted: { type: Boolean, default: false },
+    rating: {
+      average: { type: Number, default: 0, min: 0, max: 5 },
+      count: { type: Number, default: 0, min: 0 },
+    },
   },
   { timestamps: true },
 );

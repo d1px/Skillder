@@ -5,18 +5,17 @@ import { ApiError } from '../utils/api-error.js';
 interface ValidationSchemas {
   body?: ZodType;
   params?: ZodType;
+  query?: ZodType;
 }
 
 /**
  * Every route validates its inputs through this middleware — no handler ever
  * reads a raw, unvalidated value. On success, req.body/req.params are
- * REPLACED with the parsed output, so Zod transforms (trim, toLowerCase)
- * apply and unknown keys are stripped (Zod objects strip by default).
+ * REPLACED with the parsed output, so Zod transforms (trim, toLowerCase,
+ * coercion) apply and unknown keys are stripped (Zod objects strip by
+ * default). Query strings can't be written back (Express 5 makes req.query a
+ * read-only getter), so their parsed result lands on req.validatedQuery.
  * On failure: 400 with per-field details the client can map onto form errors.
- *
- * Query strings will get their own treatment when the first query-validated
- * route lands (Express 5 makes req.query read-only, so parsed queries live
- * elsewhere).
  */
 export const validate =
   (schemas: ValidationSchemas) =>
@@ -37,6 +36,15 @@ export const validate =
         return;
       }
       Object.assign(req.params, result.data);
+    }
+
+    if (schemas.query) {
+      const result = schemas.query.safeParse(req.query);
+      if (!result.success) {
+        next(ApiError.badRequest('Validation failed', z.flattenError(result.error).fieldErrors));
+        return;
+      }
+      req.validatedQuery = result.data;
     }
 
     next();
