@@ -30,6 +30,24 @@ export const requireAuth = (req: Request, _res: Response, next: NextFunction): v
   }
 };
 
+/**
+ * Attaches `req.user` if a valid token is present, but never rejects. For
+ * routes that are public yet richer when signed in (e.g. a profile's
+ * reputation showing "you endorsed this").
+ */
+export const optionalAuth = (req: Request, _res: Response, next: NextFunction): void => {
+  const header = req.headers.authorization;
+  if (header?.startsWith('Bearer ')) {
+    try {
+      const payload = verifyAccessToken(header.slice('Bearer '.length));
+      req.user = { id: payload.sub, role: payload.role };
+    } catch {
+      // Ignore — an invalid/expired token just means "treat as anonymous".
+    }
+  }
+  next();
+};
+
 /** Role gate — mount AFTER requireAuth. 403, not 401: we know who you are, you just can't do this. */
 export const requireRole =
   (...roles: UserRole[]) =>

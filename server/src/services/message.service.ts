@@ -17,17 +17,20 @@ const toMessageDto = (message: MessageDocument): MessageDto => ({
   readAt: message.readAt ? message.readAt.toISOString() : null,
 });
 
-interface MatchContext {
+export interface MatchContext {
   match: MatchDocument;
   partnerId: Types.ObjectId;
 }
 
 /**
- * Loads a match and proves the user belongs to it. Every chat operation goes
- * through here first — you can only read or write a conversation you're part
+ * Loads a match and proves the user belongs to it. Every chat/session
+ * operation goes through here first — you can only act on a match you're part
  * of, and the check is a fresh DB read, never trust of the client.
  */
-const requireMatchMember = async (matchId: string, userId: string): Promise<MatchContext> => {
+export const requireMatchMember = async (
+  matchId: string,
+  userId: string,
+): Promise<MatchContext> => {
   if (!Types.ObjectId.isValid(matchId)) throw ApiError.notFound('Conversation not found');
 
   const match = await Match.findById(matchId);

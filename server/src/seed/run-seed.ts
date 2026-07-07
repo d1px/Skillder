@@ -1,9 +1,13 @@
 import bcrypt from 'bcrypt';
 import { isProd } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { Endorsement } from '../models/endorsement.model.js';
 import { Listing } from '../models/listing.model.js';
 import { Match } from '../models/match.model.js';
+import { Message } from '../models/message.model.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
+import { Review } from '../models/review.model.js';
+import { Session } from '../models/session.model.js';
 import { Swipe } from '../models/swipe.model.js';
 import { User } from '../models/user.model.js';
 import { SEED_LISTINGS, SEED_PASSWORD, SEED_USERS } from './seed-data.js';
@@ -23,13 +27,17 @@ export const runSeed = async (): Promise<SeedResult> => {
     throw new Error('Refusing to seed a production database');
   }
 
-  // Reset the entire world — including swipes/matches — so a re-seed is a clean slate.
+  // Reset the entire world so a re-seed is a clean slate.
   await Promise.all([
     User.deleteMany({}),
     RefreshToken.deleteMany({}),
     Listing.deleteMany({}),
     Swipe.deleteMany({}),
     Match.deleteMany({}),
+    Message.deleteMany({}),
+    Session.deleteMany({}),
+    Review.deleteMany({}),
+    Endorsement.deleteMany({}),
   ]);
 
   // One hash for the shared demo password — hashing 15 times to identical

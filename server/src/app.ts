@@ -12,6 +12,8 @@ import { discoverRouter, matchesRouter, swipesRouter } from './routes/discover.r
 import { healthRouter } from './routes/health.routes.js';
 import { listingsRouter } from './routes/listing.routes.js';
 import { conversationsRouter, messagesRouter } from './routes/message.routes.js';
+import { reputationRouter } from './routes/reputation.routes.js';
+import { matchSessionsRouter, sessionsRouter } from './routes/session.routes.js';
 import { usersRouter } from './routes/user.routes.js';
 import { uploadDir } from './services/upload.service.js';
 
@@ -40,12 +42,16 @@ export const createApp = (): Express => {
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
+  // Reputation (public :id/reputation, authed :id/endorse) BEFORE the /me router.
+  app.use('/api/users', reputationRouter);
   app.use('/api/users', usersRouter);
   app.use('/api/listings', listingsRouter);
   app.use('/api/discover', discoverRouter);
   app.use('/api/swipes', swipesRouter);
   app.use('/api/matches', matchesRouter);
   app.use('/api/matches', messagesRouter);
+  app.use('/api/matches', matchSessionsRouter);
+  app.use('/api/sessions', sessionsRouter);
   app.use('/api/conversations', conversationsRouter);
 
   // Local-disk avatars (dev fallback). With Cloudinary configured, avatar
