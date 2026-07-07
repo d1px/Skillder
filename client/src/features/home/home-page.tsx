@@ -68,8 +68,8 @@ const HomePage = () => {
           <ThemeToggle />
         </div>
         <p className="m-0 text-[15px] leading-normal text-muted">
-          Swipe. Match. Trade skills. — Phase 2: auth is live. Onboarding and the swipe deck arrive
-          next.
+          Swipe. Match. Trade skills. — the swipe deck, matching, and browse are live. Log in and
+          start discovering.
         </p>
         <div className="flex flex-col gap-2">
           <StatusChip label="API" value={apiChip.value} tone={apiChip.tone} />

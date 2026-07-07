@@ -1,14 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
-import { Check, LogOut, MapPin, Target } from 'lucide-react';
-import { useNavigate } from 'react-router';
-import { Logo } from '@/components/logo';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { Check, MapPin, Target } from 'lucide-react';
+import { AppHeader } from '@/components/app-header';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge, CategoryBadge, FormatBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { logoutRequest } from '@/features/auth/api';
 import { useMe } from '@/features/profile/api';
 import { cn } from '@/lib/utils';
 
@@ -35,38 +31,13 @@ const SectionCard = ({
   </Card>
 );
 
-/**
- * The authenticated home. Discovery, matches and messages take over this
- * space in the coming phases — for now it presents the onboarded profile.
- */
+/** The user's own profile view inside the app shell (route: /app/profile). */
 const DashboardPage = () => {
   const { data: profile, isPending, isError, refetch } = useMe();
-  const navigate = useNavigate();
-
-  const logoutMutation = useMutation({
-    mutationFn: logoutRequest,
-    onSettled: () => void navigate('/', { replace: true }),
-  });
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="nav-blur sticky top-0 z-50 border-b border-border">
-        <div className="container-page flex h-14 items-center justify-between">
-          <Logo size={26} />
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-            >
-              <LogOut size={14} aria-hidden />
-              {logoutMutation.isPending ? 'Logging out…' : 'Log out'}
-            </Button>
-          </div>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="container-page page-in pt-10 pb-20">
         {isPending ? (
@@ -163,9 +134,11 @@ const DashboardPage = () => {
               </SectionCard>
             </div>
 
-            <p className="mt-8 text-sm text-muted">
-              Next up for this space: the swipe deck, matches and messages.
-            </p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              <Button asChild variant="secondary" size="sm">
+                <a href="/app">Back to Discover</a>
+              </Button>
+            </div>
           </>
         )}
       </main>

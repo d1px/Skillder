@@ -5,6 +5,8 @@ import { RequireAuth } from '@/features/auth/require-auth';
 import { RequireOnboarded } from '@/features/auth/require-onboarded';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { DesignSystemPage } from '@/features/design-system/design-system-page';
+import { DiscoverPage } from '@/features/discover/discover-page';
+import { MatchesPage } from '@/features/discover/matches-page';
 import { HomePage } from '@/features/home/home-page';
 import { BrowsePage } from '@/features/listings/browse-page';
 import { ListingDetailPage } from '@/features/listings/listing-detail-page';
@@ -31,7 +33,16 @@ export const router = createBrowserRouter([
           { path: 'onboarding', element: <OnboardingPage /> },
           {
             element: <RequireOnboarded />,
-            children: [{ path: 'app', element: <DashboardPage /> }],
+            children: [
+              {
+                path: 'app',
+                children: [
+                  { index: true, element: <DiscoverPage /> },
+                  { path: 'profile', element: <DashboardPage /> },
+                ],
+              },
+              { path: 'matches', element: <MatchesPage /> },
+            ],
           },
         ],
       },

@@ -1,0 +1,161 @@
+import { type DiscoverProfile, type MatchDto, type SwipeDirection } from '@skillder/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Infinity as InfinityIcon, RotateCw, Sparkles, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { AppHeader } from '@/components/app-header';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { getApiError } from '@/lib/api';
+import { cn } from '@/lib/utils';
+import { DISCOVER_QUERY_KEY, MATCHES_QUERY_KEY, postSwipe, useDiscover } from './api';
+import { MatchModal } from './match-modal';
+import { SwipeDeck } from './swipe-deck';
+
+/** Small pill showing the daily swipe budget (or unlimited for premium). */
+const SwipeCounter = ({ remaining }: { remaining: number | null }) => {
+  if (remaining === null) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-pill bg-gradient-primary px-3.5 py-1.5 font-display text-[13px] font-bold text-white shadow-glow">
+        <InfinityIcon size={14} aria-hidden />
+        Unlimited swipes
+      </span>
+    );
+  }
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-pill px-3.5 py-1.5 font-display text-[13px] font-bold',
+        remaining > 3 ? 'bg-surface-2 text-ink-2' : 'bg-warning-bg text-warning-fg',
+      )}
+    >
+      <Zap size={14} aria-hidden />
+      {remaining} {remaining === 1 ? 'swipe' : 'swipes'} left today
+    </span>
+  );
+};
+
+const OutOfSwipes = () => (
+  <div className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
+    <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-soft text-primary-600">
+      <Zap size={28} aria-hidden />
+    </span>
+    <h3 className="m-0 text-xl font-bold text-ink">You're out of swipes for today</h3>
+    <p className="m-0 max-w-[300px] text-sm text-muted">
+      Free accounts get 10 swipes a day. Come back tomorrow — or go Premium for unlimited swipes and
+      a visibility boost.
+    </p>
+    <Button asChild size="sm">
+      <Link to="/app/profile">
+        <Sparkles size={14} aria-hidden />
+        Go Premium
+      </Link>
+    </Button>
+  </div>
+);
+
+const DeckEmpty = ({ onRefresh, loading }: { onRefresh: () => void; loading: boolean }) => (
+  <div className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
+    <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-soft text-primary-600">
+      <Sparkles size={28} aria-hidden />
+    </span>
+    <h3 className="m-0 text-xl font-bold text-ink">You've seen everyone for now</h3>
+    <p className="m-0 max-w-[300px] text-sm text-muted">
+      New members join every day. Check back soon, or refresh to look again.
+    </p>
+    <Button variant="secondary" size="sm" onClick={onRefresh} disabled={loading}>
+      <RotateCw size={14} aria-hidden />
+      {loading ? 'Looking…' : 'Refresh'}
+    </Button>
+  </div>
+);
+
+const DiscoverPage = () => {
+  const { data, isPending, isError, refetch, isFetching } = useDiscover();
+  const queryClient = useQueryClient();
+
+  // `remaining` is driven by swipe responses after the first load, so it stays
+  // accurate without refetching the whole deck on every swipe.
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [match, setMatch] = useState<MatchDto | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (data) setRemaining(data.swipesRemaining);
+  }, [data]);
+
+  const swipeMutation = useMutation({
+    mutationFn: ({ profile, direction }: { profile: DiscoverProfile; direction: SwipeDirection }) =>
+      postSwipe(profile.id, direction),
+    onSuccess: (result) => {
+      setRemaining(result.swipesRemaining);
+      setErrorMsg(null);
+      if (result.match) {
+        setMatch(result.match);
+        void queryClient.invalidateQueries({ queryKey: MATCHES_QUERY_KEY });
+      }
+    },
+    onError: (error) => {
+      // The card already left the deck (optimistic). Surface the reason;
+      // the daily-limit case flips `remaining` to 0 and locks the deck.
+      const { message, fields } = getApiError(error);
+      setErrorMsg(message);
+      const detail = fields as unknown as { swipesRemaining?: number } | undefined;
+      if (detail?.swipesRemaining === 0) setRemaining(0);
+    },
+  });
+
+  const outOfSwipes = remaining === 0;
+
+  const refresh = (): void => {
+    void queryClient.resetQueries({ queryKey: DISCOVER_QUERY_KEY });
+    void refetch();
+  };
+
+  return (
+    <div className="min-h-screen bg-canvas">
+      <AppHeader />
+
+      <main className="container-page page-in flex flex-col items-center pt-8 pb-16">
+        <div className="mb-6 flex flex-col items-center gap-2 text-center">
+          <h1 className="m-0 text-[32px] font-extrabold tracking-[-0.025em] text-ink">Discover</h1>
+          <p className="m-0 text-muted">Swipe right to trade skills. Swipe up to super-match.</p>
+          <SwipeCounter remaining={remaining} />
+        </div>
+
+        {errorMsg && (
+          <p role="alert" className="mb-4 text-sm font-medium text-error-fg">
+            {errorMsg}
+          </p>
+        )}
+
+        {isPending ? (
+          <Skeleton className="h-[520px] w-[380px] max-w-[90vw] rounded-2xl" />
+        ) : isError ? (
+          <div className="flex h-[520px] w-[380px] max-w-[90vw] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-strong bg-surface text-center">
+            <p className="m-0 text-muted">Couldn't load the deck.</p>
+            <Button size="sm" onClick={() => void refetch()}>
+              Try again
+            </Button>
+          </div>
+        ) : outOfSwipes ? (
+          <div className="h-[520px] w-[380px] max-w-[90vw]">
+            <OutOfSwipes />
+          </div>
+        ) : (
+          <SwipeDeck
+            key={`batch-${data?.profiles[0]?.id ?? 'empty'}`}
+            profiles={data?.profiles ?? []}
+            onDecision={(profile, direction) => swipeMutation.mutate({ profile, direction })}
+            disabled={outOfSwipes}
+            emptyState={<DeckEmpty onRefresh={refresh} loading={isFetching} />}
+          />
+        )}
+      </main>
+
+      <MatchModal match={match} onClose={() => setMatch(null)} />
+    </div>
+  );
+};
+
+export { DiscoverPage };

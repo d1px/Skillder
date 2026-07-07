@@ -1,0 +1,138 @@
+import { type MatchDto } from '@skillder/shared';
+import { Heart, MapPin, MessageCircle } from 'lucide-react';
+import { AppHeader } from '@/components/app-header';
+import { EmptyState } from '@/components/empty-state';
+import { Avatar, gradientFor } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { StarRating } from '@/components/ui/star-rating';
+import { useMatches } from './api';
+
+const initialsOf = (name: string): string =>
+  name
+    .split(' ')
+    .map((part) => part[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const MatchCard = ({ match }: { match: MatchDto }) => {
+  const { user } = match;
+  const matchedOn = new Date(match.matchedAt).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+  });
+
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <div className="flex items-center gap-3">
+        <Avatar
+          name={user.name}
+          initials={initialsOf(user.name)}
+          gradient={gradientFor(user.name)}
+          imageUrl={user.avatarUrl}
+          size={52}
+          ring
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="m-0 truncate text-base font-bold text-ink">{user.name}</h3>
+            <Badge className="bg-primary-50 text-primary-700">{user.compatibility}%</Badge>
+          </div>
+          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+            <MapPin size={12} aria-hidden />
+            {user.city}
+            {user.rating.count > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <StarRating value={user.rating.average} size={11} />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {user.skillsOffered.slice(0, 3).map((skill) => (
+          <Badge key={skill.name} className="bg-success-bg text-success-fg">
+            {skill.name}
+          </Badge>
+        ))}
+      </div>
+
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+        <span className="text-xs text-muted">Matched {matchedOn}</span>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled
+          title="Real-time chat arrives in the next phase"
+        >
+          <MessageCircle size={14} aria-hidden />
+          Message · soon
+        </Button>
+      </div>
+    </Card>
+  );
+};
+
+const MatchesPage = () => {
+  const { data: matches, isPending, isError, refetch } = useMatches();
+
+  return (
+    <div className="min-h-screen bg-canvas">
+      <AppHeader />
+
+      <main className="container-page page-in pt-10 pb-16">
+        <div className="mb-6 flex items-center gap-2.5">
+          <Heart size={22} className="text-secondary-500" aria-hidden />
+          <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.025em] text-ink">
+            Your matches
+          </h1>
+          {matches && matches.length > 0 && (
+            <Badge className="bg-primary-50 text-primary-700">{matches.length}</Badge>
+          )}
+        </div>
+
+        {isPending ? (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-52 rounded-lg" />
+            ))}
+          </div>
+        ) : isError ? (
+          <EmptyState
+            title="Couldn't load your matches"
+            body="The server didn't answer. Check your connection and try again."
+            action={
+              <Button size="sm" onClick={() => void refetch()}>
+                Try again
+              </Button>
+            }
+          />
+        ) : matches.length === 0 ? (
+          <EmptyState
+            icon={Heart}
+            title="No matches yet"
+            body="Head to Discover and start swiping. When someone you like likes you back, they'll show up here."
+            action={
+              <Button asChild size="sm">
+                <a href="/app">Start swiping</a>
+              </Button>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+            {matches.map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export { MatchesPage };
