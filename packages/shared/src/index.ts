@@ -35,3 +35,4 @@ export * from './auth.js';
 export * from './profile.js';
 export * from './listing.js';
 export * from './swipe.js';
+export * from './chat.js';
