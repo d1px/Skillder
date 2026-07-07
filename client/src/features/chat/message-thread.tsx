@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { Avatar, gradientFor } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { getSocket } from '@/lib/socket';
+import { SessionPanel } from '@/features/sessions/session-panel';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSocketStore } from '@/stores/socket-store';
 import { cn } from '@/lib/utils';
@@ -157,6 +158,9 @@ const MessageThread = ({ conversation }: MessageThreadProps) => {
           </div>
         </div>
       </header>
+
+      {/* Sessions strip */}
+      <SessionPanel matchId={matchId} partnerName={partner.name} />
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4">

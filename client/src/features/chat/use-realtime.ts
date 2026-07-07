@@ -1,9 +1,10 @@
-import { type DiscoverProfile, type MessageDto } from '@skillder/shared';
+import { type DiscoverProfile, type MessageDto, type SessionDto } from '@skillder/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { connectSocket, disconnectSocket } from '@/lib/socket';
 import { MATCHES_QUERY_KEY } from '@/features/discover/api';
 import { CONVERSATIONS_KEY, messagesKey } from '@/features/chat/api';
+import { sessionsKey } from '@/features/sessions/api';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSocketStore } from '@/stores/socket-store';
 
@@ -62,6 +63,15 @@ export const useRealtime = (): void => {
       void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
     };
 
+    const onSession = (session: SessionDto): void => {
+      // Upsert the session into its match's cache so the panel updates live.
+      queryClient.setQueryData<SessionDto[]>(sessionsKey(session.matchId), (old) => {
+        if (!old) return [session];
+        const exists = old.some((s) => s.id === session.id);
+        return exists ? old.map((s) => (s.id === session.id ? session : s)) : [session, ...old];
+      });
+    };
+
     store.setStatus(socket.connected ? 'connected' : 'connecting');
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -70,6 +80,7 @@ export const useRealtime = (): void => {
     socket.on('presence:update', onPresence);
     socket.on('typing:update', onTyping);
     socket.on('match:new', onMatch);
+    socket.on('session:update', onSession);
 
     return () => {
       socket.off('connect', onConnect);
@@ -79,6 +90,7 @@ export const useRealtime = (): void => {
       socket.off('presence:update', onPresence);
       socket.off('typing:update', onTyping);
       socket.off('match:new', onMatch);
+      socket.off('session:update', onSession);
     };
   }, [status, queryClient]);
 };

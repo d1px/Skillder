@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StarRating } from '@/components/ui/star-rating';
+import { ReputationSection } from '@/features/sessions/reputation-section';
 import { CATEGORIES } from '@/lib/categories';
 import { useListing } from './api';
 
@@ -225,30 +226,10 @@ const ListingDetailPage = () => {
                   </div>
                 </Card>
 
-                <Card className="p-8">
-                  <h2 className="mb-4 text-[22px] font-bold text-ink">Reviews</h2>
-                  {listing.owner.rating.count > 0 ? (
-                    <div className="flex items-center gap-6">
-                      <div className="text-center">
-                        <div className="font-display text-[56px] leading-none font-extrabold tracking-[-0.04em] text-ink">
-                          {listing.owner.rating.average.toFixed(1)}
-                        </div>
-                        <StarRating value={listing.owner.rating.average} size={16} />
-                        <div className="mt-1.5 text-[13px] text-muted">
-                          {listing.owner.rating.count} reviews
-                        </div>
-                      </div>
-                      <p className="m-0 max-w-[360px] text-sm text-muted">
-                        Written reviews appear here once the sessions &amp; reviews release ships —
-                        the score reflects this member's completed exchanges.
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="m-0 text-sm text-muted">
-                      No reviews yet — be the first exchange.
-                    </p>
-                  )}
-                </Card>
+                <ReputationSection
+                  userId={listing.owner.id}
+                  offeredSkills={listing.owner.skillsOffered.map((s) => s.name)}
+                />
               </div>
 
               <OwnerSidebar listing={listing} />
