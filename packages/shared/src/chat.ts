@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SessionDto } from './session.js';
 import type { DiscoverProfile } from './swipe.js';
 
 /**
@@ -39,6 +40,8 @@ export interface ServerToClientEvents {
   'typing:update': (payload: { matchId: string; userId: string; typing: boolean }) => void;
   'presence:update': (payload: { userId: string; online: boolean }) => void;
   'match:new': (payload: { matchId: string; partner: DiscoverProfile; matchedAt: string }) => void;
+  /** A session was proposed or its status changed. */
+  'session:update': (session: SessionDto) => void;
 }
 
 /** Client → server events. */
