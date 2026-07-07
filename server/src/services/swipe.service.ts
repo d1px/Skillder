@@ -8,6 +8,7 @@ import { logger } from '../config/logger.js';
 import { canonicalPair, Match, type MatchDocument } from '../models/match.model.js';
 import { Swipe } from '../models/swipe.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
+import { emitToUser } from '../socket/registry.js';
 import { ApiError } from '../utils/api-error.js';
 import { compatibilityScore } from './compatibility.service.js';
 import { loadOnboardedUser, swipesRemaining, toDiscoverProfile } from './discover.service.js';
@@ -91,6 +92,14 @@ export const createSwipe = async (userId: string, input: SwipeInput): Promise<Sw
         { matchId: matchDoc.id as string, users: [me.id, target.id] },
         'Mutual like — match created',
       );
+
+      // The swiper (me) sees the match in the API response. The target liked
+      // first and may be elsewhere in the app, so push them a live notification.
+      emitToUser(target.id as string, 'match:new', {
+        matchId: matchDoc.id as string,
+        partner: toDiscoverProfile(me, compatibilityScore(target, me)),
+        matchedAt: matchDoc.createdAt.toISOString(),
+      });
     }
   }
 
