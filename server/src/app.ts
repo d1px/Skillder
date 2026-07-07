@@ -8,6 +8,7 @@ import { logger } from './config/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { sanitizeInput } from './middleware/sanitize.js';
 import { authRouter } from './routes/auth.routes.js';
+import { discoverRouter, matchesRouter, swipesRouter } from './routes/discover.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { listingsRouter } from './routes/listing.routes.js';
 import { usersRouter } from './routes/user.routes.js';
@@ -40,6 +41,9 @@ export const createApp = (): Express => {
   app.use('/api/auth', authRouter);
   app.use('/api/users', usersRouter);
   app.use('/api/listings', listingsRouter);
+  app.use('/api/discover', discoverRouter);
+  app.use('/api/swipes', swipesRouter);
+  app.use('/api/matches', matchesRouter);
 
   // Local-disk avatars (dev fallback). With Cloudinary configured, avatar
   // URLs are absolute and this mount simply never matches.

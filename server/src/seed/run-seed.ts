@@ -2,7 +2,9 @@ import bcrypt from 'bcrypt';
 import { isProd } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { Listing } from '../models/listing.model.js';
+import { Match } from '../models/match.model.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
+import { Swipe } from '../models/swipe.model.js';
 import { User } from '../models/user.model.js';
 import { SEED_LISTINGS, SEED_PASSWORD, SEED_USERS } from './seed-data.js';
 
@@ -21,7 +23,14 @@ export const runSeed = async (): Promise<SeedResult> => {
     throw new Error('Refusing to seed a production database');
   }
 
-  await Promise.all([User.deleteMany({}), RefreshToken.deleteMany({}), Listing.deleteMany({})]);
+  // Reset the entire world — including swipes/matches — so a re-seed is a clean slate.
+  await Promise.all([
+    User.deleteMany({}),
+    RefreshToken.deleteMany({}),
+    Listing.deleteMany({}),
+    Swipe.deleteMany({}),
+    Match.deleteMany({}),
+  ]);
 
   // One hash for the shared demo password — hashing 15 times to identical
   // effect would just make the seed slow. (Real signups hash per-user.)
