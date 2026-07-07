@@ -1,5 +1,6 @@
 import { type MatchDto } from '@skillder/shared';
 import { Heart, MapPin, MessageCircle } from 'lucide-react';
+import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
 import { EmptyState } from '@/components/empty-state';
 import { Avatar, gradientFor } from '@/components/ui/avatar';
@@ -64,14 +65,11 @@ const MatchCard = ({ match }: { match: MatchDto }) => {
 
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
         <span className="text-xs text-muted">Matched {matchedOn}</span>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled
-          title="Real-time chat arrives in the next phase"
-        >
-          <MessageCircle size={14} aria-hidden />
-          Message · soon
+        <Button asChild size="sm">
+          <Link to={`/messages/${match.id}`}>
+            <MessageCircle size={14} aria-hidden />
+            Message
+          </Link>
         </Button>
       </div>
     </Card>

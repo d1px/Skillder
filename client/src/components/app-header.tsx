@@ -1,21 +1,26 @@
 import { useMutation } from '@tanstack/react-query';
-import { Flame, Heart, LayoutDashboard, LogOut } from 'lucide-react';
+import { Flame, Heart, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { logoutRequest } from '@/features/auth/api';
+import { useConversations } from '@/features/chat/api';
 import { cn } from '@/lib/utils';
 
 const NAV = [
   { to: '/app', label: 'Discover', icon: Flame, end: true },
   { to: '/matches', label: 'Matches', icon: Heart, end: false },
+  { to: '/messages', label: 'Messages', icon: MessageCircle, end: false },
   { to: '/app/profile', label: 'Profile', icon: LayoutDashboard, end: false },
 ];
 
-/** Header for the authenticated app shell (Discover / Matches / Profile). */
+/** Header for the authenticated app shell (Discover / Matches / Messages / Profile). */
 const AppHeader = () => {
   const navigate = useNavigate();
+  const { data: conversations } = useConversations();
+  const unread = conversations?.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0;
+
   const logoutMutation = useMutation({
     mutationFn: logoutRequest,
     onSettled: () => void navigate('/', { replace: true }),
@@ -41,7 +46,14 @@ const AppHeader = () => {
                 )
               }
             >
-              <Icon size={15} aria-hidden />
+              <span className="relative">
+                <Icon size={15} aria-hidden />
+                {to === '/messages' && unread > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-primary px-1 text-[10px] font-bold text-white">
+                    {unread > 9 ? '9+' : unread}
+                  </span>
+                )}
+              </span>
               <span className="hidden sm:inline">{label}</span>
             </NavLink>
           ))}

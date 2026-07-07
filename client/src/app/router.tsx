@@ -1,8 +1,10 @@
-import { createBrowserRouter, Outlet } from 'react-router';
+import { createBrowserRouter } from 'react-router';
+import { RealtimeLayer } from '@/app/realtime-layer';
 import { BootSplash } from '@/components/boot-splash';
 import { AuthPage } from '@/features/auth/auth-page';
 import { RequireAuth } from '@/features/auth/require-auth';
 import { RequireOnboarded } from '@/features/auth/require-onboarded';
+import { ChatPage } from '@/features/chat/chat-page';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { DesignSystemPage } from '@/features/design-system/design-system-page';
 import { DiscoverPage } from '@/features/discover/discover-page';
@@ -16,7 +18,8 @@ import { ensureSession } from '@/lib/api';
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Outlet />,
+    // Root layout: owns the socket lifecycle + global match notification.
+    element: <RealtimeLayer />,
     // Runs before the first render: restores the session from the refresh
     // cookie (or settles on "guest"), so guards never flicker or misfire.
     loader: () => ensureSession().then(() => null),
@@ -42,6 +45,8 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: 'matches', element: <MatchesPage /> },
+              { path: 'messages', element: <ChatPage /> },
+              { path: 'messages/:matchId', element: <ChatPage /> },
             ],
           },
         ],
