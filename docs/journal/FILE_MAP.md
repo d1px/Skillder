@@ -31,6 +31,7 @@ part of the app.)
 | `src/listing.ts` | Listing contract: create/update schemas, browse query schema (CSV categories, coercions), `Listing`/`ListingDetail`/`Paginated<T>` DTOs.                                          |
 | `src/swipe.ts`   | Swipe/match contract: `swipeSchema`, `SWIPE_DAILY_LIMIT`, `DiscoverProfile`/`DiscoverResponse`/`MatchDto`/`SwipeResult` DTOs.                                                     |
 | `src/chat.ts`    | Chat contract: `sendMessageSchema`, `MessageDto`/`ConversationDto`, and the typed Socket.io `ServerToClientEvents`/`ClientToServerEvents` + `SocketAuth`.                         |
+| `src/session.ts` | Session/review/endorsement contract: schemas, `SESSION_TRANSITIONS` state table, `SessionDto`/`ReviewDto`/`ReputationDto`/`EndorsementSummary`.                                   |
 
 ## server — `@skillder/server`
 
@@ -85,8 +86,17 @@ part of the app.)
 | `src/socket/types.ts`                                                    | Typed `IoServer`/`AppSocket` + room-name helpers.                                                                                                                                |
 | `tests/messages.test.ts`                                                 | REST chat: send/authz/validation, history pagination, conversations (last message + unread), mark-read.                                                                          |
 | `tests/socket.test.ts`                                                   | Real socket↔client: handshake auth (reject/accept), live `message:new` delivery, live `match:new` notification.                                                                  |
+| `src/models/session.model.ts`                                            | Skill-exchange session between a match's two users: skills, time, format, status.                                                                                                |
+| `src/models/review.model.ts`                                             | Post-session review; unique `(session, reviewer)` index = one review per person per session.                                                                                     |
+| `src/models/endorsement.model.ts`                                        | Peer skill endorsement; unique `(endorser, subject, skill)` index; skill lowercased.                                                                                             |
+| `src/services/session.service.ts`                                        | Session state machine: propose, respond (transition + role rules), list; emits `session:update`.                                                                                 |
+| `src/services/review.service.ts`                                         | Review authz (completed + member + once), `recomputeRating` (aggregate → cached field), `getReputation` (reviews + endorsements + sessions).                                     |
+| `src/services/endorsement.service.ts`                                    | Idempotent endorse: requires a match, never self, upsert on the unique index.                                                                                                    |
+| `src/controllers/session.controller.ts` / `reputation.controller.ts`     | Thin HTTP for sessions/reviews and reputation/endorse.                                                                                                                           |
+| `src/routes/session.routes.ts` / `reputation.routes.ts`                  | `/api/matches/:id/sessions`, `/api/sessions/:id/{respond,review}`, `/api/users/:id/{reputation,endorse}`.                                                                        |
+| `tests/sessions.test.ts`                                                 | Lifecycle state machine + role rules, review authz/once/rating-recompute/averaging, endorsement uniqueness.                                                                      |
 | `src/models/refresh-token.model.ts`                                      | One doc per issued refresh token: hash (never raw), `familyId` for reuse detection, TTL index self-cleans expired docs.                                                          |
-| `src/middleware/auth.ts`                                                 | `requireAuth` (Bearer verify → `req.user`; expired vs invalid distinguished) and `requireRole` (403 gate).                                                                       |
+| `src/middleware/auth.ts`                                                 | `requireAuth` (Bearer verify → `req.user`; expired vs invalid distinguished), `optionalAuth` (attach user if present, never reject), `requireRole` (403 gate).                   |
 | `src/middleware/validate.ts`                                             | Zod validation middleware — every route's inputs parse through a schema or 400 with per-field details.                                                                           |
 | `src/middleware/error.ts`                                                | `notFoundHandler` (unknown route → 404 ApiError) and `errorHandler` (every error → envelope; non-ApiError becomes an opaque 500).                                                |
 | `src/middleware/sanitize.ts`                                             | NoSQL-injection guard: strips `$`/dotted keys from request bodies. Replaces abandoned `express-mongo-sanitize` (breaks on Express 5).                                            |
@@ -173,7 +183,14 @@ part of the app.)
 | `listings/browse-page.tsx`                  | `/browse`: URL-as-filter-state, debounced search, chips, sort, grid/list toggle, mobile filter sheet, pagination.                                |
 | `listings/filter-sidebar.tsx`               | Category checkboxes, format segmented, city input, min-rating buttons (prototype refine panel).                                                  |
 | `listings/listing-row.tsx`                  | Horizontal card for the browse list view.                                                                                                        |
-| `listings/listing-detail-page.tsx`          | `/listings/:id`: breadcrumb, blurb, wants, availability, review summary, owner sidebar + safety card.                                            |
+| `listings/listing-detail-page.tsx`          | `/listings/:id`: breadcrumb, blurb, wants, availability, real reputation section, owner sidebar + safety card.                                   |
+| `sessions/api.ts`                           | Sessions + reputation queries/mutations (propose, respond, review, reputation, endorse).                                                         |
+| `sessions/session-panel.tsx`                | The sessions strip inside a conversation: propose button, session cards with contextual actions, review trigger.                                 |
+| `sessions/propose-session-modal.tsx`        | Schedule modal (skills from the user's profile, datetime-local, format, note) — form schema converts to ISO.                                     |
+| `sessions/review-modal.tsx`                 | Star-rating + text review dialog; updates the partner's reputation on submit.                                                                    |
+| `sessions/session-status-badge.tsx`         | Status pill for the five session states.                                                                                                         |
+| `sessions/reputation-section.tsx`           | Listing-detail reputation: rating summary, endorsable skill chips (viewer-aware), review list.                                                   |
+| `components/ui/modal.tsx`                   | Reusable centered dialog (backdrop, close, Escape) used by the session/review modals.                                                            |
 | `discover/api.ts`                           | Discover/swipe/matches queries + mutations for the matching loop.                                                                                |
 | `discover/discover-page.tsx`                | `/app`: the deck host — swipe counter, swipe mutation, out-of-swipes/empty states, match modal wiring.                                           |
 | `discover/swipe-deck.tsx`                   | The Motion deck: drag physics (tilt, LIKE/NOPE/SUPER stamps, velocity throw), 2-card depth stack, round pass/super/like buttons.                 |
@@ -229,4 +246,5 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 | `journal/05-listings-browse.md`     | Phase 4 journal: aggregation browse ($lookup/$facet), regex-vs-text-index call, URL-as-state, nested-button pitfall, interview Q&As.            |
 | `journal/06-swipe-engine.md`        | Phase 5 journal: compatibility scoring, unique-index business rules, canonical-pair matches, Motion drag physics, daily limits, interview Q&As. |
 | `journal/07-realtime-chat.md`       | Phase 6 journal: two-transports-one-service, socket JWT handshake, presence counting, membership authz, token-on-reconnect, interview Q&As.     |
+| `journal/08-sessions-reviews.md`    | Phase 7 journal: server-owned state machine, recompute-on-write ratings, idempotent endorsements, optionalAuth, interview Q&As.                 |
 | `journal/FILE_MAP.md`               | This file.                                                                                                                                      |
