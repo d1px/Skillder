@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { Flame, Heart, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
+import { Flame, Heart, LayoutDashboard, LogOut, MessageCircle, Sparkles } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 const NAV = [
   { to: '/app', label: 'Discover', icon: Flame, end: true },
+  { to: '/app/likes', label: 'Likes', icon: Sparkles, end: false },
   { to: '/matches', label: 'Matches', icon: Heart, end: false },
   { to: '/messages', label: 'Messages', icon: MessageCircle, end: false },
   { to: '/app/profile', label: 'Profile', icon: LayoutDashboard, end: false },

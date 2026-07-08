@@ -4,11 +4,13 @@ import { BootSplash } from '@/components/boot-splash';
 import { AuthPage } from '@/features/auth/auth-page';
 import { RequireAuth } from '@/features/auth/require-auth';
 import { RequireOnboarded } from '@/features/auth/require-onboarded';
+import { PremiumPage } from '@/features/billing/premium-page';
 import { ChatPage } from '@/features/chat/chat-page';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { DesignSystemPage } from '@/features/design-system/design-system-page';
 import { DiscoverPage } from '@/features/discover/discover-page';
 import { MatchesPage } from '@/features/discover/matches-page';
+import { LikesPage } from '@/features/likes/likes-page';
 import { HomePage } from '@/features/home/home-page';
 import { BrowsePage } from '@/features/listings/browse-page';
 import { ListingDetailPage } from '@/features/listings/listing-detail-page';
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <DiscoverPage /> },
                   { path: 'profile', element: <DashboardPage /> },
+                  { path: 'likes', element: <LikesPage /> },
+                  { path: 'premium', element: <PremiumPage /> },
                 ],
               },
               { path: 'matches', element: <MatchesPage /> },

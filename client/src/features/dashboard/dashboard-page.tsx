@@ -1,4 +1,5 @@
-import { Check, MapPin, Target } from 'lucide-react';
+import { Check, Crown, MapPin, Target } from 'lucide-react';
+import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge, CategoryBadge, FormatBadge } from '@/components/ui/badge';
@@ -137,6 +138,12 @@ const DashboardPage = () => {
             <div className="mt-8 flex flex-wrap gap-2">
               <Button asChild variant="secondary" size="sm">
                 <a href="/app">Back to Discover</a>
+              </Button>
+              <Button asChild variant={profile.isPremium ? 'ghost' : 'primary'} size="sm">
+                <Link to="/app/premium">
+                  <Crown size={14} aria-hidden />
+                  {profile.isPremium ? 'Manage Premium' : 'Go Premium'}
+                </Link>
               </Button>
             </div>
           </>

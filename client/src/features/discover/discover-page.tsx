@@ -1,16 +1,38 @@
 import { type DiscoverProfile, type MatchDto, type SwipeDirection } from '@skillder/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Infinity as InfinityIcon, RotateCw, Sparkles, Zap } from 'lucide-react';
+import { ChevronRight, Infinity as InfinityIcon, RotateCw, Sparkles, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLikes } from '@/features/likes/api';
 import { getApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { DISCOVER_QUERY_KEY, MATCHES_QUERY_KEY, postSwipe, useDiscover } from './api';
 import { MatchModal } from './match-modal';
 import { SwipeDeck } from './swipe-deck';
+
+/** Banner nudging the user toward the "who liked you" screen when likes exist. */
+const LikesBanner = () => {
+  const { data } = useLikes();
+  if (!data || data.count === 0) return null;
+
+  return (
+    <Link
+      to="/app/likes"
+      className="mb-4 flex w-[380px] max-w-[90vw] items-center gap-3 rounded-2xl border border-primary-100 bg-gradient-soft px-4 py-3 no-underline transition-colors hover:border-primary-200"
+    >
+      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-white shadow-glow">
+        <Sparkles size={16} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-sm font-semibold text-ink">
+        {data.count} {data.count === 1 ? 'person likes' : 'people like'} you
+      </span>
+      <ChevronRight size={18} className="text-primary-600" aria-hidden />
+    </Link>
+  );
+};
 
 /** Small pill showing the daily swipe budget (or unlimited for premium). */
 const SwipeCounter = ({ remaining }: { remaining: number | null }) => {
@@ -46,7 +68,7 @@ const OutOfSwipes = () => (
       a visibility boost.
     </p>
     <Button asChild size="sm">
-      <Link to="/app/profile">
+      <Link to="/app/premium">
         <Sparkles size={14} aria-hidden />
         Go Premium
       </Link>
@@ -122,6 +144,8 @@ const DiscoverPage = () => {
           <p className="m-0 text-muted">Swipe right to trade skills. Swipe up to super-match.</p>
           <SwipeCounter remaining={remaining} />
         </div>
+
+        <LikesBanner />
 
         {errorMsg && (
           <p role="alert" className="mb-4 text-sm font-medium text-error-fg">
