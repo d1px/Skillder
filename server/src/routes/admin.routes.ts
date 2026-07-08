@@ -1,0 +1,39 @@
+import {
+  adminListingsQuerySchema,
+  adminUsersQuerySchema,
+  suspendUserSchema,
+} from '@skillder/shared';
+import { Router } from 'express';
+import * as adminController from '../controllers/admin.controller.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { objectIdParams } from '../utils/params.js';
+
+/**
+ * Admin/moderation API. Every route is gated by requireAuth → requireRole,
+ * applied once at the router level so no handler can be reached without the
+ * admin role.
+ */
+export const adminRouter: Router = Router();
+
+adminRouter.use(requireAuth, requireRole('admin'));
+
+adminRouter.get('/stats', adminController.stats);
+
+adminRouter.get('/users', validate({ query: adminUsersQuerySchema }), adminController.users);
+adminRouter.patch(
+  '/users/:id/suspend',
+  validate({ params: objectIdParams, body: suspendUserSchema }),
+  adminController.suspendUser,
+);
+
+adminRouter.get(
+  '/listings',
+  validate({ query: adminListingsQuerySchema }),
+  adminController.listings,
+);
+adminRouter.delete(
+  '/listings/:id',
+  validate({ params: objectIdParams }),
+  adminController.removeListing,
+);

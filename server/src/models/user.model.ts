@@ -49,6 +49,8 @@ export interface IUser {
    */
   isPremium: boolean;
   subscription: ISubscription;
+  /** Moderation flag: a suspended account can't log in or refresh its session. */
+  suspended: boolean;
 
   /* Profile (filled during onboarding) */
   bio: string;
@@ -117,6 +119,7 @@ const userSchema = new Schema<IUser>(
       provider: { type: String, default: null },
       currentPeriodEnd: { type: Date, default: null },
     },
+    suspended: { type: Boolean, default: false },
 
     bio: { type: String, default: '', maxlength: 500 },
     city: { type: String, default: '', maxlength: 80 },

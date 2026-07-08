@@ -59,6 +59,11 @@ export const login = async (input: LoginInput): Promise<AuthResult> => {
     throw ApiError.unauthorized('Invalid email or password');
   }
 
+  // Checked AFTER the password so it can't be used to probe which emails exist.
+  if (user.suspended) {
+    throw ApiError.forbidden('Your account has been suspended');
+  }
+
   return issueTokens(user, newFamilyId());
 };
 
@@ -92,6 +97,12 @@ export const refresh = async (rawToken: string): Promise<AuthResult> => {
   const user = await User.findById(tokenDoc.user);
   if (!user) {
     throw ApiError.unauthorized('Invalid refresh token');
+  }
+
+  // Suspending a user revokes their tokens, so a live session dies at its next
+  // refresh (≤ the access-token TTL) — this is the belt to that braces.
+  if (user.suspended) {
+    throw ApiError.forbidden('Your account has been suspended');
   }
 
   tokenDoc.revokedAt = new Date();
