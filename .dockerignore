@@ -1,0 +1,17 @@
+# Keep the build context small and reproducible — install from the lockfile,
+# never copy host artifacts into the image.
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+.git
+.github
+design-prototype
+docs
+docker
+**/*.md
+**/.env
+**/.env.*
+!**/.env.example
+**/uploads
+.DS_Store

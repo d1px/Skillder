@@ -1,0 +1,22 @@
+# Render Blueprint — one Docker web service that serves the API, realtime, and
+# the built SPA on a single port. MongoDB is external (MongoDB Atlas), wired in
+# through MONGO_URI. Deploy: push this repo, then "New → Blueprint" on Render.
+services:
+  - type: web
+    name: skillder
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render injects PORT and the app listens on it (env.ts reads process.env.PORT).
+      - key: JWT_ACCESS_SECRET
+        generateValue: true # Render generates a strong secret once
+      - key: MONGO_URI
+        sync: false # set in the dashboard — the MongoDB Atlas connection string
+      - key: CLIENT_ORIGIN
+        sync: false # the service's own https URL (same-origin; CORS is a no-op)
+      # Optional: set CLOUDINARY_URL to move avatar storage off the container's
+      # ephemeral disk, and STRIPE_SECRET_KEY to swap the mock billing provider.
