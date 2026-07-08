@@ -1,4 +1,9 @@
-import { SWIPE_DAILY_LIMIT, type DiscoverProfile, type DiscoverResponse } from '@skillder/shared';
+import {
+  SWIPE_DAILY_LIMIT,
+  type DiscoverProfile,
+  type DiscoverResponse,
+  type LikesResponse,
+} from '@skillder/shared';
 import { Swipe } from '../models/swipe.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
@@ -90,4 +95,35 @@ export const discoverQueue = async (userId: string, limit: number): Promise<Disc
     profiles: ranked,
     swipesRemaining: await swipesRemaining(me),
   };
+};
+
+/**
+ * "See who liked you" — the headline premium feature. People who liked/super-
+ * liked me that I haven't swiped back on yet (so it's still an actionable
+ * pending like, not an existing match). Free accounts get the `count` only —
+ * the teaser that sells the upgrade; premium accounts also get the profiles.
+ */
+export const likesReceived = async (userId: string): Promise<LikesResponse> => {
+  const me = await loadOnboardedUser(userId);
+
+  const likerIds = await Swipe.find({
+    target: me._id,
+    direction: { $in: ['like', 'super'] },
+  }).distinct('swiper');
+
+  const iSwiped = new Set((await Swipe.find({ swiper: me._id }).distinct('target')).map(String));
+  const pendingIds = likerIds.filter((id) => !iSwiped.has(String(id)));
+
+  // Only onboarded likers can be shown/swiped, so count them, not raw swipes —
+  // this keeps the free teaser count consistent with the premium list length.
+  const likers = await User.find({ _id: { $in: pendingIds }, onboardingCompleted: true });
+  const count = likers.length;
+
+  if (!me.isPremium) return { count, profiles: [] };
+
+  const profiles = likers
+    .map((liker) => toDiscoverProfile(liker, compatibilityScore(me, liker)))
+    .sort((a, b) => b.compatibility - a.compatibility || a.id.localeCompare(b.id));
+
+  return { count, profiles };
 };

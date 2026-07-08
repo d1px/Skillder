@@ -38,6 +38,12 @@ const envSchema = z.object({
   CLOUDINARY_URL: z.string().startsWith('cloudinary://').optional(),
   /** Local-disk fallback directory for uploads, relative to the server cwd. */
   UPLOAD_DIR: z.string().min(1).default('uploads'),
+
+  /**
+   * Stripe secret key. When unset (local/dev), billing uses the mock payment
+   * provider that activates premium instantly — no payment account required.
+   */
+  STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -14,6 +14,8 @@ discoverRouter.get(
   validate({ query: discoverController.discoverQuerySchema }),
   discoverController.queue,
 );
+// "See who liked you" — premium sees profiles, free sees the count only.
+discoverRouter.get('/likes', requireAuth, discoverController.likes);
 
 export const swipesRouter: Router = Router();
 swipesRouter.post('/', requireAuth, validate({ body: swipeSchema }), swipeController.create);

@@ -44,6 +44,10 @@ export const runSeed = async (): Promise<SeedResult> => {
   // effect would just make the seed slow. (Real signups hash per-user.)
   const passwordHash = await bcrypt.hash(SEED_PASSWORD, 10);
 
+  // Premium seed accounts carry a matching active subscription so the billing
+  // page looks real on the demo; free accounts stay at 'none'.
+  const thirtyDaysOut = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
   const users = await User.insertMany(
     SEED_USERS.map((seed) => ({
       name: seed.name,
@@ -51,6 +55,9 @@ export const runSeed = async (): Promise<SeedResult> => {
       passwordHash,
       role: seed.role,
       isPremium: seed.isPremium,
+      subscription: seed.isPremium
+        ? { status: 'active', provider: 'mock', currentPeriodEnd: thirtyDaysOut }
+        : { status: 'none', provider: null, currentPeriodEnd: null },
       bio: seed.bio,
       city: seed.city,
       skillsOffered: seed.skillsOffered,

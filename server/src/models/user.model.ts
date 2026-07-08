@@ -3,11 +3,13 @@ import {
   CATEGORY_IDS,
   PROFICIENCY_LEVELS,
   SESSION_FORMATS,
+  SUBSCRIPTION_STATUSES,
   USER_ROLES,
   type AvailabilitySlot,
   type CategoryId,
   type ProficiencyLevel,
   type SessionFormat,
+  type SubscriptionStatus,
   type UserRole,
 } from '@skillder/shared';
 import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
@@ -23,6 +25,18 @@ export interface ISkillWanted {
   category: CategoryId;
 }
 
+/**
+ * Billing state. `isPremium` stays the single flag the rest of the app reads
+ * (authz, discover boost, swipe limits) — this subdoc holds the payment detail
+ * behind it, kept in sync by the billing service.
+ */
+export interface ISubscription {
+  status: SubscriptionStatus;
+  /** Which provider backs it ('mock', 'stripe'), null when never subscribed. */
+  provider: string | null;
+  currentPeriodEnd: Date | null;
+}
+
 export interface IUser {
   name: string;
   email: string;
@@ -34,6 +48,7 @@ export interface IUser {
    * authorization logic, and the payment provider can flip it freely.
    */
   isPremium: boolean;
+  subscription: ISubscription;
 
   /* Profile (filled during onboarding) */
   bio: string;
@@ -97,6 +112,11 @@ const userSchema = new Schema<IUser>(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: USER_ROLES, default: 'user' },
     isPremium: { type: Boolean, default: false },
+    subscription: {
+      status: { type: String, enum: SUBSCRIPTION_STATUSES, default: 'none' },
+      provider: { type: String, default: null },
+      currentPeriodEnd: { type: Date, default: null },
+    },
 
     bio: { type: String, default: '', maxlength: 500 },
     city: { type: String, default: '', maxlength: 80 },

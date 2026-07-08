@@ -12,3 +12,8 @@ export const queue = async (req: Request, res: Response): Promise<void> => {
   const result = await discoverService.discoverQueue(req.user!.id, limit);
   sendOk(res, result);
 };
+
+export const likes = async (req: Request, res: Response): Promise<void> => {
+  const result = await discoverService.likesReceived(req.user!.id);
+  sendOk(res, result);
+};
