@@ -33,6 +33,7 @@ part of the app.)
 | `src/chat.ts`    | Chat contract: `sendMessageSchema`, `MessageDto`/`ConversationDto`, and the typed Socket.io `ServerToClientEvents`/`ClientToServerEvents` + `SocketAuth`.                         |
 | `src/session.ts` | Session/review/endorsement contract: schemas, `SESSION_TRANSITIONS` state table, `SessionDto`/`ReviewDto`/`ReputationDto`/`EndorsementSummary`.                                   |
 | `src/billing.ts` | Premium contract (provider-agnostic so Stripe drops in): `PREMIUM_MONTHLY_PRICE`, `PREMIUM_FEATURES`, `SUBSCRIPTION_STATUSES`, `SubscriptionDto`, `LikesResponse`.                |
+| `src/admin.ts`   | Admin/moderation contract: `AdminStats`, `AdminUserRow`/`AdminListingRow` (+ paginated), the users/listings query schemas and `suspendUserSchema`.                                |
 
 ## server — `@skillder/server`
 
@@ -51,9 +52,9 @@ part of the app.)
 | `src/routes/health.routes.ts`                                            | `GET /api/health` — process status + DB readiness in the standard envelope.                                                                                                                                                    |
 | `src/routes/auth.routes.ts`                                              | `/api/auth` router: register/login (validated + strictly rate-limited), refresh/logout (looser limiter), me (guarded).                                                                                                         |
 | `src/controllers/auth.controller.ts`                                     | Thin HTTP layer: validated body → service → cookie + envelope. No business logic.                                                                                                                                              |
-| `src/services/auth.service.ts`                                           | The auth business logic: register (409 on dup, bcrypt 12), login (uniform 401), refresh **rotation with family reuse detection**, logout, me.                                                                                  |
+| `src/services/auth.service.ts`                                           | The auth business logic: register (409 on dup, bcrypt 12), login (uniform 401), refresh **rotation with family reuse detection**, logout, me. Login and refresh both reject **suspended** accounts.                            |
 | `src/services/token.service.ts`                                          | Access JWT sign/verify, opaque refresh token generation + sha256 hashing, cookie options (`httpOnly`, `SameSite=Strict`, `Path=/api/auth`).                                                                                    |
-| `src/models/user.model.ts`                                               | User schema: identity (unique email, hidden `passwordHash`, role, `isPremium` + `subscription` subdoc) + profile (bio, city, avatar, skills subdocs, preferences, `onboardingCompleted`).                                      |
+| `src/models/user.model.ts`                                               | User schema: identity (unique email, hidden `passwordHash`, role, `isPremium` + `subscription` subdoc, `suspended` moderation flag) + profile (bio, city, avatar, skills subdocs, preferences, `onboardingCompleted`).         |
 | `src/services/user.service.ts`                                           | Profile logic: DTO mappers (`toAuthUser`/`toUserProfile`), partial updates, server-side onboarding completeness check, avatar replace-then-cleanup.                                                                            |
 | `src/services/upload.service.ts`                                         | Env-gated storage: Cloudinary (512² face crop) when configured, disk + `/uploads` otherwise. Server-generated filenames only.                                                                                                  |
 | `src/controllers/user.controller.ts`                                     | Thin HTTP layer for `/api/users/me` (get/patch/avatar/onboarding).                                                                                                                                                             |
@@ -99,6 +100,9 @@ part of the app.)
 | `src/services/payment/provider.ts`                                       | `PaymentProvider` interface + `MockPaymentProvider` (instant activation) behind an env-gated factory — the Stripe seam, mirroring the upload service's Cloudinary/disk split.                                                  |
 | `src/services/billing.service.ts`                                        | The one place `isPremium` flips: `subscribe` (idempotent), `cancel` (400 if free), `getSubscription`; keeps the `subscription` subdoc in lockstep via the provider.                                                            |
 | `src/controllers/billing.controller.ts` / `src/routes/billing.routes.ts` | Thin HTTP for `/api/billing/{status,subscribe,cancel}` — all behind `requireAuth`.                                                                                                                                             |
+| `src/services/admin.service.ts`                                          | Moderation logic: platform stats (parallel counts), paginated/searchable user list, suspend/reactivate (never self or another admin; suspending revokes refresh tokens), listing list (incl. paused) + removal.                |
+| `src/controllers/admin.controller.ts` / `src/routes/admin.routes.ts`     | Thin HTTP for `/api/admin/{stats,users,users/:id/suspend,listings,listings/:id}` — the router applies `requireAuth` + `requireRole('admin')` once, up front.                                                                   |
+| `tests/admin.test.ts`                                                    | Admin authz (401/403/200), stats counts, user search/pagination, suspend→login-blocked→reactivate, self/admin-suspend guards, listing removal.                                                                                 |
 | `tests/billing.test.ts`                                                  | Subscribe → premium/unlimited swipes, cancel → free, idempotency + cancel-when-free 400, and likes gating (free count-only vs premium full list, pending-like disappears on match).                                            |
 | `src/models/refresh-token.model.ts`                                      | One doc per issued refresh token: hash (never raw), `familyId` for reuse detection, TTL index self-cleans expired docs.                                                                                                        |
 | `src/middleware/auth.ts`                                                 | `requireAuth` (Bearer verify → `req.user`; expired vs invalid distinguished), `optionalAuth` (attach user if present, never reject), `requireRole` (403 gate).                                                                 |
@@ -179,6 +183,9 @@ part of the app.)
 | `auth/auth-showcase.tsx`                    | Decorative mesh panel: floating skill chips, teach/learn glass cards, copy per mode.                                                             |
 | `auth/require-auth.tsx`                     | Route guard: guests → /auth with return-to state. Session already settled by the root loader.                                                    |
 | `auth/require-onboarded.tsx`                | Second gate: authenticated but un-onboarded users → /onboarding (flag rides on AuthUser — zero extra requests).                                  |
+| `auth/require-admin.tsx`                    | Role gate for `/admin`: non-admins bounce to /app (the server re-checks the role on every /api/admin call regardless).                           |
+| `admin/api.ts`                              | Admin queries/mutations: stats, paginated users/listings, suspend/reactivate, remove listing (all invalidate the `['admin']` cache).             |
+| `admin/admin-page.tsx`                      | `/admin`: the moderation console — stats grid, searchable user table (suspend/reactivate), listing table (remove).                               |
 | `auth/login-form.test.tsx`                  | RTL: validation messages, successful submit → store + onSuccess, 401 banner.                                                                     |
 | `profile/api.ts`                            | `/users/me` requests + `useMe()` query; every profile response also syncs the auth store.                                                        |
 | `onboarding/onboarding-page.tsx`            | 5-step wizard shell: progress bar, back button, step routing, completed-user bounce.                                                             |
@@ -214,7 +221,7 @@ part of the app.)
 | `app/realtime-layer.tsx`                    | Router root layout: runs `useRealtime` and renders the global "It's a Match!" modal from socket events.                                          |
 | `lib/socket.ts`                             | The one socket.io client: token-aware `auth` callback + refresh-on-`connect_error` reconnection.                                                 |
 | `stores/socket-store.ts`                    | Realtime client state: connection status, online set, typing map, incoming-match (for the global modal).                                         |
-| `components/app-header.tsx`                 | Authenticated shell header: Discover / Likes / Matches / Messages / Profile nav + theme toggle + logout.                                         |
+| `components/app-header.tsx`                 | Authenticated shell header: Discover / Likes / Matches / Messages / Profile nav (+ an Admin link for admins) + theme toggle + logout.            |
 | `dashboard/dashboard-page.tsx`              | `/app/profile`: the user's own profile view (moved under the app shell, now uses AppHeader).                                                     |
 
 ### client / src/lib · hooks · stores
@@ -246,16 +253,17 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 
 ## docs
 
-| File                                | What / why                                                                                                                                            |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `journal/01-scaffolding.md`         | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                                                        |
-| `journal/02-design-system.md`       | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.                            |
-| `journal/03-auth.md`                | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As.                          |
-| `journal/04-profiles-onboarding.md` | Phase 3 journal: one shared taxonomy, partial PATCH design, server-side completion checks, upload safety, guard chain, interview Q&As.                |
-| `journal/05-listings-browse.md`     | Phase 4 journal: aggregation browse ($lookup/$facet), regex-vs-text-index call, URL-as-state, nested-button pitfall, interview Q&As.                  |
-| `journal/06-swipe-engine.md`        | Phase 5 journal: compatibility scoring, unique-index business rules, canonical-pair matches, Motion drag physics, daily limits, interview Q&As.       |
-| `journal/07-realtime-chat.md`       | Phase 6 journal: two-transports-one-service, socket JWT handshake, presence counting, membership authz, token-on-reconnect, interview Q&As.           |
-| `journal/08-sessions-reviews.md`    | Phase 7 journal: server-owned state machine, recompute-on-write ratings, idempotent endorsements, optionalAuth, interview Q&As.                       |
-| `journal/09-premium-billing.md`     | Phase 8 journal: provider-interface payment seam, isPremium as the single flag, "see who liked you" gating, live plan sync, interview Q&As.           |
-| `journal/10-seed-polish.md`         | Phase 9 journal: the deterministic email-keyed relationship graph, seeding through real invariants, recompute vs placeholder ratings, interview Q&As. |
-| `journal/FILE_MAP.md`               | This file.                                                                                                                                            |
+| File                                | What / why                                                                                                                                                     |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `journal/01-scaffolding.md`         | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                                                                 |
+| `journal/02-design-system.md`       | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.                                     |
+| `journal/03-auth.md`                | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As.                                   |
+| `journal/04-profiles-onboarding.md` | Phase 3 journal: one shared taxonomy, partial PATCH design, server-side completion checks, upload safety, guard chain, interview Q&As.                         |
+| `journal/05-listings-browse.md`     | Phase 4 journal: aggregation browse ($lookup/$facet), regex-vs-text-index call, URL-as-state, nested-button pitfall, interview Q&As.                           |
+| `journal/06-swipe-engine.md`        | Phase 5 journal: compatibility scoring, unique-index business rules, canonical-pair matches, Motion drag physics, daily limits, interview Q&As.                |
+| `journal/07-realtime-chat.md`       | Phase 6 journal: two-transports-one-service, socket JWT handshake, presence counting, membership authz, token-on-reconnect, interview Q&As.                    |
+| `journal/08-sessions-reviews.md`    | Phase 7 journal: server-owned state machine, recompute-on-write ratings, idempotent endorsements, optionalAuth, interview Q&As.                                |
+| `journal/09-premium-billing.md`     | Phase 8 journal: provider-interface payment seam, isPremium as the single flag, "see who liked you" gating, live plan sync, interview Q&As.                    |
+| `journal/10-seed-polish.md`         | Phase 9 journal: the deterministic email-keyed relationship graph, seeding through real invariants, recompute vs placeholder ratings, interview Q&As.          |
+| `journal/11-admin-moderation.md`    | Phase 10 journal: router-level role gating, soft-ban via short access tokens + token revocation, self/admin suspend guards, stats in parallel, interview Q&As. |
+| `journal/FILE_MAP.md`               | This file.                                                                                                                                                     |
