@@ -1,5 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
-import { Flame, Heart, LayoutDashboard, LogOut, MessageCircle, Sparkles } from 'lucide-react';
+import {
+  Flame,
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  MessageCircle,
+  Shield,
+  Sparkles,
+} from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -7,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { logoutRequest } from '@/features/auth/api';
 import { useConversations } from '@/features/chat/api';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/stores/auth-store';
 
 const NAV = [
   { to: '/app', label: 'Discover', icon: Flame, end: true },
@@ -19,8 +28,12 @@ const NAV = [
 /** Header for the authenticated app shell (Discover / Matches / Messages / Profile). */
 const AppHeader = () => {
   const navigate = useNavigate();
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const { data: conversations } = useConversations();
   const unread = conversations?.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0;
+
+  // Admins get a moderation link; everyone else never sees it.
+  const nav = isAdmin ? [...NAV, { to: '/admin', label: 'Admin', icon: Shield, end: false }] : NAV;
 
   const logoutMutation = useMutation({
     mutationFn: logoutRequest,
@@ -33,7 +46,7 @@ const AppHeader = () => {
         <Logo size={26} />
 
         <nav className="flex items-center gap-1" aria-label="App">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

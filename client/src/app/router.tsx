@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router';
 import { RealtimeLayer } from '@/app/realtime-layer';
 import { BootSplash } from '@/components/boot-splash';
+import { AdminPage } from '@/features/admin/admin-page';
 import { AuthPage } from '@/features/auth/auth-page';
+import { RequireAdmin } from '@/features/auth/require-admin';
 import { RequireAuth } from '@/features/auth/require-auth';
 import { RequireOnboarded } from '@/features/auth/require-onboarded';
 import { PremiumPage } from '@/features/billing/premium-page';
@@ -52,6 +54,10 @@ export const router = createBrowserRouter([
               { path: 'messages', element: <ChatPage /> },
               { path: 'messages/:matchId', element: <ChatPage /> },
             ],
+          },
+          {
+            element: <RequireAdmin />,
+            children: [{ path: 'admin', element: <AdminPage /> }],
           },
         ],
       },
