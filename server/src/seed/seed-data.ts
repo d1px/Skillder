@@ -4,13 +4,16 @@ import {
   type CreateListingInput,
   type ProficiencyLevel,
   type SessionFormat,
+  type SessionStatus,
+  type SwipeDirection,
   type UserRole,
 } from '@skillder/shared';
 
 /**
- * Seed v1 — the design prototype's cast (data.js) as structured records,
- * plus the three documented demo accounts. The "seed polish" phase expands
- * this to 30+ users with swipes/matches/messages once those models exist.
+ * Seed data — the design prototype's cast (data.js) as structured records, the
+ * three documented demo accounts, plus a "volume" cast (EXTRA_USERS) and a
+ * deterministic relationship graph (matches, likes, conversations, sessions,
+ * reviews, endorsements) so every screen is populated on a fresh seed.
  */
 
 export const SEED_PASSWORD = 'skillder123';
@@ -59,6 +62,217 @@ const user = (
   role: extra.role ?? 'user',
   isPremium: extra.isPremium ?? false,
 });
+
+/**
+ * Compact builder for the "volume" cast behind the hero users — enough real
+ * profiles that the discover deck, matches, and who-liked-you screens look
+ * alive. One skill each way keeps the data terse; the bio is generated.
+ */
+const extra = (
+  name: string,
+  email: string,
+  city: string,
+  offered: [string, CategoryId, ProficiencyLevel],
+  wanted: [string, CategoryId],
+  format: SessionFormat,
+  availability: AvailabilitySlot[],
+  rating: [number, number],
+): SeedUser => ({
+  name,
+  email,
+  role: 'user',
+  isPremium: false,
+  bio: `${city.split(',')[0]}-based — happy to trade ${offered[0].toLowerCase()} for help with ${wanted[0].toLowerCase()}.`,
+  city,
+  skillsOffered: [{ name: offered[0], category: offered[1], proficiency: offered[2] }],
+  skillsWanted: [{ name: wanted[0], category: wanted[1] }],
+  format,
+  availability,
+  rating: { average: rating[0], count: rating[1] },
+});
+
+const EXTRA_USERS: SeedUser[] = [
+  extra(
+    'Marco Bianchi',
+    'marco@skillder.app',
+    'Turin, IT',
+    ['Italian conversation', 'language', 'expert'],
+    ['Guitar basics', 'music'],
+    'Online',
+    ['weekdays', 'evenings'],
+    [4.6, 12],
+  ),
+  extra(
+    'Elena Popova',
+    'elena@skillder.app',
+    'Sofia, BG',
+    ['Watercolour', 'creative', 'advanced'],
+    ['Spanish', 'language'],
+    'Both',
+    ['weekends'],
+    [4.7, 9],
+  ),
+  extra(
+    'Sam Okoro',
+    'sam@skillder.app',
+    'Manchester, UK',
+    ['Guitar', 'music', 'advanced'],
+    ['Public speaking', 'business'],
+    'In-Person',
+    ['evenings'],
+    [4.5, 7],
+  ),
+  extra(
+    'Hana Kim',
+    'hana@skillder.app',
+    'Seoul, KR',
+    ['Korean conversation', 'language', 'expert'],
+    ['Photography', 'creative'],
+    'Online',
+    ['mornings', 'evenings'],
+    [4.9, 15],
+  ),
+  extra(
+    'Lucas Silva',
+    'lucas@skillder.app',
+    'Lisbon, PT',
+    ['Portuguese', 'language', 'expert'],
+    ['React', 'tech'],
+    'Online',
+    ['evenings', 'weekends'],
+    [4.8, 20],
+  ),
+  extra(
+    'Fatima Zahra',
+    'fatima@skillder.app',
+    'Casablanca, MA',
+    ['French tutoring', 'language', 'advanced'],
+    ['Yoga', 'fitness'],
+    'Online',
+    ['afternoons'],
+    [4.6, 11],
+  ),
+  extra(
+    'Oliver Bennett',
+    'oliver@skillder.app',
+    'Leeds, UK',
+    ['Public speaking', 'business', 'advanced'],
+    ['Japanese', 'language'],
+    'Both',
+    ['weekdays'],
+    [4.4, 6],
+  ),
+  extra(
+    'Ingrid Johansson',
+    'ingrid@skillder.app',
+    'Oslo, NO',
+    ['Swedish', 'language', 'expert'],
+    ['Watercolour painting', 'creative'],
+    'Online',
+    ['evenings'],
+    [4.7, 13],
+  ),
+  extra(
+    'Rahul Mehta',
+    'rahul@skillder.app',
+    'Bangalore, IN',
+    ['Node.js', 'tech', 'expert'],
+    ['Spanish', 'language'],
+    'Online',
+    ['weekdays', 'evenings'],
+    [4.8, 22],
+  ),
+  extra(
+    'Chloe Martin',
+    'chloe@skillder.app',
+    'Lyon, FR',
+    ['Pastry basics', 'cooking', 'intermediate'],
+    ['Product strategy', 'business'],
+    'In-Person',
+    ['weekends', 'afternoons'],
+    [4.5, 8],
+  ),
+  extra(
+    'Daniel Cohen',
+    'daniel@skillder.app',
+    'Tel Aviv, IL',
+    ['Product strategy', 'business', 'advanced'],
+    ['Jazz piano', 'music'],
+    'Online',
+    ['mornings'],
+    [4.6, 10],
+  ),
+  extra(
+    'Amara Nwosu',
+    'amara@skillder.app',
+    'Abuja, NG',
+    ['Voice coaching', 'creative', 'advanced'],
+    ['SQL', 'tech'],
+    'Online',
+    ['afternoons', 'evenings'],
+    [4.7, 14],
+  ),
+  extra(
+    'Sven Meyer',
+    'sven@skillder.app',
+    'Hamburg, DE',
+    ['German conversation', 'language', 'expert'],
+    ['Bouldering', 'fitness'],
+    'Both',
+    ['weekends'],
+    [4.8, 18],
+  ),
+  extra(
+    'Beatriz Costa',
+    'bea@skillder.app',
+    'Porto, PT',
+    ['Illustration', 'creative', 'advanced'],
+    ['French conversation', 'language'],
+    'In-Person',
+    ['weekends'],
+    [4.6, 9],
+  ),
+  extra(
+    'Tom Harris',
+    'tomh@skillder.app',
+    'Cardiff, UK',
+    ['Photography', 'creative', 'advanced'],
+    ['Japanese', 'language'],
+    'Both',
+    ['evenings', 'weekends'],
+    [4.5, 7],
+  ),
+  extra(
+    'Mei Lin',
+    'mei@skillder.app',
+    'Taipei, TW',
+    ['Mandarin conversation', 'language', 'expert'],
+    ['UI design', 'creative'],
+    'Online',
+    ['mornings', 'evenings'],
+    [4.9, 16],
+  ),
+  extra(
+    'Jonas Weber',
+    'jonas@skillder.app',
+    'Zurich, CH',
+    ['Chess strategy', 'academic', 'advanced'],
+    ['Spanish', 'language'],
+    'Online',
+    ['evenings'],
+    [4.4, 5],
+  ),
+  extra(
+    'Isabella Ferrari',
+    'isabella@skillder.app',
+    'Florence, IT',
+    ['Italian cooking', 'cooking', 'expert'],
+    ['Photography', 'creative'],
+    'In-Person',
+    ['weekends', 'afternoons'],
+    [4.8, 19],
+  ),
+];
 
 export const SEED_USERS: SeedUser[] = [
   user(
@@ -296,6 +510,8 @@ export const SEED_USERS: SeedUser[] = [
     { average: 4.5, count: 11 },
     { isPremium: true },
   ),
+
+  ...EXTRA_USERS,
 ];
 
 /** Listings keyed by owner email — from the prototype's data.js. */
@@ -407,4 +623,321 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     format: 'Online',
     looking: ['Public speaking'],
   },
+];
+
+/* ------------------- relationships (seed polish) -------------------
+ * Deterministic, email-keyed interaction graph. run-seed resolves the
+ * emails to ids and inserts the underlying swipes/matches/messages/
+ * sessions/reviews/endorsements — so the demo screens are populated and
+ * every rule (unique swipe, canonical match, review-recompute) is exercised
+ * by real data, not just tests.
+ */
+
+/** A mutual like → one Match plus the two underlying like swipes. */
+export interface SeedMatch {
+  a: string;
+  b: string;
+  daysAgo: number;
+}
+
+export const SEED_MATCHES: SeedMatch[] = [
+  { a: 'maya@skillder.app', b: 'diego@skillder.app', daysAgo: 20 },
+  { a: 'user@skillder.app', b: 'diego@skillder.app', daysAgo: 12 },
+  { a: 'user@skillder.app', b: 'marco@skillder.app', daysAgo: 8 },
+  { a: 'user@skillder.app', b: 'lucas@skillder.app', daysAgo: 14 },
+  { a: 'premium@skillder.app', b: 'hana@skillder.app', daysAgo: 10 },
+  { a: 'premium@skillder.app', b: 'mei@skillder.app', daysAgo: 16 },
+  { a: 'premium@skillder.app', b: 'rahul@skillder.app', daysAgo: 5 },
+  { a: 'tomas@skillder.app', b: 'sven@skillder.app', daysAgo: 18 },
+  { a: 'aisha@skillder.app', b: 'fatima@skillder.app', daysAgo: 22 },
+  { a: 'kenji@skillder.app', b: 'tomh@skillder.app', daysAgo: 9 },
+  { a: 'lea@skillder.app', b: 'chloe@skillder.app', daysAgo: 15 },
+  { a: 'noah@skillder.app', b: 'daniel@skillder.app', daysAgo: 7 },
+  { a: 'sofia@skillder.app', b: 'isabella@skillder.app', daysAgo: 11 },
+  { a: 'adaeze@skillder.app', b: 'amara@skillder.app', daysAgo: 6 },
+  { a: 'priya@skillder.app', b: 'bea@skillder.app', daysAgo: 13 },
+  { a: 'henrik@skillder.app', b: 'ingrid@skillder.app', daysAgo: 17 },
+];
+
+/** A one-way like with no reciprocation → a pending "who liked you" entry. */
+export interface SeedLike {
+  from: string;
+  to: string;
+  direction?: SwipeDirection;
+}
+
+export const SEED_LIKES: SeedLike[] = [
+  // Loaded toward the premium demo account so its "who liked you" grid is full.
+  { from: 'oliver@skillder.app', to: 'premium@skillder.app', direction: 'super' },
+  { from: 'tomh@skillder.app', to: 'premium@skillder.app' },
+  { from: 'lucas@skillder.app', to: 'premium@skillder.app' },
+  { from: 'jonas@skillder.app', to: 'premium@skillder.app' },
+  { from: 'elena@skillder.app', to: 'premium@skillder.app', direction: 'super' },
+  // A couple for the free demo account (it only sees the count).
+  { from: 'sam@skillder.app', to: 'user@skillder.app' },
+  { from: 'ingrid@skillder.app', to: 'user@skillder.app', direction: 'super' },
+  // A little background volume.
+  { from: 'oliver@skillder.app', to: 'maya@skillder.app' },
+  { from: 'daniel@skillder.app', to: 'aisha@skillder.app' },
+];
+
+export interface SeedMessage {
+  from: string;
+  body: string;
+  minutesAgo: number;
+  /** Leave the partner's latest line unread so the inbox shows a badge. */
+  unread?: boolean;
+}
+
+export interface SeedConversation {
+  a: string;
+  b: string;
+  messages: SeedMessage[];
+}
+
+export const SEED_CONVERSATIONS: SeedConversation[] = [
+  {
+    a: 'user@skillder.app',
+    b: 'diego@skillder.app',
+    messages: [
+      {
+        from: 'user@skillder.app',
+        body: 'Hola Diego! Keen to swap guitar for some Spanish practice.',
+        minutesAgo: 2880,
+      },
+      {
+        from: 'diego@skillder.app',
+        body: '¡Perfecto! I can do evenings this week. What is your level?',
+        minutesAgo: 2820,
+      },
+      {
+        from: 'user@skillder.app',
+        body: 'Total beginner — I can order a coffee and that is about it.',
+        minutesAgo: 2760,
+      },
+      {
+        from: 'diego@skillder.app',
+        body: 'That is a great start. Let us book a first session.',
+        minutesAgo: 45,
+        unread: true,
+      },
+    ],
+  },
+  {
+    a: 'user@skillder.app',
+    b: 'marco@skillder.app',
+    messages: [
+      {
+        from: 'marco@skillder.app',
+        body: 'Ciao! Guitar for Italian sounds like a fair trade to me.',
+        minutesAgo: 1440,
+      },
+      { from: 'user@skillder.app', body: 'Deal! Weekends work best for me.', minutesAgo: 1380 },
+    ],
+  },
+  {
+    a: 'premium@skillder.app',
+    b: 'hana@skillder.app',
+    messages: [
+      {
+        from: 'premium@skillder.app',
+        body: 'Hi Hana — I would love to trade photography for Korean.',
+        minutesAgo: 4320,
+      },
+      {
+        from: 'hana@skillder.app',
+        body: 'Sounds wonderful! I have always wanted to shoot better street photos.',
+        minutesAgo: 4260,
+      },
+      {
+        from: 'hana@skillder.app',
+        body: 'Shall we start next week?',
+        minutesAgo: 30,
+        unread: true,
+      },
+    ],
+  },
+  {
+    a: 'maya@skillder.app',
+    b: 'diego@skillder.app',
+    messages: [
+      { from: 'maya@skillder.app', body: 'Diego! React for Spanish — I am in.', minutesAgo: 5760 },
+      {
+        from: 'diego@skillder.app',
+        body: 'Vale! Send me a time that suits you.',
+        minutesAgo: 5700,
+      },
+    ],
+  },
+  {
+    a: 'premium@skillder.app',
+    b: 'mei@skillder.app',
+    messages: [
+      {
+        from: 'mei@skillder.app',
+        body: 'Photography lessons for Mandarin? Yes please!',
+        minutesAgo: 2000,
+      },
+      {
+        from: 'premium@skillder.app',
+        body: 'Great — I will bring some exercises for framing.',
+        minutesAgo: 1950,
+      },
+    ],
+  },
+];
+
+export interface SeedReview {
+  reviewer: string;
+  rating: number;
+  text: string;
+}
+
+/** A session between a matched pair; a completed one may carry a review. */
+export interface SeedSession {
+  a: string;
+  b: string;
+  proposedBy: string;
+  offeredSkill: string;
+  wantedSkill: string;
+  format: SessionFormat;
+  status: SessionStatus;
+  /** Negative = past (completed), positive = upcoming. */
+  daysFromNow: number;
+  note?: string;
+  review?: SeedReview;
+}
+
+export const SEED_SESSIONS: SeedSession[] = [
+  {
+    a: 'user@skillder.app',
+    b: 'diego@skillder.app',
+    proposedBy: 'user@skillder.app',
+    offeredSkill: 'Guitar basics',
+    wantedSkill: 'Spanish (Castilian)',
+    format: 'Online',
+    status: 'completed',
+    daysFromNow: -6,
+    note: 'First Spanish session',
+    review: {
+      reviewer: 'diego@skillder.app',
+      rating: 5,
+      text: 'Enthusiastic learner — picked up the basics fast.',
+    },
+  },
+  {
+    a: 'user@skillder.app',
+    b: 'marco@skillder.app',
+    proposedBy: 'marco@skillder.app',
+    offeredSkill: 'Italian conversation',
+    wantedSkill: 'Guitar basics',
+    format: 'Online',
+    status: 'completed',
+    daysFromNow: -3,
+    review: { reviewer: 'marco@skillder.app', rating: 4, text: 'Great energy and came prepared.' },
+  },
+  {
+    a: 'user@skillder.app',
+    b: 'lucas@skillder.app',
+    proposedBy: 'user@skillder.app',
+    offeredSkill: 'Guitar basics',
+    wantedSkill: 'Portuguese',
+    format: 'Online',
+    status: 'completed',
+    daysFromNow: -10,
+    review: { reviewer: 'lucas@skillder.app', rating: 5, text: 'Patient and a quick study.' },
+  },
+  {
+    a: 'premium@skillder.app',
+    b: 'hana@skillder.app',
+    proposedBy: 'hana@skillder.app',
+    offeredSkill: 'Korean conversation',
+    wantedSkill: 'Photography',
+    format: 'Online',
+    status: 'completed',
+    daysFromNow: -5,
+    review: { reviewer: 'hana@skillder.app', rating: 5, text: 'Brilliant eye and so encouraging.' },
+  },
+  {
+    a: 'premium@skillder.app',
+    b: 'mei@skillder.app',
+    proposedBy: 'premium@skillder.app',
+    offeredSkill: 'Photography',
+    wantedSkill: 'Mandarin conversation',
+    format: 'Online',
+    status: 'completed',
+    daysFromNow: -8,
+    review: {
+      reviewer: 'mei@skillder.app',
+      rating: 4,
+      text: 'Clear explanations — learned a lot about composition.',
+    },
+  },
+  {
+    a: 'premium@skillder.app',
+    b: 'rahul@skillder.app',
+    proposedBy: 'rahul@skillder.app',
+    offeredSkill: 'Node.js',
+    wantedSkill: 'Photography',
+    format: 'Online',
+    status: 'completed',
+    daysFromNow: -2,
+    review: {
+      reviewer: 'rahul@skillder.app',
+      rating: 5,
+      text: 'Top-notch session, highly recommend.',
+    },
+  },
+  {
+    a: 'user@skillder.app',
+    b: 'marco@skillder.app',
+    proposedBy: 'marco@skillder.app',
+    offeredSkill: 'Italian conversation',
+    wantedSkill: 'Guitar basics',
+    format: 'Online',
+    status: 'proposed',
+    daysFromNow: 3,
+    note: 'Round two?',
+  },
+  {
+    a: 'maya@skillder.app',
+    b: 'diego@skillder.app',
+    proposedBy: 'maya@skillder.app',
+    offeredSkill: 'React & TypeScript',
+    wantedSkill: 'Spanish (Castilian)',
+    format: 'Online',
+    status: 'accepted',
+    daysFromNow: 5,
+  },
+  {
+    a: 'premium@skillder.app',
+    b: 'hana@skillder.app',
+    proposedBy: 'premium@skillder.app',
+    offeredSkill: 'Photography',
+    wantedSkill: 'Korean conversation',
+    format: 'Online',
+    status: 'proposed',
+    daysFromNow: 4,
+  },
+];
+
+export interface SeedEndorsement {
+  endorser: string;
+  subject: string;
+  skill: string;
+}
+
+export const SEED_ENDORSEMENTS: SeedEndorsement[] = [
+  { endorser: 'diego@skillder.app', subject: 'user@skillder.app', skill: 'Guitar basics' },
+  { endorser: 'marco@skillder.app', subject: 'user@skillder.app', skill: 'Guitar basics' },
+  { endorser: 'hana@skillder.app', subject: 'premium@skillder.app', skill: 'Photography' },
+  { endorser: 'mei@skillder.app', subject: 'premium@skillder.app', skill: 'Photography' },
+  { endorser: 'rahul@skillder.app', subject: 'premium@skillder.app', skill: 'Photography' },
+  { endorser: 'maya@skillder.app', subject: 'diego@skillder.app', skill: 'Spanish (Castilian)' },
+  { endorser: 'diego@skillder.app', subject: 'maya@skillder.app', skill: 'React & TypeScript' },
+  { endorser: 'sven@skillder.app', subject: 'tomas@skillder.app', skill: 'Python for data' },
+  { endorser: 'fatima@skillder.app', subject: 'aisha@skillder.app', skill: 'Yoga (Hatha & Yin)' },
+  { endorser: 'chloe@skillder.app', subject: 'lea@skillder.app', skill: 'Pastry baking' },
+  { endorser: 'daniel@skillder.app', subject: 'noah@skillder.app', skill: 'Jazz piano' },
+  { endorser: 'isabella@skillder.app', subject: 'sofia@skillder.app', skill: 'Pasta from scratch' },
 ];
