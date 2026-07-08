@@ -44,6 +44,14 @@ const envSchema = z.object({
    * provider that activates premium instantly — no payment account required.
    */
   STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
+
+  /**
+   * Absolute (or cwd-relative) path to the built client (`client/dist`). When
+   * set — the production single-container deploy — the server serves the SPA
+   * and its assets, so the whole app runs same-origin on one port. Unset in
+   * dev/test, where Vite serves the client and proxies /api.
+   */
+  CLIENT_DIST: z.string().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,9 +1,10 @@
+import { join, resolve } from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
-import { env, isTest } from './config/env.js';
+import { env, isProd, isTest } from './config/env.js';
 import { logger } from './config/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { sanitizeInput } from './middleware/sanitize.js';
@@ -27,6 +28,9 @@ export const createApp = (): Express => {
   const app = express();
 
   app.disable('x-powered-by');
+  // Behind a TLS-terminating proxy (Render/Fly/etc.) in production, trust the
+  // first hop so `secure` cookies and req.protocol reflect the real HTTPS.
+  if (isProd) app.set('trust proxy', 1);
   // Flat string query values only — closes the nested-object injection
   // vector that the "extended" parser (qs) opens up.
   app.set('query parser', 'simple');
@@ -61,6 +65,29 @@ export const createApp = (): Express => {
   // Local-disk avatars (dev fallback). With Cloudinary configured, avatar
   // URLs are absolute and this mount simply never matches.
   app.use('/uploads', express.static(uploadDir, { dotfiles: 'deny', maxAge: '7d' }));
+
+  // Production single-container mode: serve the built SPA same-origin so the
+  // whole app runs on one port with no CORS. Hashed assets get a long cache;
+  // any non-API GET falls back to index.html so client-side routing works on
+  // deep links and refreshes. Unset in dev/test — Vite serves the client.
+  if (env.CLIENT_DIST) {
+    const clientDist = resolve(env.CLIENT_DIST);
+    app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
+
+    const spaFallback = (req: Request, res: Response, next: NextFunction): void => {
+      if (
+        req.method !== 'GET' ||
+        req.path.startsWith('/api') ||
+        req.path.startsWith('/uploads') ||
+        req.path.startsWith('/socket.io')
+      ) {
+        next();
+        return;
+      }
+      res.sendFile(join(clientDist, 'index.html'));
+    };
+    app.use(spaFallback);
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
