@@ -70,3 +70,10 @@ pnpm seed
 | `pnpm typecheck` | `tsc --noEmit` in every package             |
 | `pnpm test`      | Vitest suites in every package              |
 | `pnpm build`     | Production builds                           |
+
+## Deployment
+
+Production ships as **one Docker container** (`Dockerfile`) that serves the API,
+realtime, and the built SPA on a single port; MongoDB is external (Atlas). A
+Render Blueprint (`render.yaml`) is included. Full steps, env vars, and trade-offs
+are in [docs/deployment.md](docs/deployment.md).
