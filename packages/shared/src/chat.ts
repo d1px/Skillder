@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { NotificationDto } from './notification.js';
 import type { SessionDto } from './session.js';
 import type { DiscoverProfile } from './swipe.js';
 
@@ -42,6 +43,8 @@ export interface ServerToClientEvents {
   'match:new': (payload: { matchId: string; partner: DiscoverProfile; matchedAt: string }) => void;
   /** A session was proposed or its status changed. */
   'session:update': (session: SessionDto) => void;
+  /** A persistent notification was created for this user (bell badge). */
+  'notification:new': (notification: NotificationDto) => void;
 }
 
 /** Client → server events. */
