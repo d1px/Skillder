@@ -52,6 +52,15 @@ const envSchema = z.object({
    * dev/test, where Vite serves the client and proxies /api.
    */
   CLIENT_DIST: z.string().min(1).optional(),
+
+  /**
+   * SMTP connection string for transactional email (smtp://localhost:1025 for
+   * the docker Mailpit; a real provider in production). When unset, emails are
+   * serialised + logged instead of sent — same code path, no SMTP required.
+   */
+  SMTP_URL: z.string().startsWith('smtp').optional(),
+  /** From header on every email. */
+  EMAIL_FROM: z.string().min(3).default('Skillder <hello@skillder.app>'),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -12,6 +12,8 @@ import { emitToUser } from '../socket/registry.js';
 import { ApiError } from '../utils/api-error.js';
 import { compatibilityScore } from './compatibility.service.js';
 import { loadOnboardedUser, swipesRemaining, toDiscoverProfile } from './discover.service.js';
+import { sendMatchEmail } from './email.service.js';
+import { notify } from './notification.service.js';
 
 const isDuplicateKeyError = (err: unknown): boolean =>
   typeof err === 'object' && err !== null && (err as { code?: number }).code === 11000;
@@ -99,6 +101,18 @@ export const createSwipe = async (userId: string, input: SwipeInput): Promise<Sw
         matchId: matchDoc.id as string,
         partner: toDiscoverProfile(me, compatibilityScore(target, me)),
         matchedAt: matchDoc.createdAt.toISOString(),
+      });
+
+      // The actor sees the result; the affected party gets the durable record.
+      await notify(target.id as string, {
+        type: 'match',
+        title: "It's a match!",
+        body: `You and ${me.name} both want to trade skills. Say hello!`,
+        link: '/matches',
+      });
+      // Email is fire-and-forget: a mail failure must never fail the swipe.
+      void sendMatchEmail(target.email, target.name, me.name).catch((err: unknown) => {
+        logger.warn({ err, to: target.id as string }, 'Match email failed');
       });
     }
   }

@@ -5,6 +5,7 @@ import { logger } from '../config/logger.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
+import { sendWelcomeEmail } from './email.service.js';
 import {
   generateRefreshToken,
   hashRefreshToken,
@@ -46,6 +47,11 @@ export const register = async (input: RegisterInput): Promise<AuthResult> => {
 
   const passwordHash = await bcrypt.hash(input.password, env.BCRYPT_ROUNDS);
   const user = await User.create({ name: input.name, email: input.email, passwordHash });
+
+  // Fire-and-forget: a mail hiccup must never fail a signup.
+  void sendWelcomeEmail(user.email, user.name).catch((err: unknown) => {
+    logger.warn({ err, userId: user.id as string }, 'Welcome email failed');
+  });
 
   return issueTokens(user, newFamilyId());
 };

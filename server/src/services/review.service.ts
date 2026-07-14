@@ -12,6 +12,7 @@ import { Session } from '../models/session.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
 import { requireMatchMember } from './message.service.js';
+import { notify } from './notification.service.js';
 
 const isDuplicateKeyError = (err: unknown): boolean =>
   typeof err === 'object' && err !== null && (err as { code?: number }).code === 11000;
@@ -77,6 +78,14 @@ export const createReview = async (
   await recomputeRating(partnerId);
 
   const reviewer = await User.findById(reviewerId);
+
+  await notify(partnerId, {
+    type: 'review',
+    title: 'You received a review',
+    body: `${reviewer?.name ?? 'Your match'} rated you ${input.rating}★`,
+    link: '/app/profile',
+  });
+
   return toReviewDto(review, reviewer);
 };
 

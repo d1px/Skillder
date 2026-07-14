@@ -12,6 +12,7 @@ import { User, type UserDocument } from '../models/user.model.js';
 import { emitToUser } from '../socket/registry.js';
 import { ApiError } from '../utils/api-error.js';
 import { requireMatchMember } from './message.service.js';
+import { notify } from './notification.service.js';
 
 const ACTION_TARGET: Record<RespondSessionInput['action'], SessionStatus> = {
   accept: 'accepted',
@@ -65,6 +66,15 @@ export const proposeSession = async (
   const partner = await loadPartner(partnerId);
   const dto = toSessionDto(session, partner, false);
   emitToUser(partnerId.toString(), 'session:update', dto);
+
+  const me = await User.findById(userId);
+  await notify(partnerId, {
+    type: 'session',
+    title: 'New session proposal',
+    body: `${me?.name ?? 'Your match'} proposed ${input.offeredSkill} ↔ ${input.wantedSkill}`,
+    link: `/messages/${matchId}`,
+  });
+
   return dto;
 };
 
@@ -96,6 +106,15 @@ export const respondToSession = async (
   const partner = await loadPartner(partnerId);
   const dto = toSessionDto(session, partner, false);
   emitToUser(partnerId.toString(), 'session:update', dto);
+
+  const me = await User.findById(userId);
+  await notify(partnerId, {
+    type: 'session',
+    title: `Session ${target}`,
+    body: `${me?.name ?? 'Your match'} ${target} the ${session.offeredSkill} ↔ ${session.wantedSkill} session`,
+    link: `/messages/${session.match.toString()}`,
+  });
+
   return dto;
 };
 

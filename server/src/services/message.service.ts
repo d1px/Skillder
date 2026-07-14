@@ -7,6 +7,7 @@ import { ApiError } from '../utils/api-error.js';
 import { emitToUser, isOnline } from '../socket/registry.js';
 import { compatibilityScore } from './compatibility.service.js';
 import { toDiscoverProfile } from './discover.service.js';
+import { notify } from './notification.service.js';
 
 const toMessageDto = (message: MessageDocument): MessageDto => ({
   id: message.id as string,
@@ -65,6 +66,18 @@ export const sendMessage = async (
   // open client stays in sync without a refetch.
   emitToUser(partnerId.toString(), 'message:new', dto);
   emitToUser(senderId, 'message:new', dto);
+
+  // Offline partners get a durable notification; online ones are already
+  // watching the thread (or the inbox badge), so a bell entry would be noise.
+  if (!isOnline(partnerId.toString())) {
+    const sender = await User.findById(senderId);
+    await notify(partnerId, {
+      type: 'message',
+      title: `New message from ${sender?.name ?? 'your match'}`,
+      body: input.body.length > 80 ? `${input.body.slice(0, 77)}…` : input.body,
+      link: `/messages/${matchId}`,
+    });
+  }
 
   return dto;
 };

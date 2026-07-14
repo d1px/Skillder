@@ -6,6 +6,7 @@ import { Endorsement } from '../models/endorsement.model.js';
 import { Listing } from '../models/listing.model.js';
 import { canonicalPair, Match } from '../models/match.model.js';
 import { Message } from '../models/message.model.js';
+import { Notification } from '../models/notification.model.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
 import { Review } from '../models/review.model.js';
 import { Session } from '../models/session.model.js';
@@ -32,6 +33,7 @@ export interface SeedResult {
   sessions: number;
   reviews: number;
   endorsements: number;
+  notifications: number;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -69,6 +71,7 @@ export const runSeed = async (): Promise<SeedResult> => {
     Session.deleteMany({}),
     Review.deleteMany({}),
     Endorsement.deleteMany({}),
+    Notification.deleteMany({}),
   ]);
 
   // One hash for the shared demo password — hashing 33 times to identical
@@ -230,6 +233,48 @@ export const runSeed = async (): Promise<SeedResult> => {
     })),
   );
 
+  // --- Notifications --------------------------------------------------------
+  // Mirror the unread seeded activity so the demo bell has something to show
+  // the moment you log in (unread) plus a little read history beneath it.
+  const notifications = await Notification.insertMany([
+    {
+      user: id('user@skillder.app'),
+      type: 'message',
+      title: 'New message from Diego Alvarez',
+      body: 'That is a great start. Let us book a first session.',
+      link: `/messages/${matchId('user@skillder.app', 'diego@skillder.app').toString()}`,
+      readAt: null,
+      createdAt: minutesAgo(45),
+    },
+    {
+      user: id('user@skillder.app'),
+      type: 'review',
+      title: 'You received a review',
+      body: 'Marco Bianchi rated you 4★',
+      link: '/app/profile',
+      readAt: daysAgo(2),
+      createdAt: daysAgo(3),
+    },
+    {
+      user: id('premium@skillder.app'),
+      type: 'message',
+      title: 'New message from Hana Kim',
+      body: 'Shall we start next week?',
+      link: `/messages/${matchId('premium@skillder.app', 'hana@skillder.app').toString()}`,
+      readAt: null,
+      createdAt: minutesAgo(30),
+    },
+    {
+      user: id('premium@skillder.app'),
+      type: 'match',
+      title: "It's a match!",
+      body: 'You and Rahul Mehta both want to trade skills. Say hello!',
+      link: '/matches',
+      readAt: null,
+      createdAt: daysAgo(5),
+    },
+  ]);
+
   const result: SeedResult = {
     users: users.length,
     listings: listings.length,
@@ -239,6 +284,7 @@ export const runSeed = async (): Promise<SeedResult> => {
     sessions: sessions.length,
     reviews: reviewDocs.length,
     endorsements: endorsements.length,
+    notifications: notifications.length,
   };
   logger.info(result, 'Seed complete');
   return result;
