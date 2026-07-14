@@ -14,6 +14,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { logoutRequest } from '@/features/auth/api';
 import { useConversations } from '@/features/chat/api';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -74,6 +75,7 @@ const AppHeader = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <ThemeToggle />
           <Button
             variant="ghost"

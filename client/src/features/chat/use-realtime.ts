@@ -1,9 +1,16 @@
-import { type DiscoverProfile, type MessageDto, type SessionDto } from '@skillder/shared';
+import {
+  type DiscoverProfile,
+  type MessageDto,
+  type NotificationDto,
+  type NotificationsResponse,
+  type SessionDto,
+} from '@skillder/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { connectSocket, disconnectSocket } from '@/lib/socket';
 import { MATCHES_QUERY_KEY } from '@/features/discover/api';
 import { CONVERSATIONS_KEY, messagesKey } from '@/features/chat/api';
+import { NOTIFICATIONS_KEY } from '@/features/notifications/api';
 import { sessionsKey } from '@/features/sessions/api';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSocketStore } from '@/stores/socket-store';
@@ -72,6 +79,15 @@ export const useRealtime = (): void => {
       });
     };
 
+    const onNotification = (notification: NotificationDto): void => {
+      // Prepend into the bell feed and bump the badge — no refetch needed.
+      queryClient.setQueryData<NotificationsResponse>(NOTIFICATIONS_KEY, (old) =>
+        old
+          ? { unread: old.unread + 1, items: [notification, ...old.items].slice(0, 30) }
+          : { unread: 1, items: [notification] },
+      );
+    };
+
     store.setStatus(socket.connected ? 'connected' : 'connecting');
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -81,6 +97,7 @@ export const useRealtime = (): void => {
     socket.on('typing:update', onTyping);
     socket.on('match:new', onMatch);
     socket.on('session:update', onSession);
+    socket.on('notification:new', onNotification);
 
     return () => {
       socket.off('connect', onConnect);
@@ -91,6 +108,7 @@ export const useRealtime = (): void => {
       socket.off('typing:update', onTyping);
       socket.off('match:new', onMatch);
       socket.off('session:update', onSession);
+      socket.off('notification:new', onNotification);
     };
   }, [status, queryClient]);
 };
