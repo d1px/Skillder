@@ -71,6 +71,8 @@ export type Preferences = z.infer<typeof preferencesSchema>;
 /** PATCH /api/users/me — every field optional, unknown keys stripped. */
 export const updateProfileSchema = z
   .object({
+    /** Display name — editable after signup (profile editing phase). */
+    name: z.string().trim().min(2, 'Name needs at least 2 characters').max(80),
     ...profileBasicsSchema.shape,
     skillsOffered: skillsOfferedListSchema,
     skillsWanted: skillsWantedListSchema,
