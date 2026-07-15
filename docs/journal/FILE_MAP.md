@@ -30,7 +30,7 @@ part of the app.)
 | `tsconfig.json`       | Typecheck config for the package on its own.                                                                                                                                              |
 | `src/index.ts`        | The API contract: `ApiEnvelope<T>`, `ApiErrorShape`, `USER_ROLES`/`UserRole`, `HealthStatus`. Imported by both apps so they can't drift apart.                                            |
 | `src/auth.ts`         | Auth contract: `registerSchema`/`loginSchema` (Zod — validated by the server AND wired into client forms), `AuthUser` (incl. `onboardingCompleted`, `avatarUrl`), `AuthResponse`.         |
-| `src/profile.ts`      | Canonical taxonomy (categories, proficiency, formats, availability) + skill/preferences schemas, `updateProfileSchema` (partial PATCH), `UserProfile` DTO.                                |
+| `src/profile.ts`      | Canonical taxonomy (categories, proficiency, formats, availability) + skill/preferences schemas, `updateProfileSchema` (partial PATCH, incl. editable display name), `UserProfile` DTO.   |
 | `src/listing.ts`      | Listing contract: create/update schemas, browse query schema (CSV categories, coercions), `Listing`/`ListingDetail`/`Paginated<T>` DTOs.                                                  |
 | `src/swipe.ts`        | Swipe/match contract: `swipeSchema`, `SWIPE_DAILY_LIMIT`, `DiscoverProfile`/`DiscoverResponse`/`MatchDto`/`SwipeResult` DTOs.                                                             |
 | `src/chat.ts`         | Chat contract: `sendMessageSchema`, `MessageDto`/`ConversationDto`, and the typed Socket.io `ServerToClientEvents`/`ClientToServerEvents` + `SocketAuth`.                                 |
@@ -70,7 +70,7 @@ part of the app.)
 | `src/controllers/user.controller.ts`                                               | Thin HTTP layer for `/api/users/me` (get/patch/avatar/onboarding).                                                                                                                                                                                       |
 | `src/routes/user.routes.ts`                                                        | `/api/users` router — all routes behind `requireAuth`; avatar via Multer.                                                                                                                                                                                |
 | `src/middleware/upload.ts`                                                         | Multer 2 memory storage: 5MB cap, JPEG/PNG/WebP allow-list.                                                                                                                                                                                              |
-| `tests/users.test.ts`                                                              | Profile API suite: defaults, partial updates, validation limits, privilege-escalation stripping, completeness rules, upload accept/reject/serve.                                                                                                         |
+| `tests/users.test.ts`                                                              | Profile API suite: defaults, partial updates, validation limits, display-name update + blank-name rejection, privilege-escalation stripping, completeness rules, upload accept/reject/serve.                                                             |
 | `src/models/listing.model.ts`                                                      | Listing schema: owner ref, category/format enums, `isActive`, weighted text index + category/createdAt compound index.                                                                                                                                   |
 | `src/services/listing.service.ts`                                                  | Browse aggregation ($lookup owner → filter → sort → $facet pagination), escaped-regex search, detail with owner profile, owner-or-admin CRUD.                                                                                                            |
 | `src/controllers/listing.controller.ts`                                            | Thin HTTP layer for `/api/listings`.                                                                                                                                                                                                                     |
@@ -170,72 +170,74 @@ part of the app.)
 
 ### client / src/components — composites
 
-| File                     | What / why                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| `logo.tsx`               | Skillder mark: gradient zap tile + wordmark (sizes, white-on-dark option).           |
-| `theme-toggle.tsx`       | Sliding sun/moon switch bound to the Zustand theme store ('app' and 'pub' variants). |
-| `search-bar.tsx`         | Icon + borderless input + clear + gradient submit (md/lg).                           |
-| `stats-card.tsx`         | KPI card (icon tile, value, label, trend badge) in 5 tones — dashboard + admin.      |
-| `empty-state.tsx`        | Dashed-border empty state with gradient icon tile and optional action.               |
-| `user-profile-mini.tsx`  | Avatar + name + rating + city inline block; exports the `MiniUser` type.             |
-| `reveal.tsx`             | Reveal-on-scroll wrapper (single or staggered children) over `useReveal`.            |
-| `skill-listing-card.tsx` | The signature browse-grid listing card (badges, owner, "looking for", request CTA).  |
+| File                     | What / why                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `logo.tsx`               | Skillder mark: gradient zap tile + wordmark (sizes, white-on-dark option).                                          |
+| `theme-toggle.tsx`       | Sliding sun/moon switch bound to the Zustand theme store ('app' and 'pub' variants).                                |
+| `search-bar.tsx`         | Icon + borderless input + clear + gradient submit (md/lg).                                                          |
+| `stats-card.tsx`         | KPI card (icon tile, value, label, trend badge) in 5 tones — dashboard + admin.                                     |
+| `empty-state.tsx`        | Dashed-border empty state with gradient icon tile and optional action.                                              |
+| `user-profile-mini.tsx`  | Avatar + name + rating + city inline block; exports the `MiniUser` type.                                            |
+| `reveal.tsx`             | Reveal-on-scroll wrapper (single or staggered children) over `useReveal`.                                           |
+| `skill-listing-card.tsx` | The signature browse-grid listing card (badges, owner, "looking for", request CTA).                                 |
+| `skill-list-editor.tsx`  | Controlled add/remove chip editor (validation, dedupe, 10-cap) shared by the onboarding wizard and profile editing. |
 
 ### client / src/features
 
-| File                                        | What / why                                                                                                                                                               |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `home/home-page.tsx`                        | Status splash (API/DB health chips) + auth-aware CTA.                                                                                                                    |
-| `design-system/design-system-page.tsx`      | `/design` — living reference: swatches, gradients, type scale, geometry, all components in both themes.                                                                  |
-| `design-system/demo-data.ts`                | Sample users/listing for the reference page only (mirrors prototype mock data).                                                                                          |
-| `auth/api.ts`                               | login/register/logout requests; logout clears the store even if the network call fails.                                                                                  |
-| `auth/login-form.tsx` / `register-form.tsx` | react-hook-form + the SHARED Zod schemas (register extends with confirm/terms client-side); server errors in a banner.                                                   |
-| `auth/auth-page.tsx`                        | Split-screen /auth: showcase left, form card right, login/signup toggle (prototype port).                                                                                |
-| `auth/auth-showcase.tsx`                    | Decorative mesh panel: floating skill chips, teach/learn glass cards, copy per mode.                                                                                     |
-| `auth/require-auth.tsx`                     | Route guard: guests → /auth with return-to state. Session already settled by the root loader.                                                                            |
-| `auth/require-onboarded.tsx`                | Second gate: authenticated but un-onboarded users → /onboarding (flag rides on AuthUser — zero extra requests).                                                          |
-| `auth/require-admin.tsx`                    | Role gate for `/admin`: non-admins bounce to /app (the server re-checks the role on every /api/admin call regardless).                                                   |
-| `admin/api.ts`                              | Admin queries/mutations: stats, paginated users/listings, suspend/reactivate, remove listing (all invalidate the `['admin']` cache).                                     |
-| `admin/admin-page.tsx`                      | `/admin`: the moderation console — stats grid, searchable user table (suspend/reactivate), listing table (remove).                                                       |
-| `auth/login-form.test.tsx`                  | RTL: validation messages, successful submit → store + onSuccess, 401 banner.                                                                                             |
-| `profile/api.ts`                            | `/users/me` requests + `useMe()` query; every profile response also syncs the auth store.                                                                                |
-| `onboarding/onboarding-page.tsx`            | 5-step wizard shell: progress bar, back button, step routing, completed-user bounce.                                                                                     |
-| `onboarding/steps/*`                        | basics (city/bio), photo (upload preview or skip), skills ×2 (chips; offered collects proficiency), preferences (format + availability, finish).                         |
-| `dashboard/dashboard-page.tsx`              | Guarded /app: the onboarded profile (avatar, bio, skills, preferences) with loading/error states. Discovery replaces it later.                                           |
-| `listings/api.ts`                           | Browse/detail queries (`keepPreviousData` pagination), URL-string params, DTO→card adapter.                                                                              |
-| `listings/browse-page.tsx`                  | `/browse`: URL-as-filter-state, debounced search, chips, sort, grid/list toggle, mobile filter sheet, pagination.                                                        |
-| `listings/filter-sidebar.tsx`               | Category checkboxes, format segmented, city input, min-rating buttons (prototype refine panel).                                                                          |
-| `listings/listing-row.tsx`                  | Horizontal card for the browse list view.                                                                                                                                |
-| `listings/listing-detail-page.tsx`          | `/listings/:id`: breadcrumb, blurb, wants, availability, real reputation section, owner sidebar + safety card.                                                           |
-| `sessions/api.ts`                           | Sessions + reputation queries/mutations (propose, respond, review, reputation, endorse).                                                                                 |
-| `sessions/session-panel.tsx`                | The sessions strip inside a conversation: propose button, session cards with contextual actions, review trigger.                                                         |
-| `sessions/propose-session-modal.tsx`        | Schedule modal (skills from the user's profile, datetime-local, format, note) — form schema converts to ISO.                                                             |
-| `sessions/review-modal.tsx`                 | Star-rating + text review dialog; updates the partner's reputation on submit.                                                                                            |
-| `sessions/session-status-badge.tsx`         | Status pill for the five session states.                                                                                                                                 |
-| `sessions/reputation-section.tsx`           | Listing-detail reputation: rating summary, endorsable skill chips (viewer-aware), review list.                                                                           |
-| `components/ui/modal.tsx`                   | Reusable centered dialog (backdrop, close, Escape) used by the session/review modals.                                                                                    |
-| `discover/api.ts`                           | Discover/swipe/matches queries + mutations for the matching loop.                                                                                                        |
-| `discover/discover-page.tsx`                | `/app`: the deck host — swipe counter, "who liked you" banner, swipe mutation, out-of-swipes/empty states, match modal wiring.                                           |
-| `discover/swipe-deck.tsx`                   | The Motion deck: drag physics (tilt, LIKE/NOPE/SUPER stamps, velocity throw), 2-card depth stack, round pass/super/like buttons.                                         |
-| `discover/swipe-card.tsx`                   | Presentational profile card (gradient banner, avatar, compatibility badge, teach/want skills).                                                                           |
-| `discover/match-modal.tsx`                  | Full-screen animated "It's a Match!" celebration (Motion + AnimatePresence).                                                                                             |
-| `discover/matches-page.tsx`                 | `/matches`: grid of mutual matches, each with the other person + a live "Message" link.                                                                                  |
-| `billing/api.ts`                            | Subscription status query + subscribe/cancel mutations; syncs the auth `isPremium` flag and invalidates me/likes/discover on plan change.                                |
-| `billing/premium-page.tsx`                  | `/app/premium`: the upgrade screen — price, features, subscribe/cancel, live status + renewal date, canceled-state note.                                                 |
-| `likes/api.ts`                              | `/discover/likes` query (`useLikes`) powering the "who liked you" screen and the discover banner.                                                                        |
-| `likes/likes-page.tsx`                      | `/app/likes`: premium grid with like-back (→ match modal) and pass; free plan gets the locked teaser with the real count + upgrade CTA.                                  |
-| `chat/api.ts`                               | Conversations + messages queries, send + mark-read requests.                                                                                                             |
-| `chat/use-realtime.ts`                      | Socket lifecycle hook: connects when authed, routes every server event (incl. `notification:new` → bell cache) into the query cache/socket store, disconnects on logout. |
-| `notifications/api.ts`                      | Bell feed query + optimistic mark-all-read mutation (`NOTIFICATIONS_KEY` — the cache the socket also writes into).                                                       |
-| `notifications/notification-bell.tsx`       | The header bell: unread badge, dropdown feed (type icons, relative time, unread highlighting), mark-read on open, click-through navigation.                              |
-| `chat/chat-page.tsx`                        | `/messages` + `/messages/:matchId`: responsive two-pane messenger (list + thread).                                                                                       |
-| `chat/conversation-list.tsx`                | Inbox rows: avatar + presence dot, last message, timestamp, unread badge.                                                                                                |
-| `chat/message-thread.tsx`                   | The thread: day-grouped bubbles, read receipts (✓/✓✓), typing indicator, presence, composer with typing emit.                                                            |
-| `app/realtime-layer.tsx`                    | Router root layout: runs `useRealtime` and renders the global "It's a Match!" modal from socket events.                                                                  |
-| `lib/socket.ts`                             | The one socket.io client: token-aware `auth` callback + refresh-on-`connect_error` reconnection.                                                                         |
-| `stores/socket-store.ts`                    | Realtime client state: connection status, online set, typing map, incoming-match (for the global modal).                                                                 |
-| `components/app-header.tsx`                 | Authenticated shell header: Discover / Likes / Matches / Messages / Profile nav (+ an Admin link for admins) + notification bell + theme toggle + logout.                |
-| `dashboard/dashboard-page.tsx`              | `/app/profile`: the user's own profile view (moved under the app shell, now uses AppHeader).                                                                             |
+| File                                        | What / why                                                                                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `home/home-page.tsx`                        | Status splash (API/DB health chips) + auth-aware CTA.                                                                                                                          |
+| `design-system/design-system-page.tsx`      | `/design` — living reference: swatches, gradients, type scale, geometry, all components in both themes.                                                                        |
+| `design-system/demo-data.ts`                | Sample users/listing for the reference page only (mirrors prototype mock data).                                                                                                |
+| `auth/api.ts`                               | login/register/logout requests; logout clears the store even if the network call fails.                                                                                        |
+| `auth/login-form.tsx` / `register-form.tsx` | react-hook-form + the SHARED Zod schemas (register extends with confirm/terms client-side); server errors in a banner.                                                         |
+| `auth/auth-page.tsx`                        | Split-screen /auth: showcase left, form card right, login/signup toggle (prototype port).                                                                                      |
+| `auth/auth-showcase.tsx`                    | Decorative mesh panel: floating skill chips, teach/learn glass cards, copy per mode.                                                                                           |
+| `auth/require-auth.tsx`                     | Route guard: guests → /auth with return-to state. Session already settled by the root loader.                                                                                  |
+| `auth/require-onboarded.tsx`                | Second gate: authenticated but un-onboarded users → /onboarding (flag rides on AuthUser — zero extra requests).                                                                |
+| `auth/require-admin.tsx`                    | Role gate for `/admin`: non-admins bounce to /app (the server re-checks the role on every /api/admin call regardless).                                                         |
+| `admin/api.ts`                              | Admin queries/mutations: stats, paginated users/listings, suspend/reactivate, remove listing (all invalidate the `['admin']` cache).                                           |
+| `admin/admin-page.tsx`                      | `/admin`: the moderation console — stats grid, searchable user table (suspend/reactivate), listing table (remove).                                                             |
+| `auth/login-form.test.tsx`                  | RTL: validation messages, successful submit → store + onSuccess, 401 banner.                                                                                                   |
+| `profile/api.ts`                            | `/users/me` requests + `useMe()` query; every profile response also syncs the auth store.                                                                                      |
+| `profile/edit-profile-page.tsx`             | `/app/profile/edit`: photo (immediate upload), basics incl. display name, two shared skill editors, preferences; one batched PATCH pre-validated with the server's own schema. |
+| `onboarding/onboarding-page.tsx`            | 5-step wizard shell: progress bar, back button, step routing, completed-user bounce.                                                                                           |
+| `onboarding/steps/*`                        | basics (city/bio), photo (upload preview or skip), skills ×2 (thin wrappers around the shared SkillListEditor), preferences (format + availability, finish).                   |
+| `dashboard/dashboard-page.tsx`              | Guarded /app: the onboarded profile (avatar, bio, skills, preferences) with loading/error states. Discovery replaces it later.                                                 |
+| `listings/api.ts`                           | Browse/detail queries (`keepPreviousData` pagination), URL-string params, DTO→card adapter.                                                                                    |
+| `listings/browse-page.tsx`                  | `/browse`: URL-as-filter-state, debounced search, chips, sort, grid/list toggle, mobile filter sheet, pagination.                                                              |
+| `listings/filter-sidebar.tsx`               | Category checkboxes, format segmented, city input, min-rating buttons (prototype refine panel).                                                                                |
+| `listings/listing-row.tsx`                  | Horizontal card for the browse list view.                                                                                                                                      |
+| `listings/listing-detail-page.tsx`          | `/listings/:id`: breadcrumb, blurb, wants, availability, real reputation section, owner sidebar + safety card.                                                                 |
+| `sessions/api.ts`                           | Sessions + reputation queries/mutations (propose, respond, review, reputation, endorse).                                                                                       |
+| `sessions/session-panel.tsx`                | The sessions strip inside a conversation: propose button, session cards with contextual actions, review trigger.                                                               |
+| `sessions/propose-session-modal.tsx`        | Schedule modal (skills from the user's profile, datetime-local, format, note) — form schema converts to ISO.                                                                   |
+| `sessions/review-modal.tsx`                 | Star-rating + text review dialog; updates the partner's reputation on submit.                                                                                                  |
+| `sessions/session-status-badge.tsx`         | Status pill for the five session states.                                                                                                                                       |
+| `sessions/reputation-section.tsx`           | Listing-detail reputation: rating summary, endorsable skill chips (viewer-aware), review list.                                                                                 |
+| `components/ui/modal.tsx`                   | Reusable centered dialog (backdrop, close, Escape) used by the session/review modals.                                                                                          |
+| `discover/api.ts`                           | Discover/swipe/matches queries + mutations for the matching loop.                                                                                                              |
+| `discover/discover-page.tsx`                | `/app`: the deck host — swipe counter, "who liked you" banner, swipe mutation, out-of-swipes/empty states, match modal wiring.                                                 |
+| `discover/swipe-deck.tsx`                   | The Motion deck: drag physics (tilt, LIKE/NOPE/SUPER stamps, velocity throw), 2-card depth stack, round pass/super/like buttons.                                               |
+| `discover/swipe-card.tsx`                   | Presentational profile card (gradient banner, avatar, compatibility badge, teach/want skills).                                                                                 |
+| `discover/match-modal.tsx`                  | Full-screen animated "It's a Match!" celebration (Motion + AnimatePresence).                                                                                                   |
+| `discover/matches-page.tsx`                 | `/matches`: grid of mutual matches, each with the other person + a live "Message" link.                                                                                        |
+| `billing/api.ts`                            | Subscription status query + subscribe/cancel mutations; syncs the auth `isPremium` flag and invalidates me/likes/discover on plan change.                                      |
+| `billing/premium-page.tsx`                  | `/app/premium`: the upgrade screen — price, features, subscribe/cancel, live status + renewal date, canceled-state note.                                                       |
+| `likes/api.ts`                              | `/discover/likes` query (`useLikes`) powering the "who liked you" screen and the discover banner.                                                                              |
+| `likes/likes-page.tsx`                      | `/app/likes`: premium grid with like-back (→ match modal) and pass; free plan gets the locked teaser with the real count + upgrade CTA.                                        |
+| `chat/api.ts`                               | Conversations + messages queries, send + mark-read requests.                                                                                                                   |
+| `chat/use-realtime.ts`                      | Socket lifecycle hook: connects when authed, routes every server event (incl. `notification:new` → bell cache) into the query cache/socket store, disconnects on logout.       |
+| `notifications/api.ts`                      | Bell feed query + optimistic mark-all-read mutation (`NOTIFICATIONS_KEY` — the cache the socket also writes into).                                                             |
+| `notifications/notification-bell.tsx`       | The header bell: unread badge, dropdown feed (type icons, relative time, unread highlighting), mark-read on open, click-through navigation.                                    |
+| `chat/chat-page.tsx`                        | `/messages` + `/messages/:matchId`: responsive two-pane messenger (list + thread).                                                                                             |
+| `chat/conversation-list.tsx`                | Inbox rows: avatar + presence dot, last message, timestamp, unread badge.                                                                                                      |
+| `chat/message-thread.tsx`                   | The thread: day-grouped bubbles, read receipts (✓/✓✓), typing indicator, presence, composer with typing emit.                                                                  |
+| `app/realtime-layer.tsx`                    | Router root layout: runs `useRealtime` and renders the global "It's a Match!" modal from socket events.                                                                        |
+| `lib/socket.ts`                             | The one socket.io client: token-aware `auth` callback + refresh-on-`connect_error` reconnection.                                                                               |
+| `stores/socket-store.ts`                    | Realtime client state: connection status, online set, typing map, incoming-match (for the global modal).                                                                       |
+| `components/app-header.tsx`                 | Authenticated shell header: Discover / Likes / Matches / Messages / Profile nav (+ an Admin link for admins) + notification bell + theme toggle + logout.                      |
+| `dashboard/dashboard-page.tsx`              | `/app/profile`: the user's own profile view (moved under the app shell, now uses AppHeader) with Edit profile / Premium entry buttons.                                         |
 
 ### client / src/lib · hooks · stores
 
@@ -260,9 +262,9 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 
 ## .github
 
-| File               | What / why                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `workflows/ci.yml` | On every push/PR: install (frozen lockfile) → lint → format check → typecheck → test → build. |
+| File               | What / why                                                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workflows/ci.yml` | On every push/PR: install (frozen lockfile) → lint → format check → typecheck → test → build, plus a parallel job that builds the production Docker image. |
 
 ## docs
 
@@ -281,5 +283,8 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 | `journal/11-admin-moderation.md`    | Phase 10 journal: router-level role gating, soft-ban via short access tokens + token revocation, self/admin suspend guards, stats in parallel, interview Q&As. |
 | `journal/12-deployment.md`          | Phase 11 journal: single-container same-origin serving, the SPA fallback, trust-proxy + secure cookies, the multi-stage image, deploying without local Docker. |
 | `journal/13-notifications-email.md` | Phase 12 journal: persist-then-push notifications, the actor/affected rule, presence-gated message notifications, jsonTransport email testing, interview Q&As. |
+| `journal/14-profile-editing.md`     | Phase 13 journal: the extracted SkillListEditor, shared-schema validation on both ends, the dummy-proficiency trick, two save rhythms, interview Q&As.         |
 | `deployment.md`                     | Deployment runbook: architecture, the Docker build, required env, Render Blueprint steps, health checks, seeding, trade-offs.                                  |
+| `demo-script.md`                    | Nine-act face-to-face demo runbook: pre-flight, click paths, talking points per act, journal pivots for questions, reseed recovery.                            |
+| `launch-checklist.md`               | The three account-gated launch steps (Render+Atlas deploy, OAuth apps, Stripe keys) and what gets built once each credential exists.                           |
 | `journal/FILE_MAP.md`               | This file.                                                                                                                                                     |
