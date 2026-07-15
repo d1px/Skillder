@@ -17,6 +17,7 @@ import { HomePage } from '@/features/home/home-page';
 import { BrowsePage } from '@/features/listings/browse-page';
 import { ListingDetailPage } from '@/features/listings/listing-detail-page';
 import { OnboardingPage } from '@/features/onboarding/onboarding-page';
+import { EditProfilePage } from '@/features/profile/edit-profile-page';
 import { ensureSession } from '@/lib/api';
 
 export const router = createBrowserRouter([
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <DiscoverPage /> },
                   { path: 'profile', element: <DashboardPage /> },
+                  { path: 'profile/edit', element: <EditProfilePage /> },
                   { path: 'likes', element: <LikesPage /> },
                   { path: 'premium', element: <PremiumPage /> },
                 ],
