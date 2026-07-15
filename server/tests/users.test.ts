@@ -102,6 +102,23 @@ describe('PATCH /api/users/me', () => {
     expect(tooMany.status).toBe(400);
   });
 
+  it('updates the display name (profile editing) but rejects a blank one', async () => {
+    const token = await freshToken();
+
+    const renamed = await request(app)
+      .patch('/api/users/me')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Maya Chen-Rivera' });
+    expect(renamed.status).toBe(200);
+    expect((renamed.body as ApiEnvelope<UserProfile>).data?.name).toBe('Maya Chen-Rivera');
+
+    const blank = await request(app)
+      .patch('/api/users/me')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: ' ' });
+    expect(blank.status).toBe(400);
+  });
+
   it('strips privilege-escalation attempts — role and isPremium are untouchable', async () => {
     const token = await freshToken();
 
