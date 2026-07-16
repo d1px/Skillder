@@ -280,24 +280,30 @@ Also: `components/form-field.tsx` (label + control + error line), `components/ui
 
 ## docs
 
-| File                                 | What / why                                                                                                                                                     |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `journal/01-scaffolding.md`          | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                                                                 |
-| `journal/02-design-system.md`        | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.                                     |
-| `journal/03-auth.md`                 | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As.                                   |
-| `journal/04-profiles-onboarding.md`  | Phase 3 journal: one shared taxonomy, partial PATCH design, server-side completion checks, upload safety, guard chain, interview Q&As.                         |
-| `journal/05-listings-browse.md`      | Phase 4 journal: aggregation browse ($lookup/$facet), regex-vs-text-index call, URL-as-state, nested-button pitfall, interview Q&As.                           |
-| `journal/06-swipe-engine.md`         | Phase 5 journal: compatibility scoring, unique-index business rules, canonical-pair matches, Motion drag physics, daily limits, interview Q&As.                |
-| `journal/07-realtime-chat.md`        | Phase 6 journal: two-transports-one-service, socket JWT handshake, presence counting, membership authz, token-on-reconnect, interview Q&As.                    |
-| `journal/08-sessions-reviews.md`     | Phase 7 journal: server-owned state machine, recompute-on-write ratings, idempotent endorsements, optionalAuth, interview Q&As.                                |
-| `journal/09-premium-billing.md`      | Phase 8 journal: provider-interface payment seam, isPremium as the single flag, "see who liked you" gating, live plan sync, interview Q&As.                    |
-| `journal/10-seed-polish.md`          | Phase 9 journal: the deterministic email-keyed relationship graph, seeding through real invariants, recompute vs placeholder ratings, interview Q&As.          |
-| `journal/11-admin-moderation.md`     | Phase 10 journal: router-level role gating, soft-ban via short access tokens + token revocation, self/admin suspend guards, stats in parallel, interview Q&As. |
-| `journal/12-deployment.md`           | Phase 11 journal: single-container same-origin serving, the SPA fallback, trust-proxy + secure cookies, the multi-stage image, deploying without local Docker. |
-| `journal/13-notifications-email.md`  | Phase 12 journal: persist-then-push notifications, the actor/affected rule, presence-gated message notifications, jsonTransport email testing, interview Q&As. |
-| `journal/14-profile-editing.md`      | Phase 13 journal: the extracted SkillListEditor, shared-schema validation on both ends, the dummy-proficiency trick, two save rhythms, interview Q&As.         |
-| `journal/15-reporting-moderation.md` | Phase 14 journal: reports as facts not actions, unique-index anti-spam, read-time target labels, the verification click that fooled itself, interview Q&As.    |
-| `deployment.md`                      | Deployment runbook: architecture, the Docker build, required env, Render Blueprint steps, health checks, seeding, trade-offs.                                  |
-| `demo-script.md`                     | Nine-act face-to-face demo runbook: pre-flight, click paths, talking points per act, journal pivots for questions, reseed recovery.                            |
-| `launch-checklist.md`                | The three account-gated launch steps (Render+Atlas deploy, OAuth apps, Stripe keys) and what gets built once each credential exists.                           |
-| `journal/FILE_MAP.md`                | This file.                                                                                                                                                     |
+| File                                       | What / why                                                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `journal/01-scaffolding.md`                | Phase 0 journal: monorepo choice, server spine, pitfalls (AirPlay port 5000!), interview Q&As.                                                                           |
+| `journal/02-design-system.md`              | Phase 1 journal: Tailwind v4 token architecture (`@theme inline`), theming layers, CVA patterns, FOUC fix, interview Q&As.                                               |
+| `journal/03-auth.md`                       | Phase 2 journal: two-token design, rotation + family reuse detection, single-flight refresh, cookie scoping, interview Q&As.                                             |
+| `journal/04-profiles-onboarding.md`        | Phase 3 journal: one shared taxonomy, partial PATCH design, server-side completion checks, upload safety, guard chain, interview Q&As.                                   |
+| `journal/05-listings-browse.md`            | Phase 4 journal: aggregation browse ($lookup/$facet), regex-vs-text-index call, URL-as-state, nested-button pitfall, interview Q&As.                                     |
+| `journal/06-swipe-engine.md`               | Phase 5 journal: compatibility scoring, unique-index business rules, canonical-pair matches, Motion drag physics, daily limits, interview Q&As.                          |
+| `journal/07-realtime-chat.md`              | Phase 6 journal: two-transports-one-service, socket JWT handshake, presence counting, membership authz, token-on-reconnect, interview Q&As.                              |
+| `journal/08-sessions-reviews.md`           | Phase 7 journal: server-owned state machine, recompute-on-write ratings, idempotent endorsements, optionalAuth, interview Q&As.                                          |
+| `journal/09-premium-billing.md`            | Phase 8 journal: provider-interface payment seam, isPremium as the single flag, "see who liked you" gating, live plan sync, interview Q&As.                              |
+| `journal/10-seed-polish.md`                | Phase 9 journal: the deterministic email-keyed relationship graph, seeding through real invariants, recompute vs placeholder ratings, interview Q&As.                    |
+| `journal/11-admin-moderation.md`           | Phase 10 journal: router-level role gating, soft-ban via short access tokens + token revocation, self/admin suspend guards, stats in parallel, interview Q&As.           |
+| `journal/12-deployment.md`                 | Phase 11 journal: single-container same-origin serving, the SPA fallback, trust-proxy + secure cookies, the multi-stage image, deploying without local Docker.           |
+| `journal/13-notifications-email.md`        | Phase 12 journal: persist-then-push notifications, the actor/affected rule, presence-gated message notifications, jsonTransport email testing, interview Q&As.           |
+| `journal/14-profile-editing.md`            | Phase 13 journal: the extracted SkillListEditor, shared-schema validation on both ends, the dummy-proficiency trick, two save rhythms, interview Q&As.                   |
+| `journal/15-reporting-moderation.md`       | Phase 14 journal: reports as facts not actions, unique-index anti-spam, read-time target labels, the verification click that fooled itself, interview Q&As.              |
+| `deployment.md`                            | Deployment runbook: architecture, the Docker build, required env, Render + Railway (PaaS) steps, the Vercel-split trade-off, EC2 (IaaS) path, health checks, seeding.    |
+| `demo-script.md`                           | Nine-act face-to-face demo runbook: pre-flight, click paths, talking points per act, journal pivots for questions, reseed recovery.                                      |
+| `launch-checklist.md`                      | The three account-gated launch steps (Render+Atlas deploy, OAuth apps, Stripe keys) and what gets built once each credential exists.                                     |
+| `lecturer-alignment.md`                    | CMS22204 mapping: every taught pattern (auth, CRUD, testing taxonomy, code improvement, git, PaaS/strategies) ↔ where Skillder implements or upgrades it, plus viva Q&A. |
+| `manual-test-plan.md`                      | Black-box test tables, XSS/injection pattern tests, the session state-transition matrix (with diagram), usability checklist, regression checklist.                       |
+| `api-testing.md`                           | Postman collection usage + a curl command for every endpoint in lab order (register → login → protected), plus failure-path demos.                                       |
+| `postman/skillder.postman_collection.json` | Importable collection: 43 requests in 11 folders, login auto-captures the token, envelope assertions collection-wide.                                                    |
+| `report-500-words.md`                      | Draft written submission: objectives, requirements, design decisions, implementation, testing, deployment, mapped to LO1–LO4.                                            |
+| `video-script.md`                          | Timestamped 10-minute video demo script (intro → auth → browse → core loop → premium/admin → code → deployment → testing).                                               |
+| `journal/FILE_MAP.md`                      | This file.                                                                                                                                                               |
