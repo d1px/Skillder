@@ -21,6 +21,8 @@ export interface AdminStats {
   matches: number;
   sessions: { total: number; completed: number };
   reviews: number;
+  /** Reports awaiting review — the moderation queue's headline number. */
+  reportsOpen: number;
 }
 
 /** One row in the admin user table. */

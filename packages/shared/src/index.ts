@@ -40,3 +40,4 @@ export * from './session.js';
 export * from './billing.js';
 export * from './admin.js';
 export * from './notification.js';
+export * from './report.js';
