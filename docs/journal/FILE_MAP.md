@@ -155,10 +155,10 @@ part of the app.)
 
 ### client / src/app
 
-| File            | What / why                                                                           |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `providers.tsx` | All context providers in one place (TanStack Query for now; auth/socket join later). |
-| `router.tsx`    | React Router v7 route table: `/` (status splash), `/design` (reference page).        |
+| File            | What / why                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `providers.tsx` | All context providers in one place (TanStack Query for now; auth/socket join later).                                                                   |
+| `router.tsx`    | React Router v7 route table — every page below the landing screen is a lazy route (per-page chunks; navigation waits for the chunk, no spinner flash). |
 
 ### client / src/components/ui — primitives
 

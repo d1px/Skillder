@@ -1,8 +1,14 @@
 import { type MatchDto } from '@skillder/shared';
+import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router';
 import { useRealtime } from '@/features/chat/use-realtime';
-import { MatchModal } from '@/features/discover/match-modal';
 import { useSocketStore } from '@/stores/socket-store';
+
+// Lazy so Motion (the animation library inside the modal) stays out of the
+// initial bundle — this celebration only ever renders after a live match.
+const MatchModal = lazy(() =>
+  import('@/features/discover/match-modal').then((m) => ({ default: m.MatchModal })),
+);
 
 /**
  * Root layout that runs the socket lifecycle for the whole app and shows the
@@ -21,7 +27,11 @@ const RealtimeLayer = () => {
   return (
     <>
       <Outlet />
-      <MatchModal match={match} onClose={() => clear(null)} />
+      {match && (
+        <Suspense fallback={null}>
+          <MatchModal match={match} onClose={() => clear(null)} />
+        </Suspense>
+      )}
     </>
   );
 };

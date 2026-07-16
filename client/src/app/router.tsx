@@ -1,27 +1,18 @@
 import { createBrowserRouter } from 'react-router';
 import { RealtimeLayer } from '@/app/realtime-layer';
 import { BootSplash } from '@/components/boot-splash';
-import { AdminPage } from '@/features/admin/admin-page';
-import { AuthPage } from '@/features/auth/auth-page';
-import { ForgotPasswordPage } from '@/features/auth/forgot-password-page';
 import { RequireAdmin } from '@/features/auth/require-admin';
-import { ResetPasswordPage } from '@/features/auth/reset-password-page';
 import { RequireAuth } from '@/features/auth/require-auth';
 import { RequireOnboarded } from '@/features/auth/require-onboarded';
-import { PremiumPage } from '@/features/billing/premium-page';
-import { ChatPage } from '@/features/chat/chat-page';
-import { DashboardPage } from '@/features/dashboard/dashboard-page';
-import { DesignSystemPage } from '@/features/design-system/design-system-page';
-import { DiscoverPage } from '@/features/discover/discover-page';
-import { MatchesPage } from '@/features/discover/matches-page';
-import { LikesPage } from '@/features/likes/likes-page';
 import { HomePage } from '@/features/home/home-page';
-import { BrowsePage } from '@/features/listings/browse-page';
-import { ListingDetailPage } from '@/features/listings/listing-detail-page';
-import { OnboardingPage } from '@/features/onboarding/onboarding-page';
-import { EditProfilePage } from '@/features/profile/edit-profile-page';
 import { ensureSession } from '@/lib/api';
 
+/**
+ * Every page below the landing screen is a lazy route: React Router keeps the
+ * current UI on screen while the chunk loads, so navigation never flashes a
+ * spinner — first paint just stops paying for pages it isn't showing. Guards
+ * and the realtime layer stay eager; they're tiny and wrap everything.
+ */
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -33,37 +24,119 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <BootSplash />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'design', element: <DesignSystemPage /> },
-      { path: 'auth', element: <AuthPage /> },
-      { path: 'forgot-password', element: <ForgotPasswordPage /> },
-      { path: 'reset-password', element: <ResetPasswordPage /> },
-      { path: 'browse', element: <BrowsePage /> },
-      { path: 'listings/:id', element: <ListingDetailPage /> },
+      {
+        path: 'design',
+        lazy: async () => ({
+          Component: (await import('@/features/design-system/design-system-page')).DesignSystemPage,
+        }),
+      },
+      {
+        path: 'auth',
+        lazy: async () => ({ Component: (await import('@/features/auth/auth-page')).AuthPage }),
+      },
+      {
+        path: 'forgot-password',
+        lazy: async () => ({
+          Component: (await import('@/features/auth/forgot-password-page')).ForgotPasswordPage,
+        }),
+      },
+      {
+        path: 'reset-password',
+        lazy: async () => ({
+          Component: (await import('@/features/auth/reset-password-page')).ResetPasswordPage,
+        }),
+      },
+      {
+        path: 'browse',
+        lazy: async () => ({
+          Component: (await import('@/features/listings/browse-page')).BrowsePage,
+        }),
+      },
+      {
+        path: 'listings/:id',
+        lazy: async () => ({
+          Component: (await import('@/features/listings/listing-detail-page')).ListingDetailPage,
+        }),
+      },
       {
         element: <RequireAuth />,
         children: [
-          { path: 'onboarding', element: <OnboardingPage /> },
+          {
+            path: 'onboarding',
+            lazy: async () => ({
+              Component: (await import('@/features/onboarding/onboarding-page')).OnboardingPage,
+            }),
+          },
           {
             element: <RequireOnboarded />,
             children: [
               {
                 path: 'app',
                 children: [
-                  { index: true, element: <DiscoverPage /> },
-                  { path: 'profile', element: <DashboardPage /> },
-                  { path: 'profile/edit', element: <EditProfilePage /> },
-                  { path: 'likes', element: <LikesPage /> },
-                  { path: 'premium', element: <PremiumPage /> },
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/discover/discover-page')).DiscoverPage,
+                    }),
+                  },
+                  {
+                    path: 'profile',
+                    lazy: async () => ({
+                      Component: (await import('@/features/dashboard/dashboard-page'))
+                        .DashboardPage,
+                    }),
+                  },
+                  {
+                    path: 'profile/edit',
+                    lazy: async () => ({
+                      Component: (await import('@/features/profile/edit-profile-page'))
+                        .EditProfilePage,
+                    }),
+                  },
+                  {
+                    path: 'likes',
+                    lazy: async () => ({
+                      Component: (await import('@/features/likes/likes-page')).LikesPage,
+                    }),
+                  },
+                  {
+                    path: 'premium',
+                    lazy: async () => ({
+                      Component: (await import('@/features/billing/premium-page')).PremiumPage,
+                    }),
+                  },
                 ],
               },
-              { path: 'matches', element: <MatchesPage /> },
-              { path: 'messages', element: <ChatPage /> },
-              { path: 'messages/:matchId', element: <ChatPage /> },
+              {
+                path: 'matches',
+                lazy: async () => ({
+                  Component: (await import('@/features/discover/matches-page')).MatchesPage,
+                }),
+              },
+              {
+                path: 'messages',
+                lazy: async () => ({
+                  Component: (await import('@/features/chat/chat-page')).ChatPage,
+                }),
+              },
+              {
+                path: 'messages/:matchId',
+                lazy: async () => ({
+                  Component: (await import('@/features/chat/chat-page')).ChatPage,
+                }),
+              },
             ],
           },
           {
             element: <RequireAdmin />,
-            children: [{ path: 'admin', element: <AdminPage /> }],
+            children: [
+              {
+                path: 'admin',
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/admin-page')).AdminPage,
+                }),
+              },
+            ],
           },
         ],
       },
