@@ -27,6 +27,22 @@ export const loginSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/** POST /api/auth/forgot — always answers 200, never reveals if the email exists. */
+export const forgotPasswordSchema = z.object({
+  email: z.email('Enter a valid email address').max(254).toLowerCase(),
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** POST /api/auth/reset — the token arrives via the emailed link. */
+export const resetPasswordSchema = z.object({
+  token: z.string().min(32, 'Invalid reset link').max(200),
+  password: z
+    .string()
+    .min(8, 'Password needs at least 8 characters')
+    .max(128, 'Password is too long'),
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
 /** The user object the API sends to clients — never includes the password hash. */
 export interface AuthUser {
   id: string;
