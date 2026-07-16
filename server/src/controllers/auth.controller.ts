@@ -1,4 +1,10 @@
-import { type AuthResponse, type LoginInput, type RegisterInput } from '@skillder/shared';
+import {
+  type AuthResponse,
+  type ForgotPasswordInput,
+  type LoginInput,
+  type RegisterInput,
+  type ResetPasswordInput,
+} from '@skillder/shared';
 import { type Request, type Response } from 'express';
 import * as authService from '../services/auth.service.js';
 import { REFRESH_COOKIE, refreshCookieOptions } from '../services/token.service.js';
@@ -53,4 +59,17 @@ export const me = async (req: Request, res: Response): Promise<void> => {
   // requireAuth guarantees req.user here
   const user = await authService.getAuthUser(req.user!.id);
   sendOk(res, user);
+};
+
+export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
+  const { email } = req.body as ForgotPasswordInput;
+  await authService.requestPasswordReset(email);
+  // Identical answer whether or not the account exists — no enumeration.
+  sendOk(res, null, 'If that email has an account, a reset link is on its way');
+};
+
+export const resetPassword = async (req: Request, res: Response): Promise<void> => {
+  const { token, password } = req.body as ResetPasswordInput;
+  await authService.resetPassword(token, password);
+  sendOk(res, null, 'Password updated — log in with your new password');
 };

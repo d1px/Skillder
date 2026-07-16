@@ -1,4 +1,9 @@
-import { loginSchema, registerSchema } from '@skillder/shared';
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from '@skillder/shared';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import * as authController from '../controllers/auth.controller.js';
@@ -45,3 +50,18 @@ authRouter.post('/login', credentialLimiter, validate({ body: loginSchema }), au
 authRouter.post('/refresh', refreshLimiter, authController.refresh);
 authRouter.post('/logout', refreshLimiter, authController.logout);
 authRouter.get('/me', requireAuth, authController.me);
+
+// Password reset — both behind the strict limiter: forgot sends email (spam
+// vector), reset accepts guesses (brute-force vector).
+authRouter.post(
+  '/forgot',
+  credentialLimiter,
+  validate({ body: forgotPasswordSchema }),
+  authController.forgotPassword,
+);
+authRouter.post(
+  '/reset',
+  credentialLimiter,
+  validate({ body: resetPasswordSchema }),
+  authController.resetPassword,
+);

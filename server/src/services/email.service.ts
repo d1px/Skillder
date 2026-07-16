@@ -37,6 +37,23 @@ export const sendWelcomeEmail = (to: string, name: string): Promise<SentMessageI
       `Happy trading,\nThe Skillder team`,
   );
 
+/** The reset link. Sent only when the address actually has an account. */
+export const sendPasswordResetEmail = (
+  to: string,
+  name: string,
+  resetUrl: string,
+): Promise<SentMessageInfo> =>
+  send(
+    to,
+    'Reset your Skillder password',
+    `Hi ${name.split(' ')[0]},\n\n` +
+      `Someone asked to reset the password for this account. If it was you, ` +
+      `set a new password here (the link works once and expires in 1 hour):\n\n` +
+      `${resetUrl}\n\n` +
+      `If it wasn't you, ignore this email — your password is unchanged.\n\n` +
+      `The Skillder team`,
+  );
+
 /** Sent to a user when a mutual like creates a match. */
 export const sendMatchEmail = (
   to: string,
