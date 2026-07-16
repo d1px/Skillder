@@ -175,17 +175,18 @@ part of the app.)
 
 ### client / src/components — composites
 
-| File                     | What / why                                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `logo.tsx`               | Skillder mark: gradient zap tile + wordmark (sizes, white-on-dark option).                                          |
-| `theme-toggle.tsx`       | Sliding sun/moon switch bound to the Zustand theme store ('app' and 'pub' variants).                                |
-| `search-bar.tsx`         | Icon + borderless input + clear + gradient submit (md/lg).                                                          |
-| `stats-card.tsx`         | KPI card (icon tile, value, label, trend badge) in 5 tones — dashboard + admin.                                     |
-| `empty-state.tsx`        | Dashed-border empty state with gradient icon tile and optional action.                                              |
-| `user-profile-mini.tsx`  | Avatar + name + rating + city inline block; exports the `MiniUser` type.                                            |
-| `reveal.tsx`             | Reveal-on-scroll wrapper (single or staggered children) over `useReveal`.                                           |
-| `skill-listing-card.tsx` | The signature browse-grid listing card (badges, owner, "looking for", request CTA).                                 |
-| `skill-list-editor.tsx`  | Controlled add/remove chip editor (validation, dedupe, 10-cap) shared by the onboarding wizard and profile editing. |
+| File                         | What / why                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `logo.tsx`                   | Skillder mark: gradient zap tile + wordmark (sizes, white-on-dark option).                                          |
+| `theme-toggle.tsx`           | Sliding sun/moon switch bound to the Zustand theme store ('app' and 'pub' variants).                                |
+| `search-bar.tsx`             | Icon + borderless input + clear + gradient submit (md/lg).                                                          |
+| `stats-card.tsx`             | KPI card (icon tile, value, label, trend badge) in 5 tones — dashboard + admin.                                     |
+| `empty-state.tsx`            | Dashed-border empty state with gradient icon tile and optional action.                                              |
+| `user-profile-mini.tsx`      | Avatar + name + rating + city inline block; exports the `MiniUser` type.                                            |
+| `reveal.tsx`                 | Reveal-on-scroll wrapper (single or staggered children) over `useReveal`.                                           |
+| `skill-listing-card.tsx`     | The signature browse-grid listing card (badges, owner, "looking for", request CTA).                                 |
+| `skill-list-editor.tsx`      | Controlled add/remove chip editor (validation, dedupe, 10-cap) shared by the onboarding wizard and profile editing. |
+| `skill-list-editor.test.tsx` | RTL: add/remove, shared-schema validation message, case-insensitive dedupe, wanted mode hides proficiency.          |
 
 ### client / src/features
 
@@ -205,6 +206,7 @@ part of the app.)
 | `admin/admin-page.tsx`                      | `/admin`: the moderation console — stats grid (incl. open reports), reports queue (status filter, resolve/dismiss), searchable user table (suspend/reactivate), listing table (remove). |
 | `reports/report-modal.tsx`                  | Flag-a-user-or-listing dialog: reason select, optional details, success state; posts to /api/reports.                                                                                   |
 | `auth/login-form.test.tsx`                  | RTL: validation messages, successful submit → store + onSuccess, 401 banner.                                                                                                            |
+| `auth/require-admin.test.tsx`               | Guard postures: admin passes, regular user and anonymous visitor bounce to /app.                                                                                                        |
 | `profile/api.ts`                            | `/users/me` requests + `useMe()` query; every profile response also syncs the auth store.                                                                                               |
 | `profile/edit-profile-page.tsx`             | `/app/profile/edit`: photo (immediate upload), basics incl. display name, two shared skill editors, preferences; one batched PATCH pre-validated with the server's own schema.          |
 | `onboarding/onboarding-page.tsx`            | 5-step wizard shell: progress bar, back button, step routing, completed-user bounce.                                                                                                    |
