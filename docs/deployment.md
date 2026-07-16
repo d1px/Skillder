@@ -91,6 +91,55 @@ machine with `NODE_ENV` unset:
 MONGO_URI="mongodb+srv://…" pnpm seed
 ```
 
+## Deploy to Railway (PaaS — module-aligned)
+
+Railway runs the same Docker container, straight from GitHub — the exact
+"connect repo → Variables tab → deploy → Observability" flow the CMS22204
+deployment lecture walks through:
+
+1. railway.app → **New Project → Deploy from GitHub repo** → pick this repo.
+   Railway detects the root `Dockerfile` and builds it (no config file needed).
+2. **Variables** tab: `NODE_ENV=production`, `MONGO_URI` (Atlas string),
+   `JWT_ACCESS_SECRET` (32+ chars), `CLIENT_ORIGIN` (the service's own URL) —
+   plus `CLOUDINARY_URL`/`SMTP_URL` as desired. Railway injects `PORT`.
+3. **Settings → Networking → Generate Domain** to get the public
+   `https://….up.railway.app` URL; set the health check path to `/api/health`.
+4. Deploy. Every push to `main` redeploys; **Observability** streams logs.
+   Railway keeps the old container serving until the new one is healthy —
+   blue-green in miniature, same as Render.
+
+Railway's MongoDB template also works in place of Atlas: add it as a service
+and point `MONGO_URI` at its connection string (private networking keeps the
+database off the public internet).
+
+### The Vercel split (frontend on Vercel) — and its trade-off
+
+The lecture pairs Vercel (frontend) with Railway (backend). Skillder's client
+is a static Vite build, so Vercel _can_ host it (`pnpm --filter
+@skillder/client build`, output `client/dist`) — but the app is designed
+same-origin, and splitting origins has two real costs:
+
+1. **The refresh cookie is `SameSite=Strict`** — a `vercel.app` frontend
+   calling a `railway.app` API is cross-site, so the cookie never rides along
+   and sessions can't persist without weakening the cookie to `SameSite=None`.
+2. **Socket.io** needs its own cross-origin config, and Vercel's proxy
+   rewrites don't carry WebSocket upgrades.
+
+The workable Vercel setup is therefore a **proxy**, not a cross-origin call:
+a `vercel.json` with a rewrite of `/api/*` (and `/uploads/*`) to the Railway
+URL keeps the browser same-origin for HTTP; realtime falls back to polling.
+That's demoable, but the single Railway container is the better engineering
+answer — and explaining _why_ is itself deployment-lecture material (see
+`docs/lecturer-alignment.md` §6).
+
+### IaaS bonus (EC2)
+
+The "any Docker host" commands above are the EC2 path verbatim: provision an
+instance, install Docker, `docker build` + `docker run -p 80:4000 …` with the
+same environment variables. Everything PaaS did for you — TLS, health checks,
+redeploys, log aggregation — becomes your job, which is precisely the
+PaaS-vs-IaaS contrast from the lecture.
+
 ## Notes & trade-offs
 
 - **Uploads on disk are ephemeral.** Without `CLOUDINARY_URL`, avatars live on the
