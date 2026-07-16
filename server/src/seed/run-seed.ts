@@ -8,6 +8,7 @@ import { canonicalPair, Match } from '../models/match.model.js';
 import { Message } from '../models/message.model.js';
 import { Notification } from '../models/notification.model.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
+import { Report } from '../models/report.model.js';
 import { Review } from '../models/review.model.js';
 import { Session } from '../models/session.model.js';
 import { Swipe } from '../models/swipe.model.js';
@@ -34,6 +35,7 @@ export interface SeedResult {
   reviews: number;
   endorsements: number;
   notifications: number;
+  reports: number;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -72,6 +74,7 @@ export const runSeed = async (): Promise<SeedResult> => {
     Review.deleteMany({}),
     Endorsement.deleteMany({}),
     Notification.deleteMany({}),
+    Report.deleteMany({}),
   ]);
 
   // One hash for the shared demo password — hashing 33 times to identical
@@ -275,6 +278,25 @@ export const runSeed = async (): Promise<SeedResult> => {
     },
   ]);
 
+  // --- Reports ---------------------------------------------------------------
+  // Two open flags so the admin moderation queue has something to demo.
+  const reports = await Report.insertMany([
+    {
+      reporter: id('sam@skillder.app'),
+      targetType: 'listing',
+      targetId: listings[11]!._id,
+      reason: 'spam',
+      details: 'Reads like an ad — keeps linking out to a paid course.',
+    },
+    {
+      reporter: id('elena@skillder.app'),
+      targetType: 'user',
+      targetId: id('jonas@skillder.app'),
+      reason: 'scam',
+      details: 'Asked to move the session payment off-platform.',
+    },
+  ]);
+
   const result: SeedResult = {
     users: users.length,
     listings: listings.length,
@@ -285,6 +307,7 @@ export const runSeed = async (): Promise<SeedResult> => {
     reviews: reviewDocs.length,
     endorsements: endorsements.length,
     notifications: notifications.length,
+    reports: reports.length,
   };
   logger.info(result, 'Seed complete');
   return result;

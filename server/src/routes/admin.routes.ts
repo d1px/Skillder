@@ -1,10 +1,13 @@
 import {
   adminListingsQuerySchema,
+  adminReportsQuerySchema,
   adminUsersQuerySchema,
+  resolveReportSchema,
   suspendUserSchema,
 } from '@skillder/shared';
 import { Router } from 'express';
 import * as adminController from '../controllers/admin.controller.js';
+import * as reportController from '../controllers/report.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { objectIdParams } from '../utils/params.js';
@@ -36,4 +39,11 @@ adminRouter.delete(
   '/listings/:id',
   validate({ params: objectIdParams }),
   adminController.removeListing,
+);
+
+adminRouter.get('/reports', validate({ query: adminReportsQuerySchema }), reportController.list);
+adminRouter.patch(
+  '/reports/:id',
+  validate({ params: objectIdParams, body: resolveReportSchema }),
+  reportController.resolve,
 );

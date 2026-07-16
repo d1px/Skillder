@@ -10,6 +10,7 @@ import { Types } from 'mongoose';
 import { Listing, type ListingDocument } from '../models/listing.model.js';
 import { Match } from '../models/match.model.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
+import { Report } from '../models/report.model.js';
 import { Review } from '../models/review.model.js';
 import { Session } from '../models/session.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
@@ -35,6 +36,7 @@ export const getStats = async (): Promise<AdminStats> => {
     totalSessions,
     completedSessions,
     reviews,
+    reportsOpen,
   ] = await Promise.all([
     User.countDocuments({}),
     User.countDocuments({ isPremium: true }),
@@ -47,6 +49,7 @@ export const getStats = async (): Promise<AdminStats> => {
     Session.countDocuments({}),
     Session.countDocuments({ status: 'completed' }),
     Review.countDocuments({}),
+    Report.countDocuments({ status: 'open' }),
   ]);
 
   return {
@@ -55,6 +58,7 @@ export const getStats = async (): Promise<AdminStats> => {
     matches,
     sessions: { total: totalSessions, completed: completedSessions },
     reviews,
+    reportsOpen,
   };
 };
 
