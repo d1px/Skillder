@@ -1,5 +1,15 @@
 import { type ListingDetail } from '@skillder/shared';
-import { Check, ChevronRight, Clock, MapPin, ShieldCheck, Sparkles, Target } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  Clock,
+  Flag,
+  MapPin,
+  ShieldCheck,
+  Sparkles,
+  Target,
+} from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
 import { PublicNavbar } from '@/components/public-navbar';
@@ -9,8 +19,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StarRating } from '@/components/ui/star-rating';
+import { ReportModal } from '@/features/reports/report-modal';
 import { ReputationSection } from '@/features/sessions/reputation-section';
 import { CATEGORIES } from '@/lib/categories';
+import { useAuthStore } from '@/stores/auth-store';
 import { useListing } from './api';
 
 const initialsOf = (name: string): string =>
@@ -23,6 +35,9 @@ const initialsOf = (name: string): string =>
 
 const OwnerSidebar = ({ listing }: { listing: ListingDetail }) => {
   const { owner } = listing;
+  const authed = useAuthStore((s) => s.status === 'authenticated');
+  const myId = useAuthStore((s) => s.user?.id);
+  const [reporting, setReporting] = useState<'listing' | 'user' | null>(null);
   const memberSince = new Date(owner.memberSince).toLocaleDateString(undefined, {
     month: 'short',
     year: 'numeric',
@@ -85,17 +100,14 @@ const OwnerSidebar = ({ listing }: { listing: ListingDetail }) => {
           </div>
         </div>
 
-        <Button
-          size="lg"
-          className="mt-5 w-full"
-          disabled
-          title="Swipe matching arrives in the next phase"
-        >
-          <Sparkles size={16} aria-hidden />
-          Match with {owner.name.split(' ')[0]}
+        <Button asChild size="lg" className="mt-5 w-full">
+          <Link to={authed ? '/app' : '/auth'}>
+            <Sparkles size={16} aria-hidden />
+            {authed ? `Find ${owner.name.split(' ')[0]} in Discover` : 'Log in to match'}
+          </Link>
         </Button>
         <p className="mt-2 mb-0 text-center text-xs text-muted">
-          Swipe-based matching lands in the next release.
+          Matching happens in the swipe deck — mutual likes open a chat.
         </p>
       </Card>
 
@@ -117,7 +129,36 @@ const OwnerSidebar = ({ listing }: { listing: ListingDetail }) => {
             </div>
           ))}
         </div>
+
+        {authed && myId !== owner.id && (
+          <div className="mt-4 flex flex-col gap-1 border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={() => setReporting('listing')}
+              className="inline-flex cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 text-left text-xs text-muted hover:text-error-fg"
+            >
+              <Flag size={11} aria-hidden />
+              Report this listing
+            </button>
+            <button
+              type="button"
+              onClick={() => setReporting('user')}
+              className="inline-flex cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 text-left text-xs text-muted hover:text-error-fg"
+            >
+              <Flag size={11} aria-hidden />
+              Report {owner.name.split(' ')[0]}
+            </button>
+          </div>
+        )}
       </Card>
+
+      <ReportModal
+        open={reporting !== null}
+        onClose={() => setReporting(null)}
+        targetType={reporting === 'user' ? 'user' : 'listing'}
+        targetId={reporting === 'user' ? owner.id : listing.id}
+        targetLabel={reporting === 'user' ? owner.name : listing.title}
+      />
     </aside>
   );
 };

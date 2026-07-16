@@ -1,9 +1,11 @@
 import {
   type AdminListingPage,
+  type AdminReportPage,
   type AdminStats,
   type AdminUserPage,
   type AdminUserRow,
   type ApiEnvelope,
+  type ReportStatus,
 } from '@skillder/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -70,6 +72,32 @@ export const useRemoveListing = () => {
   return useMutation({
     mutationFn: async (id: string): Promise<void> => {
       await api.delete(`/admin/listings/${id}`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_KEY });
+    },
+  });
+};
+
+export const useAdminReports = (status: ReportStatus | 'all', page: number) =>
+  useQuery({
+    queryKey: [...ADMIN_KEY, 'reports', status, page],
+    queryFn: async () =>
+      unwrap(
+        (
+          await api.get<ApiEnvelope<AdminReportPage>>('/admin/reports', {
+            params: { status: status === 'all' ? undefined : status, page },
+          })
+        ).data,
+      ),
+    placeholderData: keepPreviousData,
+  });
+
+export const useResolveReport = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { id: string; status: 'resolved' | 'dismissed' }): Promise<void> => {
+      await api.patch(`/admin/reports/${vars.id}`, { status: vars.status });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_KEY });

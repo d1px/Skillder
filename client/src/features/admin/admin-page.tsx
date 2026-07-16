@@ -1,8 +1,15 @@
-import { type AdminListingRow, type AdminUserRow } from '@skillder/shared';
+import {
+  type AdminListingRow,
+  type AdminReportRow,
+  type AdminUserRow,
+  type ReportStatus,
+} from '@skillder/shared';
 import {
   Ban,
   CalendarCheck,
+  CheckCheck,
   Crown,
+  Flag,
   Heart,
   LayoutList,
   RotateCcw,
@@ -10,6 +17,7 @@ import {
   Star,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { AppHeader } from '@/components/app-header';
@@ -18,13 +26,16 @@ import { Badge, CategoryBadge, FormatBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthStore } from '@/stores/auth-store';
 import {
   useAdminListings,
+  useAdminReports,
   useAdminStats,
   useAdminUsers,
   useRemoveListing,
+  useResolveReport,
   useSuspendUser,
 } from './api';
 
@@ -72,8 +83,8 @@ const StatsGrid = () => {
 
   if (isPending || !stats) {
     return (
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        {Array.from({ length: 6 }, (_, i) => (
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-7">
+        {Array.from({ length: 7 }, (_, i) => (
           <Skeleton key={i} className="h-28 rounded-lg" />
         ))}
       </div>
@@ -81,7 +92,7 @@ const StatsGrid = () => {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-7">
       <StatsCard
         icon={Users}
         tone="primary"
@@ -103,6 +114,7 @@ const StatsGrid = () => {
         label="Sessions done"
         value={String(stats.sessions.completed)}
       />
+      <StatsCard icon={Flag} tone="amber" label="Open reports" value={String(stats.reportsOpen)} />
     </div>
   );
 };
@@ -307,6 +319,122 @@ const ListingsTable = () => {
   );
 };
 
+const ReportRowView = ({ report }: { report: AdminReportRow }) => {
+  const resolve = useResolveReport();
+  const open = report.status === 'open';
+
+  return (
+    <tr className="border-t border-border align-top">
+      <td className="py-2.5 pr-3">
+        <div className="font-semibold text-ink">{report.targetLabel}</div>
+        <div className="text-xs text-muted capitalize">{report.targetType}</div>
+      </td>
+      <td className="px-3">
+        <Badge className="bg-warning-bg text-warning-fg capitalize">{report.reason}</Badge>
+        {report.details && (
+          <p className="m-0 mt-1 max-w-[260px] text-xs text-muted">{report.details}</p>
+        )}
+      </td>
+      <td className="hidden px-3 text-sm text-muted sm:table-cell">
+        {report.reporter.name}
+        <div className="text-xs">{report.reporter.email}</div>
+      </td>
+      <td className="px-3">
+        {open ? (
+          <Badge className="bg-error-bg text-error-fg">Open</Badge>
+        ) : (
+          <Badge className="bg-surface-2 text-ink-2 capitalize">{report.status}</Badge>
+        )}
+      </td>
+      <td className="hidden px-3 text-sm text-muted md:table-cell">{fmtDate(report.createdAt)}</td>
+      <td className="pl-3 text-right">
+        {open ? (
+          <div className="flex justify-end gap-1.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={resolve.isPending}
+              onClick={() => resolve.mutate({ id: report.id, status: 'resolved' })}
+            >
+              <CheckCheck size={13} aria-hidden />
+              Resolve
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={resolve.isPending}
+              onClick={() => resolve.mutate({ id: report.id, status: 'dismissed' })}
+            >
+              <X size={13} aria-hidden />
+              Dismiss
+            </Button>
+          </div>
+        ) : (
+          <span className="text-xs text-muted">—</span>
+        )}
+      </td>
+    </tr>
+  );
+};
+
+const ReportsTable = () => {
+  const [status, setStatus] = useState<ReportStatus | 'all'>('open');
+  const [page, setPage] = useState(1);
+  const { data, isPending } = useAdminReports(status, page);
+
+  return (
+    <Card className="p-4">
+      <div className="mb-3 max-w-[360px]">
+        <Segmented
+          aria-label="Report status filter"
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'resolved', label: 'Resolved' },
+            { value: 'dismissed', label: 'Dismissed' },
+            { value: 'all', label: 'All' },
+          ]}
+          value={status}
+          onChange={(next) => {
+            setStatus(next);
+            setPage(1);
+          }}
+        />
+      </div>
+
+      {isPending || !data ? (
+        <Skeleton className="h-40 w-full rounded-lg" />
+      ) : data.items.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted">
+          {status === 'open' ? 'No open reports — the queue is clear.' : 'Nothing here.'}
+        </p>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="text-xs tracking-wide text-muted uppercase">
+                  <th className="pb-1 pr-3 font-semibold">Target</th>
+                  <th className="px-3 pb-1 font-semibold">Reason</th>
+                  <th className="hidden px-3 pb-1 font-semibold sm:table-cell">Reported by</th>
+                  <th className="px-3 pb-1 font-semibold">Status</th>
+                  <th className="hidden px-3 pb-1 font-semibold md:table-cell">Filed</th>
+                  <th className="pb-1 pl-3 text-right font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((report) => (
+                  <ReportRowView key={report.id} report={report} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+        </>
+      )}
+    </Card>
+  );
+};
+
 /** The moderation console (route: /admin, admins only). */
 const AdminPage = () => (
   <div className="min-h-screen bg-canvas">
@@ -318,6 +446,10 @@ const AdminPage = () => (
       </h1>
 
       <StatsGrid />
+
+      <Section title="Reports">
+        <ReportsTable />
+      </Section>
 
       <Section title="Users">
         <UsersTable />
