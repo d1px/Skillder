@@ -3,6 +3,7 @@ import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router';
 import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,12 +71,9 @@ const LoginForm = ({ onSuccess }: LoginFormProps) => {
         htmlFor="login-password"
         error={errors.password?.message}
         hint={
-          <button
-            type="button"
-            className="cursor-pointer border-none bg-transparent p-0 font-semibold text-primary-600"
-          >
+          <Link to="/forgot-password" className="font-semibold text-primary-600 no-underline">
             Forgot?
-          </button>
+          </Link>
         }
       >
         <PasswordInput

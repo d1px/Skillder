@@ -3,7 +3,9 @@ import { RealtimeLayer } from '@/app/realtime-layer';
 import { BootSplash } from '@/components/boot-splash';
 import { AdminPage } from '@/features/admin/admin-page';
 import { AuthPage } from '@/features/auth/auth-page';
+import { ForgotPasswordPage } from '@/features/auth/forgot-password-page';
 import { RequireAdmin } from '@/features/auth/require-admin';
+import { ResetPasswordPage } from '@/features/auth/reset-password-page';
 import { RequireAuth } from '@/features/auth/require-auth';
 import { RequireOnboarded } from '@/features/auth/require-onboarded';
 import { PremiumPage } from '@/features/billing/premium-page';
@@ -33,6 +35,8 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'design', element: <DesignSystemPage /> },
       { path: 'auth', element: <AuthPage /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'browse', element: <BrowsePage /> },
       { path: 'listings/:id', element: <ListingDetailPage /> },
       {
