@@ -65,6 +65,16 @@ cannot drift.
 
 ## Quick start
 
+One command (after adding the alias below once):
+
+```bash
+skillder            # starts DB + API + client, seeds if fresh, opens the app
+skillder stop       # shuts everything down
+# alias (add to ~/.zshrc): alias skillder='"<path-to-repo>/scripts/skillder.sh"'
+```
+
+Or manually:
+
 ```bash
 # 1. Install dependencies (Node >= 22 required)
 pnpm install
