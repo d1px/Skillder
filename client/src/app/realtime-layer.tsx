@@ -1,6 +1,7 @@
 import { type MatchDto } from '@skillder/shared';
 import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router';
+import { LoadingScreen } from '@/components/loading-screen';
 import { useRealtime } from '@/features/chat/use-realtime';
 import { useSocketStore } from '@/stores/socket-store';
 
@@ -26,7 +27,10 @@ const RealtimeLayer = () => {
 
   return (
     <>
-      <Outlet />
+      {/* Branded fallback while a lazy route chunk loads. */}
+      <Suspense fallback={<LoadingScreen />}>
+        <Outlet />
+      </Suspense>
       {match && (
         <Suspense fallback={null}>
           <MatchModal match={match} onClose={() => clear(null)} />
