@@ -1,11 +1,13 @@
 import { PREMIUM_FEATURES, PREMIUM_MONTHLY_PRICE } from '@skillder/shared';
 import { Check, Crown, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { AppHeader } from '@/components/app-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getApiError } from '@/lib/api';
 import { useCancelSubscription, useSubscribe, useSubscription } from './api';
+import { PaymentModal } from './payment-modal';
 
 const renewalLabel = (iso: string | null): string | null =>
   iso
@@ -20,10 +22,17 @@ const PremiumPage = () => {
   const { data: subscription, isPending } = useSubscription();
   const subscribe = useSubscribe();
   const cancel = useCancelSubscription();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const isPremium = subscription?.isPremium ?? false;
   const busy = subscribe.isPending || cancel.isPending;
   const error = subscribe.error ?? cancel.error;
+
+  // The card modal simulates authorisation, then runs the real subscribe; the
+  // subscription only activates once "payment" clears.
+  const pay = (): void => {
+    subscribe.mutate(undefined, { onSuccess: () => setCheckoutOpen(false) });
+  };
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -98,10 +107,10 @@ const PremiumPage = () => {
                       size="lg"
                       className="w-full"
                       disabled={busy}
-                      onClick={() => subscribe.mutate()}
+                      onClick={() => setCheckoutOpen(true)}
                     >
                       <Crown size={16} aria-hidden />
-                      {subscribe.isPending ? 'Upgrading…' : 'Go Premium'}
+                      Go Premium
                     </Button>
                   )}
 
@@ -120,6 +129,14 @@ const PremiumPage = () => {
           </p>
         </div>
       </main>
+
+      <PaymentModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        onPay={pay}
+        paying={subscribe.isPending}
+        error={subscribe.error ? getApiError(subscribe.error).message : null}
+      />
     </div>
   );
 };
