@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthStore } from '@/stores/auth-store';
+import { useThemeStore } from '@/stores/theme-store';
 import {
   useAdminListings,
   useAdminReports,
@@ -36,6 +37,7 @@ import {
   useAdminUsers,
   useRemoveListing,
   useResolveReport,
+  useSetForcedTheme,
   useSuspendUser,
 } from './api';
 
@@ -155,7 +157,7 @@ const UserRowView = ({ user, meId }: { user: AdminUserRow; meId: string }) => {
       <td className="hidden px-3 text-sm text-muted md:table-cell">{fmtDate(user.createdAt)}</td>
       <td className="pl-3 text-right">
         {isSelf || isAdmin ? (
-          <span className="text-xs text-muted">—</span>
+          <span className="text-xs text-muted">·</span>
         ) : user.suspended ? (
           <Button
             variant="secondary"
@@ -370,7 +372,7 @@ const ReportRowView = ({ report }: { report: AdminReportRow }) => {
             </Button>
           </div>
         ) : (
-          <span className="text-xs text-muted">—</span>
+          <span className="text-xs text-muted">·</span>
         )}
       </td>
     </tr>
@@ -405,7 +407,7 @@ const ReportsTable = () => {
         <Skeleton className="h-40 w-full rounded-lg" />
       ) : data.items.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted">
-          {status === 'open' ? 'No open reports — the queue is clear.' : 'Nothing here.'}
+          {status === 'open' ? 'No open reports, the queue is clear.' : 'Nothing here.'}
         </p>
       ) : (
         <>
@@ -436,6 +438,48 @@ const ReportsTable = () => {
 };
 
 /** The moderation console (route: /admin, admins only). */
+/**
+ * App-wide theme control. Whatever the admin picks here is forced on every
+ * user, live, their personal toggle greys out until "Users choose" hands the
+ * choice back.
+ */
+const ThemeControl = () => {
+  const forcedTheme = useThemeStore((s) => s.forcedTheme);
+  const setForced = useSetForcedTheme();
+
+  const value: 'light' | 'dark' | 'off' = forcedTheme ?? 'off';
+  const pick = (next: 'light' | 'dark' | 'off'): void => {
+    const forced = next === 'off' ? null : next;
+    // Optimistic: the admin sees it flip instantly; the socket confirms for all.
+    useThemeStore.getState().setForcedTheme(forced);
+    setForced.mutate(forced);
+  };
+
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+      <div className="min-w-0">
+        <p className="m-0 text-sm font-semibold text-ink">App theme, for everyone</p>
+        <p className="m-0 mt-0.5 text-xs text-muted">
+          {forcedTheme
+            ? `Every user currently sees the ${forcedTheme} theme. Their own toggle is off.`
+            : 'Users pick their own light or dark mode.'}
+        </p>
+      </div>
+      <Segmented
+        aria-label="App-wide theme"
+        className="w-[260px]"
+        options={[
+          { value: 'off', label: 'Users choose' },
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]}
+        value={value}
+        onChange={pick}
+      />
+    </Card>
+  );
+};
+
 const AdminPage = () => (
   <div className="min-h-screen bg-canvas">
     <AppHeader />
@@ -446,6 +490,10 @@ const AdminPage = () => (
       </h1>
 
       <StatsGrid />
+
+      <Section title="App theme">
+        <ThemeControl />
+      </Section>
 
       <Section title="Reports">
         <ReportsTable />

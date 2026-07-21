@@ -4,6 +4,7 @@ import {
   adminUsersQuerySchema,
   resolveReportSchema,
   suspendUserSchema,
+  updateForcedThemeSchema,
 } from '@skillder/shared';
 import { Router } from 'express';
 import * as adminController from '../controllers/admin.controller.js';
@@ -22,6 +23,13 @@ export const adminRouter: Router = Router();
 adminRouter.use(requireAuth, requireRole('admin'));
 
 adminRouter.get('/stats', adminController.stats);
+
+// App-wide theme: force light/dark on everyone, or null to hand the choice back.
+adminRouter.patch(
+  '/theme',
+  validate({ body: updateForcedThemeSchema }),
+  adminController.setForcedTheme,
+);
 
 adminRouter.get('/users', validate({ query: adminUsersQuerySchema }), adminController.users);
 adminRouter.patch(

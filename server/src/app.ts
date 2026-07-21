@@ -19,6 +19,7 @@ import { notificationsRouter } from './routes/notification.routes.js';
 import { reportsRouter } from './routes/report.routes.js';
 import { reputationRouter } from './routes/reputation.routes.js';
 import { matchSessionsRouter, sessionsRouter } from './routes/session.routes.js';
+import { settingsRouter } from './routes/settings.routes.js';
 import { usersRouter } from './routes/user.routes.js';
 import { uploadDir } from './services/upload.service.js';
 
@@ -33,7 +34,7 @@ export const createApp = (): Express => {
   // Behind a TLS-terminating proxy (Render/Fly/etc.) in production, trust the
   // first hop so `secure` cookies and req.protocol reflect the real HTTPS.
   if (isProd) app.set('trust proxy', 1);
-  // Flat string query values only — closes the nested-object injection
+  // Flat string query values only, closes the nested-object injection
   // vector that the "extended" parser (qs) opens up.
   app.set('query parser', 'simple');
 
@@ -49,6 +50,7 @@ export const createApp = (): Express => {
   }
 
   app.use('/api/health', healthRouter);
+  app.use('/api/settings', settingsRouter);
   app.use('/api/auth', authRouter);
   // Reputation (public :id/reputation, authed :id/endorse) BEFORE the /me router.
   app.use('/api/users', reputationRouter);
@@ -73,7 +75,7 @@ export const createApp = (): Express => {
   // Production single-container mode: serve the built SPA same-origin so the
   // whole app runs on one port with no CORS. Hashed assets get a long cache;
   // any non-API GET falls back to index.html so client-side routing works on
-  // deep links and refreshes. Unset in dev/test — Vite serves the client.
+  // deep links and refreshes. Unset in dev/test, Vite serves the client.
   if (env.CLIENT_DIST) {
     const clientDist = resolve(env.CLIENT_DIST);
     app.use(express.static(clientDist, { index: false, maxAge: '1h' }));

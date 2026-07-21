@@ -2,9 +2,11 @@ import {
   type AdminListingsQuery,
   type AdminUsersQuery,
   type SuspendUserInput,
+  type UpdateForcedThemeInput,
 } from '@skillder/shared';
 import { type Request, type Response } from 'express';
 import * as adminService from '../services/admin.service.js';
+import * as settingsService from '../services/settings.service.js';
 import { sendOk } from '../utils/respond.js';
 
 export const stats = async (_req: Request, res: Response): Promise<void> => {
@@ -30,4 +32,14 @@ export const listings = async (req: Request, res: Response): Promise<void> => {
 export const removeListing = async (req: Request, res: Response): Promise<void> => {
   await adminService.removeListing(req.params.id as string);
   sendOk(res, null, 'Listing removed');
+};
+
+export const setForcedTheme = async (req: Request, res: Response): Promise<void> => {
+  const { forcedTheme } = req.body as UpdateForcedThemeInput;
+  const settings = await settingsService.setForcedTheme(forcedTheme);
+  sendOk(
+    res,
+    settings,
+    forcedTheme ? `Everyone now sees the ${forcedTheme} theme` : 'Users choose their own theme',
+  );
 };

@@ -104,3 +104,11 @@ export const useResolveReport = () => {
     },
   });
 };
+
+/** Force one theme on every user, or null to hand the choice back. */
+export const useSetForcedTheme = () =>
+  useMutation({
+    mutationFn: async (forcedTheme: 'light' | 'dark' | null): Promise<void> => {
+      await api.patch('/admin/theme', { forcedTheme });
+    },
+  });

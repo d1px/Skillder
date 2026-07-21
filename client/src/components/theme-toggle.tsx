@@ -10,20 +10,32 @@ interface ThemeToggleProps {
 /** Sliding sun/moon switch, ported from the prototype .theme-toggle. */
 const ThemeToggle = ({ variant = 'pub' }: ThemeToggleProps) => {
   const theme = useThemeStore((s) => s.theme);
+  const forcedTheme = useThemeStore((s) => s.forcedTheme);
   const toggle = useThemeStore((s) => s.toggle);
-  const isDark = theme === 'dark';
+  const isDark = (forcedTheme ?? theme) === 'dark';
+  const forced = forcedTheme !== null;
 
   return (
     <button
       type="button"
-      onClick={toggle}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+      onClick={forced ? undefined : toggle}
+      disabled={forced}
+      aria-label={
+        forced
+          ? 'Theme is set for everyone right now'
+          : `Switch to ${isDark ? 'light' : 'dark'} mode`
+      }
+      title={
+        forced
+          ? 'Theme is set for everyone right now'
+          : `Switch to ${isDark ? 'light' : 'dark'} mode`
+      }
       className={cn(
         'relative inline-flex h-7 w-14 cursor-pointer items-center rounded-pill border p-0.5 transition-colors duration-300',
         variant === 'app'
           ? 'border-white/10 bg-white/10 hover:bg-white/15'
           : 'border-border-strong bg-surface hover:bg-surface-2',
+        forced && 'cursor-not-allowed opacity-50',
       )}
     >
       <span

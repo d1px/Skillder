@@ -7,7 +7,7 @@ import { userRoom, type IoServer } from './types.js';
  * importing socket.io or knowing about rooms.
  *
  * Presence is per-process (fine for a single node). Scaling to multiple nodes
- * would swap this Map for the socket.io Redis adapter — the emitToUser API
+ * would swap this Map for the socket.io Redis adapter, the emitToUser API
  * stays identical.
  */
 let io: IoServer | null = null;
@@ -26,6 +26,14 @@ export const emitToUser = <E extends keyof ServerToClientEvents>(
   ...args: Parameters<ServerToClientEvents[E]>
 ): void => {
   io?.to(userRoom(userId)).emit(event, ...args);
+};
+
+/** Broadcasts an event to every connected socket (app-wide announcements). */
+export const emitToAll = <E extends keyof ServerToClientEvents>(
+  event: E,
+  ...args: Parameters<ServerToClientEvents[E]>
+): void => {
+  io?.emit(event, ...args);
 };
 
 export const isOnline = (userId: string): boolean => (connectionCounts.get(userId) ?? 0) > 0;
