@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { SESSION_FORMATS } from './profile.js';
 
 /**
- * Sessions, reviews and endorsements — the "did the exchange actually happen,
+ * Sessions, reviews and endorsements, the "did the exchange actually happen,
  * and how did it go" half of the product.
  */
 
@@ -15,7 +15,7 @@ export const SESSION_STATUSES = [
 ] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
-/** The legal state transitions — the server is the only authority on these. */
+/** The legal state transitions, the server is the only authority on these. */
 export const SESSION_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
   proposed: ['accepted', 'declined', 'cancelled'],
   accepted: ['completed', 'cancelled'],

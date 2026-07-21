@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Paginated } from './listing.js';
 
 /**
- * Reporting contract — members flag users or listings; reports queue in the
+ * Reporting contract, members flag users or listings; reports queue in the
  * admin console for review. Submitting is deliberately cheap (a reason + an
  * optional note); acting on a report is an admin decision, never automatic.
  */

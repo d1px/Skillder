@@ -15,8 +15,8 @@ export const PREMIUM_FEATURES = [
 ] as const;
 
 /**
- * `none` — never subscribed. `active` — paying, premium features on.
- * `canceled` — was premium, downgraded (kept distinct from `none` so the UI
+ * `none`, never subscribed. `active`, paying, premium features on.
+ * `canceled`, was premium, downgraded (kept distinct from `none` so the UI
  * can say "your premium ended" rather than "you never had it").
  */
 export const SUBSCRIPTION_STATUSES = ['none', 'active', 'canceled'] as const;

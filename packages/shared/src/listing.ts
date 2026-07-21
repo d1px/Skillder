@@ -30,7 +30,7 @@ export type UpdateListingInput = z.infer<typeof updateListingSchema>;
 export const LISTING_SORTS = ['recent', 'rating', 'reviews'] as const;
 export type ListingSort = (typeof LISTING_SORTS)[number];
 
-/** CSV of category ids — unknown entries are dropped, not rejected. */
+/** CSV of category ids, unknown entries are dropped, not rejected. */
 const csvCategories = z
   .string()
   .transform((value) =>
@@ -79,7 +79,7 @@ export interface Listing {
   owner: ListingOwner;
 }
 
-/** Detail page payload — the owner comes with their full public profile. */
+/** Detail page payload, the owner comes with their full public profile. */
 export interface ListingDetail extends Listing {
   owner: ListingOwner & {
     bio: string;

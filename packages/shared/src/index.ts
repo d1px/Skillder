@@ -16,7 +16,7 @@ export interface ApiErrorShape {
 }
 
 /**
- * Access roles. Premium is intentionally NOT a role — it is a subscription
+ * Access roles. Premium is intentionally NOT a role, it is a subscription
  * flag on the user document, so upgrading/downgrading never touches
  * authorization logic.
  */
@@ -41,3 +41,6 @@ export * from './billing.js';
 export * from './admin.js';
 export * from './notification.js';
 export * from './report.js';
+export * from './badge.js';
+export * from './certificate.js';
+export * from './settings.js';

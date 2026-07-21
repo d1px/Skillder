@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import type { AuthUser } from './auth.js';
+import type { BadgeId } from './badge.js';
+import type { CertificateDto } from './certificate.js';
 
 /**
  * The canonical skills taxonomy and profile contract. The Mongoose schema
  * enums, the API validation, and the client forms all derive from these
- * constants — one place to add a category, everywhere updates or fails to
+ * constants, one place to add a category, everywhere updates or fails to
  * compile.
  */
 
@@ -68,10 +70,10 @@ export const preferencesSchema = z.object({
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
 
-/** PATCH /api/users/me — every field optional, unknown keys stripped. */
+/** PATCH /api/users/me, every field optional, unknown keys stripped. */
 export const updateProfileSchema = z
   .object({
-    /** Display name — editable after signup (profile editing phase). */
+    /** Display name, editable after signup (profile editing phase). */
     name: z.string().trim().min(2, 'Name needs at least 2 characters').max(80),
     ...profileBasicsSchema.shape,
     skillsOffered: skillsOfferedListSchema,
@@ -83,11 +85,13 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
 /* -------------------------------- DTOs ------------------------------- */
 
-/** Payload of GET /api/users/me — the AuthUser identity plus the full profile. */
+/** Payload of GET /api/users/me, the AuthUser identity plus the full profile. */
 export interface UserProfile extends AuthUser {
   bio: string;
   city: string;
   skillsOffered: SkillOffered[];
   skillsWanted: SkillWanted[];
   preferences: Preferences;
+  certificates: CertificateDto[];
+  badges: BadgeId[];
 }

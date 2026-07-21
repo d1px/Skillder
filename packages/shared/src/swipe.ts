@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import type { BadgeId } from './badge.js';
 import type { Preferences, SkillOffered, SkillWanted } from './profile.js';
 
 /**
- * Swipe & match contract — the core loop: discover → swipe → mutual like →
+ * Swipe & match contract, the core loop: discover → swipe → mutual like →
  * match.
  */
 
@@ -11,6 +12,14 @@ export type SwipeDirection = (typeof SWIPE_DIRECTIONS)[number];
 
 /** Free-plan cap. Premium accounts have no cap (remaining = null). */
 export const SWIPE_DAILY_LIMIT = 10;
+
+/**
+ * Super Likes: a rolling 48-hour budget on both tiers. A super like opens a
+ * conversation with the person right away, no need to wait for a match.
+ */
+export const SUPER_LIKE_WINDOW_HOURS = 48;
+export const SUPER_LIKE_LIMIT_FREE = 1;
+export const SUPER_LIKE_LIMIT_PREMIUM = 5;
 
 export const swipeSchema = z.object({
   targetId: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid target id'),
@@ -30,14 +39,20 @@ export interface DiscoverProfile {
   skillsOffered: SkillOffered[];
   skillsWanted: SkillWanted[];
   preferences: Preferences;
-  /** 0–100 — how well this person and the viewer trade skills. */
+  /** 0–100, how well this person and the viewer trade skills. */
   compatibility: number;
+  /** Has at least one uploaded certificate. */
+  verified: boolean;
+  /** Standout reputation badges, computed server-side. */
+  badges: BadgeId[];
 }
 
 export interface DiscoverResponse {
   profiles: DiscoverProfile[];
   /** null = unlimited (premium). */
   swipesRemaining: number | null;
+  /** Rolling 48h Super Like budget (1 free / 5 premium). */
+  superLikesRemaining: number;
 }
 
 export interface MatchDto {
@@ -50,7 +65,11 @@ export interface MatchDto {
 export interface SwipeResult {
   targetId: string;
   direction: SwipeDirection;
-  /** Set when this swipe completed a mutual like. */
+  /** Set on a mutual like, or any super like, which opens the chat directly. */
   match: MatchDto | null;
+  /** True only when both people liked each other (drives the celebration). */
+  mutual: boolean;
   swipesRemaining: number | null;
+  /** Rolling 48h Super Like budget after this swipe. */
+  superLikesRemaining: number;
 }

@@ -1,5 +1,5 @@
 /**
- * Notification contract — the persistent inbox behind the header bell. Live
+ * Notification contract, the persistent inbox behind the header bell. Live
  * sockets deliver moments; notifications are the durable record of them, so
  * nothing that happened while you were away is lost.
  */
