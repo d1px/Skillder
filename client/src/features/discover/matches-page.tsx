@@ -1,5 +1,6 @@
 import { type MatchDto } from '@skillder/shared';
-import { Heart, MapPin, MessageCircle } from 'lucide-react';
+import { Heart, MapPin, MessageCircle, UserX } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
 import { EmptyState } from '@/components/empty-state';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StarRating } from '@/components/ui/star-rating';
-import { useMatches } from './api';
+import { useMatches, useUnmatch } from './api';
 
 const initialsOf = (name: string): string =>
   name
@@ -21,6 +22,8 @@ const initialsOf = (name: string): string =>
 
 const MatchCard = ({ match }: { match: MatchDto }) => {
   const { user } = match;
+  const [confirming, setConfirming] = useState(false);
+  const remove = useUnmatch();
   const matchedOn = new Date(match.matchedAt).toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -63,15 +66,51 @@ const MatchCard = ({ match }: { match: MatchDto }) => {
         ))}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
-        <span className="text-xs text-muted">Matched {matchedOn}</span>
-        <Button asChild size="sm">
-          <Link to={`/messages/${match.id}`}>
-            <MessageCircle size={14} aria-hidden />
-            Message
-          </Link>
-        </Button>
-      </div>
+      {confirming ? (
+        <div className="mt-auto flex flex-col gap-2 border-t border-border pt-3">
+          <span className="text-xs text-muted">Remove {user.name}? This deletes your chat.</span>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setConfirming(false)}
+              disabled={remove.isPending}
+            >
+              Keep
+            </Button>
+            <Button
+              size="sm"
+              className="flex-1 bg-error-bg text-error-fg hover:opacity-90"
+              onClick={() => remove.mutate(match.id)}
+              disabled={remove.isPending}
+            >
+              {remove.isPending ? 'Removing…' : 'Remove'}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="text-xs text-muted">Matched {matchedOn}</span>
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              aria-label={`Remove ${user.name}`}
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-error-fg"
+            >
+              <UserX size={13} aria-hidden />
+              Remove
+            </button>
+          </div>
+          <Button asChild size="sm">
+            <Link to={`/messages/${match.id}`}>
+              <MessageCircle size={14} aria-hidden />
+              Message
+            </Link>
+          </Button>
+        </div>
+      )}
     </Card>
   );
 };

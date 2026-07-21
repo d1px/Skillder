@@ -12,3 +12,8 @@ export const matches = async (req: Request, res: Response): Promise<void> => {
   const result = await swipeService.listMatches(req.user!.id);
   sendOk(res, result);
 };
+
+export const removeMatch = async (req: Request, res: Response): Promise<void> => {
+  await swipeService.removeMatch(req.user!.id, req.params.id as string);
+  sendOk(res, null, 'Match removed');
+};

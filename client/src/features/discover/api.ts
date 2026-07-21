@@ -5,7 +5,7 @@ import {
   type SwipeDirection,
   type SwipeResult,
 } from '@skillder/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 const unwrap = <T>(envelope: ApiEnvelope<T>): T => {
@@ -27,7 +27,7 @@ export const useDiscover = () =>
   useQuery({
     queryKey: DISCOVER_QUERY_KEY,
     queryFn: fetchDiscover,
-    // The deck is a session artifact — always start from the server truth.
+    // The deck is a session artifact, always start from the server truth.
     staleTime: 0,
     gcTime: 0,
   });
@@ -51,3 +51,18 @@ export const useMatches = () =>
     queryFn: fetchMatches,
     staleTime: 30_000,
   });
+
+export const unmatch = async (matchId: string): Promise<void> => {
+  await api.delete(`/matches/${matchId}`);
+};
+
+/** Removes a match (and its conversation), then refreshes the matches list. */
+export const useUnmatch = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: unmatch,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MATCHES_QUERY_KEY });
+    },
+  });
+};

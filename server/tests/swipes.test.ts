@@ -10,6 +10,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { Match } from '../src/models/match.model.js';
+import { Message } from '../src/models/message.model.js';
 import { Swipe } from '../src/models/swipe.model.js';
 import { User } from '../src/models/user.model.js';
 
@@ -23,7 +24,7 @@ const makeUser = async (
 ): Promise<{ token: string; id: string }> => {
   const res = await request(app)
     .post('/api/auth/register')
-    .send({ name, email, password: 'password-123' });
+    .send({ name, email, password: 'Password-123' });
   const data = (res.body as ApiEnvelope<AuthResponse>).data as AuthResponse;
   await User.updateOne(
     { _id: data.user.id },
@@ -53,7 +54,7 @@ describe('GET /api/discover', () => {
   it('403s until onboarding is complete', async () => {
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ name: 'Fresh', email: 'fresh@test.dev', password: 'password-123' });
+      .send({ name: 'Fresh', email: 'fresh@test.dev', password: 'Password-123' });
     const token = ((res.body as ApiEnvelope<AuthResponse>).data as AuthResponse).accessToken;
 
     expect(
@@ -189,5 +190,46 @@ describe('POST /api/swipes', () => {
       expect((await swipe(premium.token, t.id, 'like')).status).toBe(201);
     }
     expect((await swipe(premium.token, oneMore.id, 'like')).status).toBe(201);
+  });
+});
+
+describe('DELETE /api/matches/:id', () => {
+  const makeMatch = async () => {
+    const maya = await makeUser('Maya', 'maya@test.dev');
+    const diego = await makeUser('Diego', 'diego@test.dev');
+    await swipe(maya.token, diego.id, 'like');
+    const second = await swipe(diego.token, maya.id, 'like');
+    const matchId = ((second.body as ApiEnvelope<SwipeResult>).data as SwipeResult).match!.id;
+    return { maya, diego, matchId };
+  };
+
+  it('lets a party remove the match and deletes the conversation', async () => {
+    const { maya, matchId } = await makeMatch();
+    await Message.create({ match: matchId, sender: maya.id, body: 'hi' });
+
+    const res = await request(app)
+      .delete(`/api/matches/${matchId}`)
+      .set('Authorization', `Bearer ${maya.token}`);
+
+    expect(res.status).toBe(200);
+    expect(await Match.countDocuments()).toBe(0);
+    expect(await Message.countDocuments()).toBe(0);
+  });
+
+  it('404s for someone who is not part of the match, leaving it intact', async () => {
+    const { matchId } = await makeMatch();
+    const stranger = await makeUser('Eve', 'eve@test.dev');
+
+    const res = await request(app)
+      .delete(`/api/matches/${matchId}`)
+      .set('Authorization', `Bearer ${stranger.token}`);
+
+    expect(res.status).toBe(404);
+    expect(await Match.countDocuments()).toBe(1);
+  });
+
+  it('requires authentication', async () => {
+    const { matchId } = await makeMatch();
+    expect((await request(app).delete(`/api/matches/${matchId}`)).status).toBe(401);
   });
 });

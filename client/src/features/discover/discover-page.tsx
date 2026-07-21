@@ -1,6 +1,14 @@
 import { type DiscoverProfile, type MatchDto, type SwipeDirection } from '@skillder/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Infinity as InfinityIcon, RotateCw, Sparkles, Zap } from 'lucide-react';
+import {
+  ChevronRight,
+  Infinity as InfinityIcon,
+  MessageCircle,
+  RotateCw,
+  Sparkles,
+  Star,
+  Zap,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
@@ -57,6 +65,22 @@ const SwipeCounter = ({ remaining }: { remaining: number | null }) => {
   );
 };
 
+/** Rolling 48h Super Like budget (both tiers have one). */
+const SuperCounter = ({ remaining }: { remaining: number | null }) => {
+  if (remaining === null) return null;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-pill px-3.5 py-1.5 font-display text-[13px] font-bold',
+        remaining > 0 ? 'bg-info-bg text-info' : 'bg-surface-2 text-muted',
+      )}
+    >
+      <Star size={14} aria-hidden />
+      {remaining} {remaining === 1 ? 'Super Like' : 'Super Likes'} left
+    </span>
+  );
+};
+
 const OutOfSwipes = () => (
   <div className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
     <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-soft text-primary-600">
@@ -64,7 +88,7 @@ const OutOfSwipes = () => (
     </span>
     <h3 className="m-0 text-xl font-bold text-ink">You're out of swipes for today</h3>
     <p className="m-0 max-w-[300px] text-sm text-muted">
-      Free accounts get 10 swipes a day. Come back tomorrow — or go Premium for unlimited swipes and
+      Free accounts get 10 swipes a day. Come back tomorrow, or go Premium for unlimited swipes and
       a visibility boost.
     </p>
     <Button asChild size="sm">
@@ -99,11 +123,16 @@ const DiscoverPage = () => {
   // `remaining` is driven by swipe responses after the first load, so it stays
   // accurate without refetching the whole deck on every swipe.
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [superRemaining, setSuperRemaining] = useState<number | null>(null);
   const [match, setMatch] = useState<MatchDto | null>(null);
+  const [superSent, setSuperSent] = useState<MatchDto | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (data) setRemaining(data.swipesRemaining);
+    if (data) {
+      setRemaining(data.swipesRemaining);
+      setSuperRemaining(data.superLikesRemaining);
+    }
   }, [data]);
 
   const swipeMutation = useMutation({
@@ -111,10 +140,17 @@ const DiscoverPage = () => {
       postSwipe(profile.id, direction),
     onSuccess: (result) => {
       setRemaining(result.swipesRemaining);
+      setSuperRemaining(result.superLikesRemaining);
       setErrorMsg(null);
       if (result.match) {
-        setMatch(result.match);
         void queryClient.invalidateQueries({ queryKey: MATCHES_QUERY_KEY });
+        // Celebrate only a real mutual like; a one-sided Super Like instead
+        // shows a quiet "your chat is open" note.
+        if (result.mutual) {
+          setMatch(result.match);
+        } else {
+          setSuperSent(result.match);
+        }
       }
     },
     onError: (error) => {
@@ -122,8 +158,10 @@ const DiscoverPage = () => {
       // the daily-limit case flips `remaining` to 0 and locks the deck.
       const { message, fields } = getApiError(error);
       setErrorMsg(message);
-      const detail = fields as unknown as { swipesRemaining?: number } | undefined;
+      const detail = fields as unknown as
+        { swipesRemaining?: number; superLikesRemaining?: number } | undefined;
       if (detail?.swipesRemaining === 0) setRemaining(0);
+      if (detail?.superLikesRemaining === 0) setSuperRemaining(0);
     },
   });
 
@@ -141,8 +179,13 @@ const DiscoverPage = () => {
       <main className="container-page page-in flex flex-col items-center pt-8 pb-16">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <h1 className="m-0 text-[32px] font-extrabold tracking-[-0.025em] text-ink">Discover</h1>
-          <p className="m-0 text-muted">Swipe right to trade skills. Swipe up to super-match.</p>
-          <SwipeCounter remaining={remaining} />
+          <p className="m-0 text-muted">
+            Swipe right to trade skills. Swipe up to Super Like and chat right away.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <SwipeCounter remaining={remaining} />
+            <SuperCounter remaining={superRemaining} />
+          </div>
         </div>
 
         <LikesBanner />
@@ -151,6 +194,21 @@ const DiscoverPage = () => {
           <p role="alert" className="mb-4 text-sm font-medium text-error-fg">
             {errorMsg}
           </p>
+        )}
+
+        {superSent && (
+          <Link
+            to={`/messages/${superSent.id}`}
+            className="mb-4 flex w-[380px] max-w-[90vw] items-center gap-3 rounded-2xl border border-primary-100 bg-gradient-soft px-4 py-3 no-underline transition-colors hover:border-primary-200"
+          >
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-white shadow-glow">
+              <Star size={16} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1 text-sm font-semibold text-ink">
+              Super Like sent to {superSent.user.name.split(' ')[0]}, your chat is open
+            </span>
+            <MessageCircle size={18} className="text-primary-600" aria-hidden />
+          </Link>
         )}
 
         {isPending ? (
