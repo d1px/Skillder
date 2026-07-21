@@ -34,7 +34,7 @@ const PreferencesStep = ({ profile, onFinished }: PreferencesStepProps) => {
   );
 
   const mutation = useMutation({
-    // Save preferences, then flip the onboarding flag — one click, two calls.
+    // Save preferences, then flip the onboarding flag, one click, two calls.
     mutationFn: async () => {
       await updateProfile({ preferences: { format, availability } });
       return completeOnboarding();
@@ -102,7 +102,7 @@ const PreferencesStep = ({ profile, onFinished }: PreferencesStepProps) => {
         onClick={() => mutation.mutate()}
         disabled={availability.length === 0 || mutation.isPending}
       >
-        {mutation.isPending ? 'Finishing…' : 'Finish — take me in'}
+        {mutation.isPending ? 'Finishing…' : 'Finish, take me in'}
         <PartyPopper size={16} aria-hidden />
       </Button>
     </div>

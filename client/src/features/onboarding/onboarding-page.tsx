@@ -10,26 +10,24 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ME_QUERY_KEY, useMe } from '@/features/profile/api';
 import { BasicsStep } from './steps/basics-step';
-import { PhotoStep } from './steps/photo-step';
 import { PreferencesStep } from './steps/preferences-step';
 import { SkillsStep } from './steps/skills-step';
 
 const STEPS = [
-  { title: 'Tell us about you', subtitle: 'Where are you, and what are you about?' },
-  { title: 'Add a photo', subtitle: 'Put a face to the name.' },
+  { title: 'Tell us about you', subtitle: 'Your location, photo, and a short bio.' },
   { title: 'What can you teach?', subtitle: 'The skills you bring to the table.' },
   { title: 'What do you want to learn?', subtitle: 'The skills you want in return.' },
   { title: 'When and how do you meet?', subtitle: 'So we match you with compatible people.' },
 ] as const;
 
-/** Five-step wizard filling the profile; the server re-validates completeness at the end. */
+/** Four-step wizard filling the profile; the server re-validates completeness at the end. */
 const OnboardingPage = () => {
   const { data: profile, isPending, isError, refetch } = useMe();
   const [step, setStep] = useState(0);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  // Completed users have no business here (fresh visits — not mid-wizard finishes).
+  // Completed users have no business here (fresh visits, not mid-wizard finishes).
   if (profile?.onboardingCompleted && step === 0) {
     return <Navigate to="/app" replace />;
   }
@@ -106,12 +104,9 @@ const OnboardingPage = () => {
             ) : (
               <>
                 {step === 0 && <BasicsStep profile={profile} onSaved={advance} />}
-                {step === 1 && (
-                  <PhotoStep profile={profile} onSaved={advance} onSkip={() => advance()} />
-                )}
-                {step === 2 && <SkillsStep mode="offered" profile={profile} onSaved={advance} />}
-                {step === 3 && <SkillsStep mode="wanted" profile={profile} onSaved={advance} />}
-                {step === 4 && <PreferencesStep profile={profile} onFinished={finish} />}
+                {step === 1 && <SkillsStep mode="offered" profile={profile} onSaved={advance} />}
+                {step === 2 && <SkillsStep mode="wanted" profile={profile} onSaved={advance} />}
+                {step === 3 && <PreferencesStep profile={profile} onFinished={finish} />}
               </>
             )}
           </Card>
