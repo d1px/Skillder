@@ -12,7 +12,7 @@ export interface IListing {
   blurb: string;
   category: CategoryId;
   format: SessionFormat;
-  /** Skill names the owner wants in return — free text, shown as pills. */
+  /** Skill names the owner wants in return, free text, shown as pills. */
   looking: string[];
   /** Paused listings stay owned/editable but vanish from browse. */
   isActive: boolean;
@@ -35,7 +35,7 @@ const listingSchema = new Schema<IListing>(
   { timestamps: true },
 );
 
-// Weighted text index — the scaling path for search (browse currently uses
+// Weighted text index, the scaling path for search (browse currently uses
 // case-insensitive regex for partial-word matching; see listing.service).
 listingSchema.index(
   { title: 'text', looking: 'text', blurb: 'text' },

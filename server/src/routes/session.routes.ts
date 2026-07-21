@@ -12,7 +12,7 @@ const idParams = z.object({
   id: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid session id'),
 });
 
-/** Mounted at /api/matches — sessions belonging to a conversation. */
+/** Mounted at /api/matches, sessions belonging to a conversation. */
 export const matchSessionsRouter: Router = Router();
 matchSessionsRouter.get(
   '/:matchId/sessions',
@@ -27,7 +27,7 @@ matchSessionsRouter.post(
   sessionController.propose,
 );
 
-/** Mounted at /api/sessions — acting on a single session. */
+/** Mounted at /api/sessions, acting on a single session. */
 export const sessionsRouter: Router = Router();
 sessionsRouter.post(
   '/:id/respond',

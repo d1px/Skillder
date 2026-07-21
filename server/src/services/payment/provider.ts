@@ -12,7 +12,7 @@ import { logger } from '../../config/logger.js';
 export interface SubscriptionResult {
   /** Provider identifier persisted on the user ('mock', 'stripe', …). */
   provider: string;
-  /** End of the paid period — the billing service caches this on the user. */
+  /** End of the paid period, the billing service caches this on the user. */
   currentPeriodEnd: Date;
 }
 
@@ -25,7 +25,7 @@ export interface PaymentProvider {
    * the same shape.
    */
   createSubscription(input: { userId: string; email: string }): Promise<SubscriptionResult>;
-  /** Cancel an active subscription. Idempotent — cancelling twice is fine. */
+  /** Cancel an active subscription. Idempotent, cancelling twice is fine. */
   cancelSubscription(input: { userId: string }): Promise<void>;
 }
 
@@ -42,7 +42,7 @@ export class MockPaymentProvider implements PaymentProvider {
   // No `async`: there's nothing to await in the mock, but the interface returns
   // a Promise so a real provider (Stripe) can do network I/O behind the same shape.
   createSubscription(input: { userId: string; email: string }): Promise<SubscriptionResult> {
-    logger.info({ userId: input.userId }, 'Mock checkout — activating premium instantly');
+    logger.info({ userId: input.userId }, 'Mock checkout, activating premium instantly');
     return Promise.resolve({
       provider: this.name,
       currentPeriodEnd: new Date(Date.now() + THIRTY_DAYS_MS),
@@ -50,7 +50,7 @@ export class MockPaymentProvider implements PaymentProvider {
   }
 
   cancelSubscription(input: { userId: string }): Promise<void> {
-    logger.info({ userId: input.userId }, 'Mock cancellation — downgrading to free');
+    logger.info({ userId: input.userId }, 'Mock cancellation, downgrading to free');
     return Promise.resolve();
   }
 }
@@ -62,7 +62,7 @@ export class MockPaymentProvider implements PaymentProvider {
  */
 const buildProvider = (): PaymentProvider => {
   if (env.STRIPE_SECRET_KEY) {
-    logger.warn('STRIPE_SECRET_KEY is set but the Stripe provider is not wired yet — using mock');
+    logger.warn('STRIPE_SECRET_KEY is set but the Stripe provider is not wired yet, using mock');
   }
   return new MockPaymentProvider();
 };

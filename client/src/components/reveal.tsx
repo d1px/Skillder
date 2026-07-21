@@ -8,7 +8,7 @@ interface RevealProps extends React.HTMLAttributes<HTMLDivElement> {
   delay?: 1 | 2 | 3 | 4 | 5;
 }
 
-/** Reveal-on-scroll wrapper — pairs with the .reveal/.stagger CSS. */
+/** Reveal-on-scroll wrapper, pairs with the .reveal/.stagger CSS. */
 const Reveal = ({ stagger = false, delay, className, children, ...props }: RevealProps) => {
   const ref = useReveal<HTMLDivElement>();
   return (

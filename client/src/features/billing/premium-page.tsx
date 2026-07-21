@@ -125,7 +125,7 @@ const PremiumPage = () => {
           </Card>
 
           <p className="mt-4 text-center text-xs text-muted">
-            Payments are simulated for this demo — no card is charged.
+            Payments are simulated for this demo, no card is charged.
           </p>
         </div>
       </main>

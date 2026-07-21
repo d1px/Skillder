@@ -11,7 +11,7 @@ const DEV_ACCESS_SECRET = 'skillder-dev-access-secret-change-me-in-production!!'
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  // 4000, not 5000 — macOS AirPlay Receiver (ControlCenter) squats on 5000
+  // 4000, not 5000, macOS AirPlay Receiver (ControlCenter) squats on 5000
   // and answers HTTP 403, which cost this project an hour of debugging.
   PORT: z.coerce.number().int().positive().default(4000),
   MONGO_URI: z.string().min(1).default('mongodb://localhost:27017/skillder'),
@@ -28,7 +28,7 @@ const envSchema = z.object({
     .default(15 * 60),
   /** Refresh token lifetime in days (default 7). */
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
-  /** bcrypt cost factor. 12 ≈ 250ms per hash — slow for attackers, fine for logins. */
+  /** bcrypt cost factor. 12 ≈ 250ms per hash, slow for attackers, fine for logins. */
   BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
 
   /**
@@ -41,13 +41,13 @@ const envSchema = z.object({
 
   /**
    * Stripe secret key. When unset (local/dev), billing uses the mock payment
-   * provider that activates premium instantly — no payment account required.
+   * provider that activates premium instantly, no payment account required.
    */
   STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
 
   /**
    * Absolute (or cwd-relative) path to the built client (`client/dist`). When
-   * set — the production single-container deploy — the server serves the SPA
+   * set, the production single-container deploy, the server serves the SPA
    * and its assets, so the whole app runs same-origin on one port. Unset in
    * dev/test, where Vite serves the client and proxies /api.
    */
@@ -56,7 +56,7 @@ const envSchema = z.object({
   /**
    * SMTP connection string for transactional email (smtp://localhost:1025 for
    * the docker Mailpit; a real provider in production). When unset, emails are
-   * serialised + logged instead of sent — same code path, no SMTP required.
+   * serialised + logged instead of sent, same code path, no SMTP required.
    */
   SMTP_URL: z.string().startsWith('smtp').optional(),
   /** From header on every email. */
@@ -67,7 +67,7 @@ const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
   // The logger depends on a valid env, so this bootstrap failure writes to
-  // stderr directly — the one place console-style output is unavoidable.
+  // stderr directly, the one place console-style output is unavoidable.
   process.stderr.write(`Invalid environment variables:\n${z.prettifyError(parsed.error)}\n`);
   process.exit(1);
 }

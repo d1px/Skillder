@@ -1,13 +1,13 @@
 import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
 
 /**
- * One document per issued refresh token. Only the SHA-256 hash is stored —
+ * One document per issued refresh token. Only the SHA-256 hash is stored,
  * a database leak alone can never yield a usable token.
  *
  * `familyId` groups every token descended from one login. Rotation marks the
  * old token revoked and issues a sibling in the same family; if a revoked
- * token is ever presented again (i.e. it was stolen and someone — attacker or
- * victim — already spent it), the whole family is revoked and that session
+ * token is ever presented again (i.e. it was stolen and someone, attacker or
+ * victim, already spent it), the whole family is revoked and that session
  * dies everywhere.
  */
 export interface IRefreshToken {

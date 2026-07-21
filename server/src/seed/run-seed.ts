@@ -52,7 +52,7 @@ const pairKey = (a: Types.ObjectId, b: Types.ObjectId): string => {
 
 /**
  * Wipes and repopulates the database with the demo cast AND a deterministic
- * web of swipes, matches, conversations, sessions, reviews and endorsements —
+ * web of swipes, matches, conversations, sessions, reviews and endorsements,
  * so every screen (discover, matches, messages, reputation, who-liked-you) is
  * populated on a fresh seed. Exported as a function so tests can run it against
  * mongodb-memory-server; the CLI entry (index.ts) wraps it with a connection.
@@ -77,7 +77,7 @@ export const runSeed = async (): Promise<SeedResult> => {
     Report.deleteMany({}),
   ]);
 
-  // One hash for the shared demo password — hashing 33 times to identical
+  // One hash for the shared demo password, hashing 33 times to identical
   // effect would just make the seed slow. (Real signups hash per-user.)
   const passwordHash = await bcrypt.hash(SEED_PASSWORD, 10);
 
@@ -222,7 +222,7 @@ export const runSeed = async (): Promise<SeedResult> => {
   await Review.insertMany(reviewDocs);
 
   // Recompute the denormalized rating for everyone who got a real review, so
-  // the placeholder is superseded by truth — exactly as a live review would.
+  // the placeholder is superseded by truth, exactly as a live review would.
   for (const subjectId of reviewedSubjects) {
     await recomputeRating(new Types.ObjectId(subjectId));
   }
@@ -286,7 +286,7 @@ export const runSeed = async (): Promise<SeedResult> => {
       targetType: 'listing',
       targetId: listings[11]!._id,
       reason: 'spam',
-      details: 'Reads like an ad — keeps linking out to a paid course.',
+      details: 'Reads like an ad, keeps linking out to a paid course.',
     },
     {
       reporter: id('elena@skillder.app'),

@@ -19,7 +19,7 @@ const initialsOf = (name: string): string =>
 
 interface ReputationSectionProps {
   userId: string;
-  /** Owner's offered skills — endorsable even before they have any endorsements. */
+  /** Owner's offered skills, endorsable even before they have any endorsements. */
   offeredSkills: string[];
 }
 
@@ -81,7 +81,7 @@ const ReputationSection = ({ userId, offeredSkills }: ReputationSectionProps) =>
             </div>
           </div>
         ) : (
-          <p className="m-0 text-sm text-muted">No reviews yet — be the first exchange.</p>
+          <p className="m-0 text-sm text-muted">No reviews yet, be the first exchange.</p>
         )}
       </div>
 

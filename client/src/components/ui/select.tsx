@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement>;
 
-/** Styled native select (prototype browse toolbar) — accessible for free. */
+/** Styled native select (prototype browse toolbar), accessible for free. */
 const Select = ({ className, children, ...props }: SelectProps) => (
   <div className={cn('relative', className)}>
     <select

@@ -1,8 +1,8 @@
 import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
 
 /**
- * A mutual like. The pair is stored CANONICALLY — userA is always the lower
- * ObjectId — so (A,B) and (B,A) are the same document and the unique compound
+ * A mutual like. The pair is stored CANONICALLY, userA is always the lower
+ * ObjectId, so (A,B) and (B,A) are the same document and the unique compound
  * index makes double-matching impossible, even under racing swipes.
  */
 export interface IMatch {

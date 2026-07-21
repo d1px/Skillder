@@ -53,7 +53,7 @@ const GlassCard = ({
   </div>
 );
 
-/** The dark mesh panel from the prototype's auth screen — pure decoration. */
+/** The dark mesh panel from the prototype's auth screen, pure decoration. */
 const AuthShowcase = ({ mode }: { mode: 'login' | 'register' }) => (
   <div className="relative hidden min-h-[600px] flex-1 flex-col justify-between overflow-hidden rounded-2xl bg-[#14132B] bg-gradient-mesh p-12 text-white lg:flex">
     <Logo size={36} white />
@@ -108,7 +108,7 @@ const AuthShowcase = ({ mode }: { mode: 'login' | 'register' }) => (
       </h2>
       <p className="m-0 max-w-[380px] leading-normal text-white/70">
         {mode === 'login'
-          ? 'Pick up where you left off — your matches and messages are waiting.'
+          ? 'Pick up where you left off, your matches and messages are waiting.'
           : 'Swipe, match, and learn. Your first exchange is closer than you think.'}
       </p>
       <div className="mt-6 flex items-center gap-4">

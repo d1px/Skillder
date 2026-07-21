@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
-/** Multiline sibling of Input — same border, focus ring and placeholder styling. */
+/** Multiline sibling of Input, same border, focus ring and placeholder styling. */
 const Textarea = ({ className, ...props }: TextareaProps) => (
   <textarea
     className={cn(

@@ -9,11 +9,11 @@ const matchParams = z.object({
   matchId: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid conversation id'),
 });
 
-/** GET /api/conversations — the inbox list. */
+/** GET /api/conversations, the inbox list. */
 export const conversationsRouter: Router = Router();
 conversationsRouter.get('/', requireAuth, messageController.listConversations);
 
-/** Mounted at /api/matches — the per-conversation message endpoints. */
+/** Mounted at /api/matches, the per-conversation message endpoints. */
 export const messagesRouter: Router = Router();
 
 messagesRouter.get(

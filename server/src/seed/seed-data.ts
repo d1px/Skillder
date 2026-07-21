@@ -10,7 +10,7 @@ import {
 } from '@skillder/shared';
 
 /**
- * Seed data — the design prototype's cast (data.js) as structured records, the
+ * Seed data, the design prototype's cast (data.js) as structured records, the
  * three documented demo accounts, plus a "volume" cast (EXTRA_USERS) and a
  * deterministic relationship graph (matches, likes, conversations, sessions,
  * reviews, endorsements) so every screen is populated on a fresh seed.
@@ -64,7 +64,7 @@ const user = (
 });
 
 /**
- * Compact builder for the "volume" cast behind the hero users — enough real
+ * Compact builder for the "volume" cast behind the hero users, enough real
  * profiles that the discover deck, matches, and who-liked-you screens look
  * alive. One skill each way keeps the data terse; the bio is generated.
  */
@@ -82,7 +82,7 @@ const extra = (
   email,
   role: 'user',
   isPremium: false,
-  bio: `${city.split(',')[0]}-based — happy to trade ${offered[0].toLowerCase()} for help with ${wanted[0].toLowerCase()}.`,
+  bio: `${city.split(',')[0]}-based, happy to trade ${offered[0].toLowerCase()} for help with ${wanted[0].toLowerCase()}.`,
   city,
   skillsOffered: [{ name: offered[0], category: offered[1], proficiency: offered[2] }],
   skillsWanted: [{ name: wanted[0], category: wanted[1] }],
@@ -279,7 +279,7 @@ export const SEED_USERS: SeedUser[] = [
     'Maya Chen',
     'maya@skillder.app',
     'London, UK',
-    'Two years shipping a design-tooling startup. I pair on component architecture, hooks and code reviews — and I really want to order coffee in Madrid without pointing.',
+    'Two years shipping a design tooling startup. I pair on component architecture, hooks and code reviews, and I really want to order coffee in Madrid without pointing.',
     [
       { name: 'React & TypeScript', category: 'tech', proficiency: 'expert' },
       { name: 'Next.js', category: 'tech', proficiency: 'advanced' },
@@ -298,7 +298,7 @@ export const SEED_USERS: SeedUser[] = [
     'Diego Alvarez',
     'diego@skillder.app',
     'Madrid, ES',
-    'Madrid native, patient with absolute beginners. We work through real scenarios — ordering coffee in Andalusia, job interviews, telenovela slang.',
+    'Madrid native, patient with absolute beginners. We work through real scenarios, ordering coffee in Andalusia, job interviews, telenovela slang.',
     [
       { name: 'Spanish (Castilian)', category: 'language', proficiency: 'expert' },
       { name: 'Latin guitar', category: 'music', proficiency: 'advanced' },
@@ -315,7 +315,7 @@ export const SEED_USERS: SeedUser[] = [
     'Priya Raman',
     'priya@skillder.app',
     'Manchester, UK',
-    'Botanical illustrator, six years teaching. Bring a small pad and three brushes — I supply paints and demos.',
+    'Botanical illustrator, six years teaching. Bring a small pad and three brushes, I supply paints and demos.',
     [
       { name: 'Watercolour painting', category: 'creative', proficiency: 'expert' },
       { name: 'Botanical illustration', category: 'creative', proficiency: 'advanced' },
@@ -329,7 +329,7 @@ export const SEED_USERS: SeedUser[] = [
     'Tomás Becker',
     'tomas@skillder.app',
     'Berlin, DE',
-    'Ex-analytics lead at a fintech. Pandas, polars, light viz — we cover one of your real datasets end-to-end.',
+    'Former analytics lead at a fintech. Pandas, polars, light viz, we cover one of your real datasets end to end.',
     [
       { name: 'Python for data', category: 'tech', proficiency: 'advanced' },
       { name: 'SQL fundamentals', category: 'tech', proficiency: 'advanced' },
@@ -346,7 +346,7 @@ export const SEED_USERS: SeedUser[] = [
     'Aisha Mensah',
     'aisha@skillder.app',
     'Edinburgh, UK',
-    'Certified 500hr yoga teacher. Slow, structural, restorative — mornings or evenings near Leith. Props provided.',
+    'Certified 500hr yoga teacher. Slow, structural, restorative, mornings or evenings near Leith. Props provided.',
     [
       { name: 'Yoga (Hatha & Yin)', category: 'fitness', proficiency: 'expert' },
       { name: 'Breathwork', category: 'fitness', proficiency: 'advanced' },
@@ -380,7 +380,7 @@ export const SEED_USERS: SeedUser[] = [
     'Léa Dubois',
     'lea@skillder.app',
     'Paris, FR',
-    'Pâtisserie school grad. Three-hour bake-along sessions in my Paris kitchen — we start with a perfect chouquette.',
+    'Pâtisserie school grad. Three hour baking sessions in my Paris kitchen, we start with a perfect chouquette.',
     [
       { name: 'French (native)', category: 'language', proficiency: 'expert' },
       { name: 'Pastry baking', category: 'cooking', proficiency: 'advanced' },
@@ -415,7 +415,7 @@ export const SEED_USERS: SeedUser[] = [
     'Sofia Romano',
     'sofia@skillder.app',
     'Milan, IT',
-    'Nonna-taught; opinions are strong. Tagliatelle, cacio e pepe, and a ragù base you can riff on for months.',
+    'Taught by my nonna; opinions are strong. Tagliatelle, cacio e pepe, and a ragù base you can riff on for months.',
     [
       { name: 'Italian conversation', category: 'language', proficiency: 'expert' },
       { name: 'Pasta from scratch', category: 'cooking', proficiency: 'expert' },
@@ -446,7 +446,7 @@ export const SEED_USERS: SeedUser[] = [
     'Henrik Larsen',
     'henrik@skillder.app',
     'Copenhagen, DK',
-    'Born in Aarhus. We tame stød, glottal stops, and the seven nearly-identical vowel sounds. Bring patience.',
+    'Born in Aarhus. We tame stød, glottal stops, and the seven vowel sounds that all sound the same. Bring patience.',
     [
       { name: 'Danish for beginners', category: 'language', proficiency: 'expert' },
       { name: 'Cycling mechanics', category: 'fitness', proficiency: 'intermediate' },
@@ -460,10 +460,10 @@ export const SEED_USERS: SeedUser[] = [
     'Yara Haddad',
     'yara@skillder.app',
     'Amsterdam, NL',
-    'Ex-recruiter. We rehearse rate conversations, scope creep, and saying no without burning bridges.',
+    'Former recruiter. We rehearse rate conversations, scope creep, and saying no without burning bridges.',
     [
       { name: 'Arabic conversation', category: 'language', proficiency: 'expert' },
-      { name: 'Middle-eastern cooking', category: 'cooking', proficiency: 'advanced' },
+      { name: 'Middle eastern cooking', category: 'cooking', proficiency: 'advanced' },
     ],
     [
       { name: 'Public speaking', category: 'business' },
@@ -491,7 +491,7 @@ export const SEED_USERS: SeedUser[] = [
     'Demo User',
     'user@skillder.app',
     'London, UK',
-    'Free-plan demo account — 10 swipes a day, standard visibility.',
+    'Free plan demo account, 10 swipes a day, standard visibility.',
     [{ name: 'Guitar basics', category: 'music', proficiency: 'intermediate' }],
     [{ name: 'Spanish', category: 'language' }],
     'Both',
@@ -502,7 +502,7 @@ export const SEED_USERS: SeedUser[] = [
     'Demo Premium',
     'premium@skillder.app',
     'Berlin, DE',
-    'Premium demo account — unlimited swipes, boosted visibility, sees who liked them.',
+    'Premium demo account, unlimited swipes, boosted visibility, sees who liked them.',
     [{ name: 'Photography', category: 'creative', proficiency: 'advanced' }],
     [{ name: 'Japanese', category: 'language' }],
     'Online',
@@ -514,13 +514,13 @@ export const SEED_USERS: SeedUser[] = [
   ...EXTRA_USERS,
 ];
 
-/** Listings keyed by owner email — from the prototype's data.js. */
+/** Listings keyed by owner email, from the prototype's data.js. */
 export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
   {
     ownerEmail: 'maya@skillder.app',
     title: 'React & TypeScript mentoring for product engineers',
     blurb:
-      'Two years shipping a design-tooling startup. I will pair on your component architecture, hooks, performance, and code reviews. Sessions run 45–60 min.',
+      'Two years shipping a design tooling startup. I will pair on your component architecture, hooks, performance, and code reviews. Sessions run 45–60 min.',
     category: 'tech',
     format: 'Online',
     looking: ['Conversational Spanish'],
@@ -529,7 +529,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'diego@skillder.app',
     title: 'Native Spanish conversation, slang to formal',
     blurb:
-      'Madrid native. We will work through scenarios — ordering coffee in Andalusia, job interviews, telenovela slang. Patient with absolute beginners.',
+      'Madrid native. We will work through scenarios, ordering coffee in Andalusia, job interviews, telenovela slang. Patient with absolute beginners.',
     category: 'language',
     format: 'Online',
     looking: ['React mentoring', 'Figma'],
@@ -538,7 +538,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'priya@skillder.app',
     title: 'Watercolour fundamentals: layers, blooms, washes',
     blurb:
-      'Botanical illustrator, 6 yrs teaching. Bring a small pad and three brushes — I supply paints and demos.',
+      'Botanical illustrator, 6 yrs teaching. Bring a small pad and three brushes, I supply paints and demos.',
     category: 'creative',
     format: 'In-Person',
     looking: ['French conversation'],
@@ -547,14 +547,14 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'tomas@skillder.app',
     title: 'Python for data: from CSV to clean dashboards',
     blurb:
-      'Ex-analytics lead at a fintech. Pandas, polars, light viz. We cover one of your real datasets end-to-end.',
+      'Former analytics lead at a fintech. Pandas, polars, light viz. We cover one of your real datasets end to end.',
     category: 'tech',
     format: 'Both',
     looking: ['German pronunciation'],
   },
   {
     ownerEmail: 'aisha@skillder.app',
-    title: 'Hatha & Yin yoga — slow, structural, restorative',
+    title: 'Hatha & Yin yoga, slow, structural, restorative',
     blurb: 'Certified 500hr teacher. Mornings or evenings near Leith. Bring a mat; props provided.',
     category: 'fitness',
     format: 'In-Person',
@@ -573,7 +573,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'lea@skillder.app',
     title: 'French pastry: croissants, tarts, choux',
     blurb:
-      'Pâtisserie school grad. Three-hour bake-along sessions in my Paris kitchen. We start with a perfect chouquette.',
+      'Pâtisserie school grad. Three hour baking sessions in my Paris kitchen. We start with a perfect chouquette.',
     category: 'cooking',
     format: 'In-Person',
     looking: ['Figma', 'UX writing'],
@@ -609,7 +609,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'henrik@skillder.app',
     title: 'Survival Danish: pronunciation that won’t betray you',
     blurb:
-      'Born in Aarhus. We will tame stød, glottal stops, and the seven nearly-identical vowel sounds. Bring patience.',
+      'Born in Aarhus. We will tame stød, glottal stops, and the seven vowel sounds that all sound the same. Bring patience.',
     category: 'language',
     format: 'Online',
     looking: ['Swift & iOS'],
@@ -618,7 +618,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'yara@skillder.app',
     title: 'Negotiation playbook for freelancers',
     blurb:
-      'Ex-recruiter. We rehearse rate conversations, scope creep, and saying no without burning bridges.',
+      'Former recruiter. We rehearse rate conversations, scope creep, and saying no without burning bridges.',
     category: 'business',
     format: 'Online',
     looking: ['Public speaking'],
@@ -628,7 +628,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
 /* ------------------- relationships (seed polish) -------------------
  * Deterministic, email-keyed interaction graph. run-seed resolves the
  * emails to ids and inserts the underlying swipes/matches/messages/
- * sessions/reviews/endorsements — so the demo screens are populated and
+ * sessions/reviews/endorsements, so the demo screens are populated and
  * every rule (unique swipe, canonical match, review-recompute) is exercised
  * by real data, not just tests.
  */
@@ -712,7 +712,7 @@ export const SEED_CONVERSATIONS: SeedConversation[] = [
       },
       {
         from: 'user@skillder.app',
-        body: 'Total beginner — I can order a coffee and that is about it.',
+        body: 'Total beginner, I can order a coffee and that is about it.',
         minutesAgo: 2760,
       },
       {
@@ -741,7 +741,7 @@ export const SEED_CONVERSATIONS: SeedConversation[] = [
     messages: [
       {
         from: 'premium@skillder.app',
-        body: 'Hi Hana — I would love to trade photography for Korean.',
+        body: 'Hi Hana, I would love to trade photography for Korean.',
         minutesAgo: 4320,
       },
       {
@@ -761,7 +761,7 @@ export const SEED_CONVERSATIONS: SeedConversation[] = [
     a: 'maya@skillder.app',
     b: 'diego@skillder.app',
     messages: [
-      { from: 'maya@skillder.app', body: 'Diego! React for Spanish — I am in.', minutesAgo: 5760 },
+      { from: 'maya@skillder.app', body: 'Diego! React for Spanish, I am in.', minutesAgo: 5760 },
       {
         from: 'diego@skillder.app',
         body: 'Vale! Send me a time that suits you.',
@@ -780,7 +780,7 @@ export const SEED_CONVERSATIONS: SeedConversation[] = [
       },
       {
         from: 'premium@skillder.app',
-        body: 'Great — I will bring some exercises for framing.',
+        body: 'Great, I will bring some exercises for framing.',
         minutesAgo: 1950,
       },
     ],
@@ -822,7 +822,7 @@ export const SEED_SESSIONS: SeedSession[] = [
     review: {
       reviewer: 'diego@skillder.app',
       rating: 5,
-      text: 'Enthusiastic learner — picked up the basics fast.',
+      text: 'Enthusiastic learner, picked up the basics fast.',
     },
   },
   {
@@ -870,7 +870,7 @@ export const SEED_SESSIONS: SeedSession[] = [
     review: {
       reviewer: 'mei@skillder.app',
       rating: 4,
-      text: 'Clear explanations — learned a lot about composition.',
+      text: 'Clear explanations, learned a lot about composition.',
     },
   },
   {

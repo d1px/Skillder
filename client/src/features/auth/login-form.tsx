@@ -18,7 +18,7 @@ interface LoginFormProps {
 
 /**
  * The form validates with the SAME Zod schema the server validates with
- * (@skillder/shared) — client and API can never disagree on what's valid.
+ * (@skillder/shared), client and API can never disagree on what's valid.
  */
 const LoginForm = ({ onSuccess }: LoginFormProps) => {
   const setSession = useAuthStore((s) => s.setSession);

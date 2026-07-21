@@ -180,7 +180,7 @@ const MessageThread = ({ conversation }: MessageThreadProps) => {
             />
             <p className="m-0 mt-2 font-semibold text-ink">You matched with {partner.name}</p>
             <p className="m-0 max-w-[280px] text-sm text-muted">
-              Break the ice — mention the skill you'd love to trade.
+              Break the ice, mention the skill you'd love to trade.
             </p>
           </div>
         ) : (

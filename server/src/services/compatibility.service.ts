@@ -6,7 +6,7 @@ import {
 } from '@skillder/shared';
 
 /**
- * The slice of a user profile the scorer needs — kept structural so both
+ * The slice of a user profile the scorer needs, kept structural so both
  * Mongoose documents and plain test fixtures fit.
  */
 export interface CompatibilityProfile {
@@ -21,7 +21,7 @@ export interface CompatibilityProfile {
 
 /**
  * Weights, exported so tests assert against the contract instead of magic
- * numbers. Skill reciprocity dominates: this is a barter platform — nothing
+ * numbers. Skill reciprocity dominates: this is a barter platform, nothing
  * matters more than "can we actually trade".
  */
 export const WEIGHTS = {
@@ -38,7 +38,7 @@ const normalize = (value: string): string => value.trim().toLowerCase();
  *  - name overlap (either contains the other) → full credit
  *    ("react" matches "React & TypeScript")
  *  - same category only → half credit
- *    (wants "Portuguese basics", offer "Spanish" — both language: related,
+ *    (wants "Portuguese basics", offer "Spanish", both language: related,
  *     not the thing itself)
  */
 const wantCoverage = (want: SkillWanted, offers: SkillOffered[]): number => {
@@ -71,11 +71,11 @@ const sharedAvailability = (a: AvailabilitySlot[], b: AvailabilitySlot[]): boole
  * 0–100. Symmetric by construction: swapping the arguments returns the same
  * score, so both sides of a match see the same number.
  *
- *   skills (60)      — average of "they teach what I want" and
+ *   skills (60)     , average of "they teach what I want" and
  *                      "I teach what they want": reciprocity, not one-way fit
- *   format (15)      — can the sessions actually happen (Both bridges)
- *   location (15)    — same city (matters even for online: timezones, meetups)
- *   availability (10) — at least one shared slot
+ *   format (15)     , can the sessions actually happen (Both bridges)
+ *   location (15)   , same city (matters even for online: timezones, meetups)
+ *   availability (10), at least one shared slot
  */
 export const compatibilityScore = (
   me: CompatibilityProfile,

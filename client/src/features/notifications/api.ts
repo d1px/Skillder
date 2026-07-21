@@ -24,7 +24,7 @@ export const useNotifications = () =>
     staleTime: 30_000,
   });
 
-/** Opening the bell reads everything — optimistic, so the badge clears at once. */
+/** Opening the bell reads everything, optimistic, so the badge clears at once. */
 export const useMarkAllRead = () => {
   const queryClient = useQueryClient();
   return useMutation({

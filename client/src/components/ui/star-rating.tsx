@@ -14,7 +14,7 @@ const STARS = [1, 2, 3, 4, 5] as const;
 
 /**
  * Read-only mode renders plain spans (the wrapper's role="img" + label carry
- * the meaning — and read-only stars must be nestable inside buttons/links).
+ * the meaning, and read-only stars must be nestable inside buttons/links).
  * Interactive mode renders real buttons per star.
  */
 const StarRating = ({

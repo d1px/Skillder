@@ -44,7 +44,7 @@ const TYPE_SCALE = [
   { px: 32, weight: 700, sample: 'How it works' },
   { px: 24, weight: 600, sample: 'Featured listings' },
   { px: 18, weight: 600, sample: 'Subheading text' },
-  { px: 16, weight: 400, sample: 'Body — the quick brown fox.' },
+  { px: 16, weight: 400, sample: 'Body, the quick brown fox.' },
   { px: 14, weight: 500, sample: 'Label / metadata' },
   { px: 12, weight: 600, sample: 'CAPTION · OVERLINE' },
 ];
@@ -73,7 +73,7 @@ const Label = ({ children }: { children: React.ReactNode }) => (
   <div className="mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">{children}</div>
 );
 
-/** Living reference for every token and primitive — the app-side twin of the prototype's design page. */
+/** Living reference for every token and primitive, the app-side twin of the prototype's design page. */
 const DesignSystemPage = () => {
   const [search, setSearch] = useState('');
   const [rating, setRating] = useState(4);
@@ -116,7 +116,7 @@ const DesignSystemPage = () => {
         </header>
 
         {/* ============ 01 COLOUR ============ */}
-        <Section title="Colour" kicker="01 — Tokens">
+        <Section title="Colour" kicker="01 · Tokens">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3.5">
             {SWATCHES.map((swatch) => (
               <Card key={swatch.token} className="overflow-hidden">
@@ -163,7 +163,7 @@ const DesignSystemPage = () => {
         </Section>
 
         {/* ============ 02 TYPOGRAPHY ============ */}
-        <Section title="Typography" kicker="02 — Scale">
+        <Section title="Typography" kicker="02 · Scale">
           <Card className="flex flex-col gap-3.5 p-6">
             {TYPE_SCALE.map((row) => (
               <div
@@ -204,7 +204,7 @@ const DesignSystemPage = () => {
         </Section>
 
         {/* ============ 03 GEOMETRY ============ */}
-        <Section title="Spacing & radius" kicker="03 — Geometry">
+        <Section title="Spacing & radius" kicker="03 · Geometry">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5">
             <Card className="p-5">
               <div className="mb-2.5 font-bold text-ink">Spacing scale</div>
@@ -251,7 +251,7 @@ const DesignSystemPage = () => {
         </Section>
 
         {/* ============ 04 COMPONENTS ============ */}
-        <Section title="Components" kicker="04 — Building blocks">
+        <Section title="Components" kicker="04 · Building blocks">
           <Card className="flex flex-col gap-6 p-6">
             <div>
               <Label>Buttons</Label>
@@ -331,7 +331,7 @@ const DesignSystemPage = () => {
         </Section>
 
         {/* ============ 05 DATA DISPLAY ============ */}
-        <Section title="Data display & states" kicker="05 — Feedback">
+        <Section title="Data display & states" kicker="05 · Feedback">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5">
             <StatsCard icon={Package} label="Active listings" value="3" tone="primary" />
             <StatsCard icon={Clock} label="Pending requests" value="2" tone="amber" />

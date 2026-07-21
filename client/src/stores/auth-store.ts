@@ -7,7 +7,7 @@ interface AuthState {
   status: AuthStatus;
   user: AuthUser | null;
   /**
-   * Access token lives in MEMORY ONLY — never localStorage/sessionStorage,
+   * Access token lives in MEMORY ONLY, never localStorage/sessionStorage,
    * so injected scripts can't exfiltrate it. A page reload loses it on
    * purpose; the httpOnly refresh cookie silently restores the session.
    */

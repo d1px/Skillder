@@ -10,7 +10,7 @@ const unwrap = <T>(envelope: ApiEnvelope<T>): T => {
   return envelope.data;
 };
 
-/** Profile responses are AuthUser supersets — keep the session store in sync. */
+/** Profile responses are AuthUser supersets, keep the session store in sync. */
 const syncAuthStore = (profile: UserProfile): UserProfile => {
   useAuthStore.getState().updateUser(profile);
   return profile;

@@ -14,7 +14,7 @@ import { Listing, type ListingDocument } from '../models/listing.model.js';
 import { User, type IUser } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
 
-/** Escape user input before embedding it in a $regex — kills ReDoS and operator tricks. */
+/** Escape user input before embedding it in a $regex, kills ReDoS and operator tricks. */
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /* ------------------------------ mappers ------------------------------ */
@@ -213,7 +213,7 @@ export const createListing = async (
   return toOwnListingDto(listing);
 };
 
-/** Loads the listing and enforces owner-or-admin — shared by update/delete. */
+/** Loads the listing and enforces owner-or-admin, shared by update/delete. */
 const loadOwned = async (id: string, userId: string, role: UserRole): Promise<ListingDocument> => {
   const listing = await Listing.findById(id);
   if (!listing) throw ApiError.notFound('Listing not found');

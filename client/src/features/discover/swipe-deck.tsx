@@ -39,7 +39,7 @@ const DeckCard = forwardRef<DeckCardHandle, DeckCardProps>(({ profile, onDecisio
     (direction: SwipeDirection) => {
       animate(x, direction === 'like' ? THROW : direction === 'pass' ? -THROW : 0, THROW_SPRING);
       animate(y, direction === 'super' ? -THROW : 0, THROW_SPRING);
-      // Advance once the card is visibly on its way out — it unmounts off-screen.
+      // Advance once the card is visibly on its way out, it unmounts off-screen.
       window.setTimeout(() => onDecision(direction), 220);
     },
     [x, y, onDecision],
@@ -56,7 +56,7 @@ const DeckCard = forwardRef<DeckCardHandle, DeckCardProps>(({ profile, onDecisio
     } else if (offset.x < -COMMIT_X || velocity.x < -FLICK_V) {
       fling('pass');
     } else {
-      // Didn't clear the threshold — snap home.
+      // Didn't clear the threshold, snap home.
       animate(x, 0, SNAP_SPRING);
       animate(y, 0, SNAP_SPRING);
     }

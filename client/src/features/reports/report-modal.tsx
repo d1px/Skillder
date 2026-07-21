@@ -67,8 +67,8 @@ const ReportModal = ({ targetType, targetId, targetLabel, open, onClose }: Repor
             <Flag size={20} aria-hidden />
           </span>
           <p className="m-0 max-w-[320px] text-sm text-muted">
-            Thanks — your report is with our moderators. They review every flag and take action
-            where needed.
+            Thanks, your report is with our moderators. They review every flag and take action where
+            needed.
           </p>
           <Button size="sm" onClick={close}>
             Done

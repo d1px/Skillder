@@ -23,7 +23,7 @@ const parseCategories = (csv: string | null): CategoryId[] =>
     .filter((c): c is CategoryId => (CATEGORY_IDS as readonly string[]).includes(c));
 
 /**
- * Browse — the URL is the single source of truth for every filter, so pages
+ * Browse, the URL is the single source of truth for every filter, so pages
  * are shareable and the back button walks through filter history. The search
  * box debounces before it touches the URL.
  */
@@ -149,7 +149,7 @@ const BrowsePage = () => {
         </div>
 
         <div className="flex items-start gap-8">
-          {/* Sidebar — desktop */}
+          {/* Sidebar, desktop */}
           <div className="hidden w-[260px] shrink-0 lg:block">
             <FilterSidebar filters={filters} onChange={applyFilters} onReset={resetAll} />
           </div>

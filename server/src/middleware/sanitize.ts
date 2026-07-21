@@ -26,7 +26,7 @@ const clean = (value: unknown): unknown => {
  * This replaces the abandoned `express-mongo-sanitize`, which crashes on
  * Express 5 (it assigns to `req.query`, now a read-only getter). Query
  * strings don't need this treatment: the app uses Express's "simple" query
- * parser, so query values are always flat strings — and every route
+ * parser, so query values are always flat strings, and every route
  * additionally validates query/params/body through Zod schemas that
  * whitelist expected keys.
  */

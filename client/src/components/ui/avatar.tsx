@@ -6,7 +6,7 @@ interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   initials: string;
   /** CSS gradient string; falls back to a deterministic pick from the palette. */
   gradient?: string;
-  /** Uploaded photo — when set it covers the gradient/initials. */
+  /** Uploaded photo, when set it covers the gradient/initials. */
   imageUrl?: string | null;
   size?: number;
   /** Double ring for stacked/hero avatars (prototype `ring` prop). */

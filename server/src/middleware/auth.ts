@@ -7,7 +7,7 @@ import { ApiError } from '../utils/api-error.js';
 /**
  * Verifies the Bearer access token and attaches `req.user`.
  * Distinguishes "expired" from "invalid" in the message so the client
- * interceptor knows a refresh is worth attempting — the status is 401 either
+ * interceptor knows a refresh is worth attempting, the status is 401 either
  * way, and both fail closed.
  */
 export const requireAuth = (req: Request, _res: Response, next: NextFunction): void => {
@@ -42,13 +42,13 @@ export const optionalAuth = (req: Request, _res: Response, next: NextFunction): 
       const payload = verifyAccessToken(header.slice('Bearer '.length));
       req.user = { id: payload.sub, role: payload.role };
     } catch {
-      // Ignore — an invalid/expired token just means "treat as anonymous".
+      // Ignore, an invalid/expired token just means "treat as anonymous".
     }
   }
   next();
 };
 
-/** Role gate — mount AFTER requireAuth. 403, not 401: we know who you are, you just can't do this. */
+/** Role gate, mount AFTER requireAuth. 403, not 401: we know who you are, you just can't do this. */
 export const requireRole =
   (...roles: UserRole[]) =>
   (req: Request, _res: Response, next: NextFunction): void => {

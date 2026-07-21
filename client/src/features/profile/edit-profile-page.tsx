@@ -89,7 +89,7 @@ const EditProfileForm = ({ profile }: { profile: UserProfile }) => {
       skillsWanted: wanted.map(({ name: n, category }) => ({ name: n, category })),
       preferences: { format, availability },
     };
-    // Same schema the server validates with — errors surface before the request.
+    // Same schema the server validates with, errors surface before the request.
     const parsed = updateProfileSchema.safeParse(payload);
     if (!parsed.success) {
       setFormError(parsed.error.issues[0]?.message ?? 'Check the highlighted fields');

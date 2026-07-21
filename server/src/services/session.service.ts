@@ -95,7 +95,7 @@ export const respondToSession = async (
   }
 
   const iAmProposer = session.proposedBy.toString() === userId;
-  // Only the OTHER party accepts or declines a proposal — you can't rubber-stamp your own.
+  // Only the OTHER party accepts or declines a proposal, you can't rubber-stamp your own.
   if ((input.action === 'accept' || input.action === 'decline') && iAmProposer) {
     throw ApiError.forbidden('Only the other person can respond to your proposal');
   }

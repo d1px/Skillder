@@ -20,7 +20,7 @@ const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Platform overview — a handful of counts run in parallel. */
+/** Platform overview, a handful of counts run in parallel. */
 export const getStats = async (): Promise<AdminStats> => {
   const weekAgo = new Date(Date.now() - WEEK_MS);
 
@@ -100,7 +100,7 @@ export const listUsers = async (query: AdminUsersQuery): Promise<AdminUserPage> 
 };
 
 /**
- * Suspend or reactivate a user. You can't suspend yourself or another admin —
+ * Suspend or reactivate a user. You can't suspend yourself or another admin,
  * moderation can't lock the platform's own operators out. Suspending revokes
  * the target's refresh tokens so their live session dies at its next refresh.
  */
@@ -126,7 +126,7 @@ export const setUserSuspended = async (
   return toUserRow(target);
 };
 
-/** Paginated listing list — includes paused listings, which browse hides. */
+/** Paginated listing list, includes paused listings, which browse hides. */
 export const listListings = async (query: AdminListingsQuery): Promise<AdminListingPage> => {
   const [listings, total] = await Promise.all([
     Listing.find({})

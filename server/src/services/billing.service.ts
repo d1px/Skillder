@@ -46,7 +46,7 @@ export const subscribe = async (userId: string): Promise<SubscriptionDto> => {
   return toSubscriptionDto(user);
 };
 
-/** Downgrade to free. Not-subscribed is a 400 — there is nothing to cancel. */
+/** Downgrade to free. Not-subscribed is a 400, there is nothing to cancel. */
 export const cancel = async (userId: string): Promise<SubscriptionDto> => {
   const user = await loadUser(userId);
   if (!user.isPremium) throw ApiError.badRequest('You do not have an active subscription');

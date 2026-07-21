@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
 
-/** Sticky public header (landing/browse/detail) — blurs once the page scrolls. */
+/** Sticky public header (landing/browse/detail), blurs once the page scrolls. */
 const PublicNavbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const isAuthenticated = useAuthStore((s) => s.status === 'authenticated');

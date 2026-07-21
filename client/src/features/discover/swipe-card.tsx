@@ -21,7 +21,7 @@ const compatibilityTone = (score: number): string => {
 };
 
 /**
- * The face of a discovery card. Purely presentational — the deck owns all
+ * The face of a discovery card. Purely presentational, the deck owns all
  * drag/gesture state and passes a settled profile in.
  */
 const SwipeCard = ({ profile }: { profile: DiscoverProfile }) => (

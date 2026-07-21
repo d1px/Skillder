@@ -13,7 +13,7 @@ import { api } from '@/lib/api';
 
 /**
  * Ask for a reset link. The API answers the same way whether or not the email
- * exists, and so does this page — no account enumeration, no exceptions.
+ * exists, and so does this page, no account enumeration, no exceptions.
  */
 const ForgotPasswordPage = () => {
   const {

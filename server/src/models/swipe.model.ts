@@ -4,7 +4,7 @@ import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
 /**
  * One document per swipe decision, ever. The unique compound index is the
  * business rule "you only get one decision per person" enforced by the
- * database itself — two racing requests can't both insert.
+ * database itself, two racing requests can't both insert.
  */
 export interface ISwipe {
   swiper: Types.ObjectId;

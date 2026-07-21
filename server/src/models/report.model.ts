@@ -11,12 +11,12 @@ import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
 /**
  * A member flagging a user or listing for moderation. The unique
  * (reporter, targetType, targetId) index is the business rule "one open flag
- * per person per thing" — re-reporting is a 409, not a way to spam the queue.
+ * per person per thing", re-reporting is a 409, not a way to spam the queue.
  */
 export interface IReport {
   reporter: Types.ObjectId;
   targetType: ReportTargetType;
-  /** The reported user's or listing's id — resolved to a label at read time. */
+  /** The reported user's or listing's id, resolved to a label at read time. */
   targetId: Types.ObjectId;
   reason: ReportReason;
   details: string;

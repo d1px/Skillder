@@ -2,7 +2,7 @@ import { type ListingCardData } from '@/components/skill-listing-card';
 import { type MiniUser } from '@/components/user-profile-mini';
 import { AVATAR_GRADIENTS } from '@/lib/categories';
 
-/** Sample content for the design reference page only — mirrors the prototype's mock data. */
+/** Sample content for the design reference page only, mirrors the prototype's mock data. */
 const maya: MiniUser = {
   name: 'Maya Chen',
   initials: 'MC',

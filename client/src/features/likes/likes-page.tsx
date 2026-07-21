@@ -109,7 +109,7 @@ const LockedTeaser = ({ count }: { count: number }) => (
     </h2>
     <p className="m-0 mx-auto mb-6 max-w-[340px] text-muted">
       {count > 0
-        ? 'Go Premium to see their profiles and match instantly — no more waiting to swipe.'
+        ? 'Go Premium to see their profiles and match instantly, no more waiting to swipe.'
         : 'When someone likes you, go Premium to see them here and match in one tap.'}
     </p>
     <Button asChild size="lg">
@@ -194,7 +194,7 @@ const LikesPage = () => {
           <EmptyState
             icon={Heart}
             title="No likes yet"
-            body="Keep an eye on this space — when someone swipes right on you, they'll appear here to match in one tap."
+            body="Keep an eye on this space, when someone swipes right on you, they'll appear here to match in one tap."
             action={
               <Button asChild size="sm">
                 <a href="/app">Start swiping</a>

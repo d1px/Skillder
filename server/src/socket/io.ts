@@ -57,7 +57,7 @@ export const createSocketServer = (httpServer: HttpServer): IoServer => {
     }
     logger.debug({ userId, socketId: socket.id }, 'Socket connected');
 
-    // Join a conversation room (for typing indicators) — only if you're in the match.
+    // Join a conversation room (for typing indicators), only if you're in the match.
     socket.on('conversation:join', (matchId) => {
       void usersAreMatched(matchId, userId).then((ok) => {
         if (ok) void socket.join(conversationRoom(matchId));
@@ -68,7 +68,7 @@ export const createSocketServer = (httpServer: HttpServer): IoServer => {
       void socket.leave(conversationRoom(matchId));
     });
 
-    // Typing indicators fan out to the room the partner joined — never persisted.
+    // Typing indicators fan out to the room the partner joined, never persisted.
     socket.on('typing:start', (matchId) => {
       socket.to(conversationRoom(matchId)).emit('typing:update', { matchId, userId, typing: true });
     });

@@ -32,7 +32,7 @@ const notificationSchema = new Schema<INotification>(
   { timestamps: true },
 );
 
-// The feed: "my notifications, newest first" — and the unread count filter.
+// The feed: "my notifications, newest first", and the unread count filter.
 notificationSchema.index({ user: 1, createdAt: -1 });
 // Old notifications self-clean after 30 days; the bell is an inbox, not an archive.
 notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 30 * 24 * 60 * 60 });

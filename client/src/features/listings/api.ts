@@ -17,7 +17,7 @@ const unwrap = <T>(envelope: ApiEnvelope<T>): T => {
 };
 
 /**
- * Browse params exactly as they appear in the URL — strings only. The URL is
+ * Browse params exactly as they appear in the URL, strings only. The URL is
  * the single source of truth for filter state (shareable, back-button
  * friendly), and the server validates/coerces via the shared schema.
  */
@@ -34,7 +34,7 @@ export const useListings = (params: BrowseParams) =>
   useQuery({
     queryKey: ['listings', params],
     queryFn: () => fetchListings(params),
-    // Keep the previous page on screen while the next loads — no layout flash.
+    // Keep the previous page on screen while the next loads, no layout flash.
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

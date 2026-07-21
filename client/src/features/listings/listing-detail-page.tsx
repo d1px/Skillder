@@ -107,7 +107,7 @@ const OwnerSidebar = ({ listing }: { listing: ListingDetail }) => {
           </Link>
         </Button>
         <p className="mt-2 mb-0 text-center text-xs text-muted">
-          Matching happens in the swipe deck — mutual likes open a chat.
+          Matching happens in the swipe deck, mutual likes open a chat.
         </p>
       </Card>
 
@@ -253,8 +253,8 @@ const ListingDetailPage = () => {
                 <Card className="p-8">
                   <h2 className="mb-1.5 text-[22px] font-bold text-ink">Availability</h2>
                   <p className="mt-0 mb-4 text-muted">
-                    When {listing.owner.name.split(' ')[0]} is usually free — schedule the exact
-                    slot together after you match.
+                    When {listing.owner.name.split(' ')[0]} is usually free, schedule the exact slot
+                    together after you match.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <FormatBadge format={listing.owner.preferences.format} size="lg" />

@@ -7,7 +7,7 @@ import { ApiError } from '../utils/api-error.js';
 /**
  * Endorse a matched peer's skill. Requires an existing match (you can only
  * vouch for people you've actually connected with), never yourself, and is
- * idempotent — endorsing the same skill twice is a no-op, not an error.
+ * idempotent, endorsing the same skill twice is a no-op, not an error.
  */
 export const endorseSkill = async (
   subjectId: string,

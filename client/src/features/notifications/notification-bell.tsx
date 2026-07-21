@@ -12,7 +12,7 @@ const TYPE_ICONS: Record<NotificationType, LucideIcon> = {
   review: Star,
 };
 
-/** "46m", "3h", "5d" — compact relative time for the feed rows. */
+/** "46m", "3h", "5d", compact relative time for the feed rows. */
 const timeAgo = (iso: string): string => {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
   if (minutes < 1) return 'now';
@@ -77,7 +77,7 @@ const NotificationBell = () => {
 
   const unread = data?.unread ?? 0;
 
-  // Opening the panel counts as reading — the badge clears optimistically.
+  // Opening the panel counts as reading, the badge clears optimistically.
   const toggle = (): void => {
     setOpen((was) => {
       if (!was && unread > 0) markAllRead.mutate();
@@ -130,7 +130,7 @@ const NotificationBell = () => {
           </div>
           {!data || data.items.length === 0 ? (
             <p className="m-0 px-4 py-8 text-center text-sm text-muted">
-              Nothing yet — matches, messages and sessions land here.
+              Nothing yet, matches, messages and sessions land here.
             </p>
           ) : (
             <ul className="m-0 max-h-[380px] list-none divide-y divide-border overflow-y-auto p-0">

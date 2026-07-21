@@ -10,7 +10,7 @@ let socket: AppClientSocket | null = null;
 /**
  * One shared socket for the whole app. The access token lives in memory and
  * expires every 15 minutes, so the `auth` callback always reads the CURRENT
- * token, and an auth-flavoured connect error triggers a refresh + retry — the
+ * token, and an auth-flavoured connect error triggers a refresh + retry, the
  * same silent-refresh contract the axios layer uses, applied to the socket.
  */
 export const getSocket = (): AppClientSocket | null => socket;
@@ -19,7 +19,7 @@ export const connectSocket = (): AppClientSocket => {
   if (socket) return socket;
 
   socket = io({
-    // Same origin — Vite proxies /socket.io to the API in dev, Nginx in prod.
+    // Same origin, Vite proxies /socket.io to the API in dev, Nginx in prod.
     path: '/socket.io',
     autoConnect: true,
     auth: (cb) => cb({ token: useAuthStore.getState().accessToken ?? '' }),

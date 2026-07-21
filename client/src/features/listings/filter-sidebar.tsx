@@ -26,7 +26,7 @@ const FilterSection = ({ title, children }: { title: string; children: React.Rea
   </div>
 );
 
-/** The prototype's refine panel — category checkboxes, format, city, rating. */
+/** The prototype's refine panel, category checkboxes, format, city, rating. */
 const FilterSidebar = ({ filters, onChange, onReset }: FilterSidebarProps) => {
   const toggleCategory = (id: CategoryId): void => {
     const next = filters.categories.includes(id)

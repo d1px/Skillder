@@ -17,7 +17,7 @@ const isDuplicateKeyError = (err: unknown): boolean =>
 /**
  * File a report. The target must exist, you can't report yourself or your own
  * listing, and the unique index makes re-reporting the same thing a clean 409.
- * Reports never act automatically — they queue for an admin decision.
+ * Reports never act automatically, they queue for an admin decision.
  */
 export const createReport = async (reporterId: string, input: CreateReportInput): Promise<void> => {
   if (input.targetType === 'user') {

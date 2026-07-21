@@ -18,7 +18,7 @@ api.interceptors.request.use((config) => {
 
 /**
  * Single-flight refresh: when five queries hit 401 at the same moment (access
- * token just expired), only ONE refresh request goes out — the rest await the
+ * token just expired), only ONE refresh request goes out, the rest await the
  * same promise. Uses a bare axios call, not `api`, so it can never recurse
  * through these interceptors.
  */
@@ -70,7 +70,7 @@ api.interceptors.response.use(undefined, async (error: AxiosError) => {
 });
 
 /**
- * Session bootstrap — awaited once by the root route loader before anything
+ * Session bootstrap, awaited once by the root route loader before anything
  * renders, so protected routes never flicker between guest/authenticated.
  */
 let bootstrapped = false;
@@ -94,7 +94,7 @@ export const getApiError = (
       };
     }
     if (error.request !== undefined) {
-      return { message: 'Cannot reach the server — check your connection.' };
+      return { message: 'Cannot reach the server, check your connection.' };
     }
   }
   return { message: 'Something went wrong. Please try again.' };

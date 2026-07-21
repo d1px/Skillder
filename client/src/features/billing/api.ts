@@ -35,7 +35,7 @@ const syncPremiumFlag = (isPremium: boolean): void => {
 
 /**
  * Subscribe/cancel both touch the plan, which changes the swipe budget, the
- * likes visibility, and the profile badge — so on success we sync the auth flag
+ * likes visibility, and the profile badge, so on success we sync the auth flag
  * and invalidate every view that reads it.
  */
 const useBillingMutation = (path: '/billing/subscribe' | '/billing/cancel') => {

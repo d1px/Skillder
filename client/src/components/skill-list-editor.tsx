@@ -24,7 +24,7 @@ interface SkillListEditorProps {
 }
 
 /**
- * Controlled add/remove chip editor for a skill list — shared by the
+ * Controlled add/remove chip editor for a skill list, shared by the
  * onboarding wizard and the profile edit page. Owns only the add-row's local
  * state; the list itself belongs to the caller.
  */
@@ -119,7 +119,7 @@ const SkillListEditor = ({ mode, skills, onChange }: SkillListEditorProps) => {
         {skills.length === 0 ? (
           <p className="m-0 py-2 text-center text-sm text-muted">
             {offered
-              ? 'Skills you add appear here — at least one is required.'
+              ? 'Skills you add appear here, at least one is required.'
               : 'Add at least one skill you’d love to learn.'}
           </p>
         ) : (

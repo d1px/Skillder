@@ -13,7 +13,7 @@ import {
 
 /**
  * Presentational metadata for the canonical taxonomy (ids live in
- * @skillder/shared — the same enum the API validates against).
+ * @skillder/shared, the same enum the API validates against).
  *
  * Tone classes are written out literally (never template-built) so the
  * Tailwind compiler can see and generate them.
@@ -87,7 +87,7 @@ export const CATEGORIES: Record<CategoryId, CategoryMeta> = {
   },
 };
 
-/** Avatar gradient palette from the prototype — assigned to users by index. */
+/** Avatar gradient palette from the prototype, assigned to users by index. */
 export const AVATAR_GRADIENTS = [
   'linear-gradient(135deg,#6E45F2,#B65EE3)',
   'linear-gradient(135deg,#FB5E40,#FFA663)',

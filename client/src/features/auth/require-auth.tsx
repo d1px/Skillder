@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/auth-store';
 
 /**
  * Route guard: the root loader has already awaited ensureSession(), so by the
- * time this renders the status is settled — guests bounce to /auth and are
+ * time this renders the status is settled, guests bounce to /auth and are
  * sent back to where they came from after logging in.
  */
 const RequireAuth = () => {

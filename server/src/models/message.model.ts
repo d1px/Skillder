@@ -3,7 +3,7 @@ import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
 /**
  * One chat message inside a match's conversation. `match` is the room; the
  * two participants are derived from the Match document (a message never
- * carries its recipient — authz always re-checks match membership).
+ * carries its recipient, authz always re-checks match membership).
  */
 export interface IMessage {
   match: Types.ObjectId;

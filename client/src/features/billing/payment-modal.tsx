@@ -6,17 +6,17 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 
 /**
- * Simulated card checkout. This is a MOCK for the demo — no real payment is
+ * Simulated card checkout. This is a MOCK for the demo, no real payment is
  * processed and no card data ever leaves the browser. Validation mirrors a
  * real gateway (Luhn, future expiry, CVC length) so the flow feels genuine.
  *
- * Real Stripe drop-in point: replace this <form> with Stripe Elements — the
+ * Real Stripe drop-in point: replace this <form> with Stripe Elements, the
  * server already swaps its MockPaymentProvider for a StripePaymentProvider
  * when STRIPE_SECRET_KEY is set (see server/src/services/payment/provider.ts),
  * so only this component changes.
  */
 
-/** Luhn checksum — the same mod-10 check every real card network runs. */
+/** Luhn checksum, the same mod-10 check every real card network runs. */
 const luhnValid = (digits: string): boolean => {
   let sum = 0;
   let even = false;
@@ -57,7 +57,7 @@ const expiryInFuture = (value: string): boolean => {
 interface PaymentModalProps {
   open: boolean;
   onClose: () => void;
-  /** Runs after the simulated authorisation clears — trigger the real subscribe. */
+  /** Runs after the simulated authorisation clears, trigger the real subscribe. */
   onPay: () => void;
   /** The subscribe mutation is in flight (keeps the button busy after auth). */
   paying: boolean;
@@ -210,7 +210,7 @@ const PaymentModal = ({ open, onClose, onPay, paying, error }: PaymentModalProps
 
         <p className="m-0 flex items-center justify-center gap-1.5 text-xs text-muted">
           <Lock size={11} aria-hidden />
-          Simulated checkout — no real card is charged. Try 4242 4242 4242 4242.
+          Simulated checkout, no real card is charged. Try 4242 4242 4242 4242.
         </p>
       </div>
     </Modal>

@@ -25,7 +25,7 @@ export interface MatchContext {
 
 /**
  * Loads a match and proves the user belongs to it. Every chat/session
- * operation goes through here first — you can only act on a match you're part
+ * operation goes through here first, you can only act on a match you're part
  * of, and the check is a fresh DB read, never trust of the client.
  */
 export const requireMatchMember = async (
@@ -161,7 +161,7 @@ export const listConversations = async (userId: string): Promise<ConversationDto
   });
 };
 
-/** True if the two users share a match — used by socket room joins. */
+/** True if the two users share a match, used by socket room joins. */
 export const usersAreMatched = async (matchId: string, userId: string): Promise<boolean> => {
   try {
     await requireMatchMember(matchId, userId);

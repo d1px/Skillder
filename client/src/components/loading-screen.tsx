@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 
 /**
- * Full-screen branded loader — the logo over a spinner on the app canvas.
+ * Full-screen branded loader, the logo over a spinner on the app canvas.
  * Used as the router's hydrate fallback and the Suspense fallback for lazy
  * routes, so page transitions show the brand instead of a blank frame.
  */

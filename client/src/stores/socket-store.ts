@@ -15,7 +15,7 @@ interface SocketState {
   online: Set<string>;
   /** matchId → set of partner userIds currently typing. */
   typing: Record<string, string[]>;
-  /** A match that arrived over the wire — drives the global celebration modal. */
+  /** A match that arrived over the wire, drives the global celebration modal. */
   incomingMatch: IncomingMatch | null;
 
   setStatus: (status: ConnectionStatus) => void;

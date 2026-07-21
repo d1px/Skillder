@@ -9,7 +9,7 @@ import { sendOk } from '../utils/respond.js';
 
 export const create = async (req: Request, res: Response): Promise<void> => {
   await reportService.createReport(req.user!.id, req.body as CreateReportInput);
-  sendOk(res, null, 'Report submitted — our moderators will take a look', 201);
+  sendOk(res, null, 'Report submitted, our moderators will take a look', 201);
 };
 
 export const list = async (req: Request, res: Response): Promise<void> => {

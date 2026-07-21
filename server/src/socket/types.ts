@@ -21,6 +21,6 @@ export type AppSocket = Socket<
   SocketData
 >;
 
-/** Room helpers — one private room per user, one per conversation. */
+/** Room helpers, one private room per user, one per conversation. */
 export const userRoom = (userId: string): string => `user:${userId}`;
 export const conversationRoom = (matchId: string): string => `conversation:${matchId}`;

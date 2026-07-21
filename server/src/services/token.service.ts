@@ -14,7 +14,7 @@ export const REFRESH_COOKIE = 'skillder_rt';
 
 /**
  * Cookie scope is the whole auth router (refresh + logout need it), and
- * nothing else — the browser never attaches it to ordinary API calls.
+ * nothing else, the browser never attaches it to ordinary API calls.
  * SameSite=Strict means no cross-site request can carry it (CSRF defence);
  * httpOnly means no JavaScript can read it (XSS defence).
  */

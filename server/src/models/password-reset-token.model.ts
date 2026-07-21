@@ -3,7 +3,7 @@ import { model, Schema, type HydratedDocument, type Types } from 'mongoose';
 /**
  * One emailed reset link. Only the sha256 hash is stored (a DB leak can't
  * produce a working link), each token is single-use (`usedAt`), and the TTL
- * index deletes expired docs on Mongo's schedule — the service still checks
+ * index deletes expired docs on Mongo's schedule, the service still checks
  * `expiresAt` itself, since TTL sweeps run about once a minute.
  */
 export interface IPasswordResetToken {

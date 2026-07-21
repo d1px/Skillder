@@ -49,7 +49,7 @@ describe('PremiumPage', () => {
     expect(screen.getByText('$9')).toBeInTheDocument();
     expect(screen.getByText('Unlimited swipes every day')).toBeInTheDocument();
 
-    // Go Premium opens the checkout — it must NOT subscribe on its own.
+    // Go Premium opens the checkout, it must NOT subscribe on its own.
     await user.click(screen.getByRole('button', { name: /go premium/i }));
     expect(subscribe).not.toHaveBeenCalled();
     expect(screen.getByText(/upgrade to premium/i)).toBeInTheDocument();

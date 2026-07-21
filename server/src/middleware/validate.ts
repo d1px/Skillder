@@ -9,7 +9,7 @@ interface ValidationSchemas {
 }
 
 /**
- * Every route validates its inputs through this middleware — no handler ever
+ * Every route validates its inputs through this middleware, no handler ever
  * reads a raw, unvalidated value. On success, req.body/req.params are
  * REPLACED with the parsed output, so Zod transforms (trim, toLowerCase,
  * coercion) apply and unknown keys are stripped (Zod objects strip by

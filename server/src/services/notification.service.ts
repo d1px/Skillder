@@ -26,7 +26,7 @@ export interface NotifyInput {
 
 /**
  * THE way anything in the app notifies a user: persist the notification, then
- * push it over the socket so open tabs update the bell live. Never throws —
+ * push it over the socket so open tabs update the bell live. Never throws,
  * a failed notification must not fail the action that caused it (the match
  * still happened, the message still sent).
  */
@@ -61,7 +61,7 @@ export const listNotifications = async (userId: string): Promise<NotificationsRe
   return { items: docs.map(toDto), unread };
 };
 
-/** Opening the bell reads everything — one write, unread drops to zero. */
+/** Opening the bell reads everything, one write, unread drops to zero. */
 export const markAllRead = async (userId: string): Promise<void> => {
   await Notification.updateMany(
     { user: new Types.ObjectId(userId), readAt: null },
