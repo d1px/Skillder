@@ -85,11 +85,16 @@ const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
         />
       </FormField>
 
-      <FormField label="Password" htmlFor="reg-password" error={errors.password?.message}>
+      <FormField
+        label="Password"
+        htmlFor="reg-password"
+        error={errors.password?.message}
+        hint="10+ characters with an uppercase letter, a number, and a symbol"
+      >
         <PasswordInput
           id="reg-password"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder="Create a strong password"
           {...register('password')}
         />
       </FormField>
@@ -102,7 +107,7 @@ const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
         <PasswordInput
           id="reg-confirm"
           autoComplete="new-password"
-          placeholder="Re-enter password"
+          placeholder="Enter it again"
           {...register('confirmPassword')}
         />
       </FormField>

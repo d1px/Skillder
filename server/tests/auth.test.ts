@@ -5,7 +5,7 @@ import { createApp } from '../src/app.js';
 
 const app = createApp();
 
-const CREDS = { name: 'Maya Chen', email: 'maya@skillder.app', password: 'sup3r-secret' };
+const CREDS = { name: 'Maya Chen', email: 'maya@skillder.app', password: 'Sup3r-secret' };
 
 const registerUser = (overrides: Partial<typeof CREDS> = {}): Promise<Response> =>
   request(app)

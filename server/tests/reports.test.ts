@@ -12,7 +12,7 @@ import { User } from '../src/models/user.model.js';
 
 const app = createApp();
 
-const PASSWORD = 'password-123';
+const PASSWORD = 'Password-123';
 
 const register = async (name: string, email: string): Promise<{ token: string; id: string }> => {
   const res = await request(app)

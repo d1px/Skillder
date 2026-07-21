@@ -15,7 +15,7 @@ afterAll(async () => {
 const freshToken = async (email = `user-${Date.now()}-${Math.random()}@test.dev`) => {
   const res = await request(app)
     .post('/api/auth/register')
-    .send({ name: 'Test User', email, password: 'password-123' });
+    .send({ name: 'Test User', email, password: 'Password-123' });
   return ((res.body as ApiEnvelope<AuthResponse>).data as AuthResponse).accessToken;
 };
 

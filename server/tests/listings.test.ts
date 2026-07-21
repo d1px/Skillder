@@ -16,7 +16,7 @@ const app = createApp();
 const registerUser = async (name: string, email: string) => {
   const res = await request(app)
     .post('/api/auth/register')
-    .send({ name, email, password: 'password-123' });
+    .send({ name, email, password: 'Password-123' });
   const data = (res.body as ApiEnvelope<AuthResponse>).data as AuthResponse;
   return { token: data.accessToken, id: data.user.id };
 };
@@ -213,7 +213,7 @@ describe('ownership', () => {
     await User.updateOne({ email: 'eve@test.dev' }, { role: 'admin' });
     const adminLogin = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'eve@test.dev', password: 'password-123' });
+      .send({ email: 'eve@test.dev', password: 'Password-123' });
     const adminToken = ((adminLogin.body as ApiEnvelope<AuthResponse>).data as AuthResponse)
       .accessToken;
 

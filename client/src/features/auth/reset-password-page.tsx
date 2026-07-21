@@ -1,3 +1,4 @@
+import { strongPasswordSchema } from '@skillder/shared';
 import { z } from 'zod';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useMutation } from '@tanstack/react-query';
@@ -14,10 +15,7 @@ import { api, getApiError } from '@/lib/api';
 /** Form-only schema: the shared password rule plus a confirm field. */
 const resetFormSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, 'Password needs at least 8 characters')
-      .max(128, 'Password is too long'),
+    password: strongPasswordSchema,
     confirm: z.string(),
   })
   .refine((values) => values.password === values.confirm, {
@@ -68,7 +66,7 @@ const ResetPasswordPage = () => {
             </span>
             <h1 className="m-0 text-xl font-bold text-ink">Password updated</h1>
             <p className="m-0 text-sm text-muted">
-              You're all set — log in with your new password. Any old sessions have been signed out.
+              You're all set, log in with your new password. Any old sessions have been signed out.
             </p>
             <Button asChild size="sm">
               <Link to="/auth">Log in</Link>

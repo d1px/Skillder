@@ -33,7 +33,7 @@ afterAll(async () => {
 const makeUser = async (name: string, email: string): Promise<{ token: string; id: string }> => {
   const res = await request(app)
     .post('/api/auth/register')
-    .send({ name, email, password: 'password-123' });
+    .send({ name, email, password: 'Password-123' });
   const data = (res.body as ApiEnvelope<AuthResponse>).data as AuthResponse;
   await User.updateOne(
     { _id: data.user.id },

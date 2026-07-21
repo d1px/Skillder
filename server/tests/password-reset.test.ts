@@ -11,7 +11,7 @@ const app = createApp();
 const register = (email: string) =>
   request(app)
     .post('/api/auth/register')
-    .send({ name: 'Maya Chen', email, password: 'original-pass-1' });
+    .send({ name: 'Maya Chen', email, password: 'Original-pass-1' });
 
 const login = (email: string, password: string) =>
   request(app).post('/api/auth/login').send({ email, password });
@@ -48,19 +48,19 @@ describe('POST /api/auth/reset', () => {
   it('changes the password once and kills existing sessions', async () => {
     await register('maya@test.dev');
     // A live session whose refresh cookie should die with the reset.
-    const session = await login('maya@test.dev', 'original-pass-1');
+    const session = await login('maya@test.dev', 'Original-pass-1');
     const cookie = session.headers['set-cookie']![0]!;
 
     const raw = (await requestPasswordReset('maya@test.dev'))!;
 
     const reset = await request(app)
       .post('/api/auth/reset')
-      .send({ token: raw, password: 'brand-new-pass-2' });
+      .send({ token: raw, password: 'Brand-new-pass-2' });
     expect(reset.status).toBe(200);
 
     // Old password dead, new one works.
-    expect((await login('maya@test.dev', 'original-pass-1')).status).toBe(401);
-    expect((await login('maya@test.dev', 'brand-new-pass-2')).status).toBe(200);
+    expect((await login('maya@test.dev', 'Original-pass-1')).status).toBe(401);
+    expect((await login('maya@test.dev', 'Brand-new-pass-2')).status).toBe(200);
 
     // The pre-reset refresh token was revoked.
     const refresh = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
@@ -69,7 +69,7 @@ describe('POST /api/auth/reset', () => {
     // The link only works once.
     const again = await request(app)
       .post('/api/auth/reset')
-      .send({ token: raw, password: 'third-pass-3' });
+      .send({ token: raw, password: 'Third-pass-3' });
     expect(again.status).toBe(400);
   });
 
@@ -80,10 +80,10 @@ describe('POST /api/auth/reset', () => {
 
     const expired = await request(app)
       .post('/api/auth/reset')
-      .send({ token: raw, password: 'whatever-pass-1' });
+      .send({ token: raw, password: 'Whatever-pass-1' });
     const unknown = await request(app)
       .post('/api/auth/reset')
-      .send({ token: 'f'.repeat(64), password: 'whatever-pass-1' });
+      .send({ token: 'f'.repeat(64), password: 'Whatever-pass-1' });
 
     expect(expired.status).toBe(400);
     expect(unknown.status).toBe(400);
