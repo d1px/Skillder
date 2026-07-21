@@ -1,4 +1,5 @@
-import { Check, Crown, MapPin, Pencil, Target } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
+import { BadgeCheck, Check, Crown, MailCheck, MapPin, Pencil, Target } from 'lucide-react';
 import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
 import { Avatar } from '@/components/ui/avatar';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMe } from '@/features/profile/api';
+import { api, getApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 const initialsOf = (name: string): string =>
@@ -31,6 +33,38 @@ const SectionCard = ({
     {children}
   </Card>
 );
+
+/** Nudge card shown until the email address is confirmed. */
+const VerifyEmailCard = () => {
+  const send = useMutation({
+    mutationFn: async (): Promise<void> => {
+      await api.post('/auth/verify-email/request');
+    },
+  });
+
+  return (
+    <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-primary-200 bg-primary-50 p-5 dark:border-primary-200 dark:bg-primary-50">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-primary-600">
+          <MailCheck size={18} aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <p className="m-0 text-sm font-semibold text-ink">Verify your email</p>
+          <p className="m-0 text-xs text-muted">
+            {send.isSuccess
+              ? 'Link sent. Open your inbox and follow it to earn the badge.'
+              : send.isError
+                ? getApiError(send.error).message
+                : 'Confirm your address and earn the Verified badge on your profile.'}
+          </p>
+        </div>
+      </div>
+      <Button size="sm" disabled={send.isPending || send.isSuccess} onClick={() => send.mutate()}>
+        {send.isPending ? 'Sending…' : send.isSuccess ? 'Sent' : 'Send the link'}
+      </Button>
+    </Card>
+  );
+};
 
 /** The user's own profile view inside the app shell (route: /app/profile). */
 const DashboardPage = () => {
@@ -87,12 +121,20 @@ const DashboardPage = () => {
                   >
                     {profile.isPremium ? 'Premium' : 'Free plan'}
                   </Badge>
+                  {profile.emailVerified && (
+                    <Badge className="bg-success-bg text-success-fg">
+                      <BadgeCheck size={12} aria-hidden />
+                      Verified
+                    </Badge>
+                  )}
                   {profile.role === 'admin' && (
                     <Badge className="bg-primary-50 text-primary-700">Admin</Badge>
                   )}
                 </div>
               </div>
             </div>
+
+            {!profile.emailVerified && <VerifyEmailCard />}
 
             {profile.bio && (
               <p className="mt-0 mb-6 max-w-[640px] leading-relaxed text-ink-2">{profile.bio}</p>

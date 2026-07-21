@@ -2,11 +2,12 @@ import { type AuthUser, type LoginInput, type RegisterInput } from '@skillder/sh
 import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { EmailVerifyToken } from '../models/email-verify-token.model.js';
 import { PasswordResetToken } from '../models/password-reset-token.model.js';
 import { RefreshToken } from '../models/refresh-token.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
-import { sendPasswordResetEmail, sendWelcomeEmail } from './email.service.js';
+import { sendPasswordResetEmail, sendVerifyEmail, sendWelcomeEmail } from './email.service.js';
 import {
   generateRefreshToken,
   hashRefreshToken,
@@ -19,7 +20,7 @@ import { toAuthUser } from './user.service.js';
 export interface AuthResult {
   user: AuthUser;
   accessToken: string;
-  /** Raw refresh token — the controller puts it in the cookie; it is never stored raw. */
+  /** Raw refresh token, the controller puts it in the cookie; it is never stored raw. */
   refreshToken: string;
 }
 
@@ -60,7 +61,7 @@ export const register = async (input: RegisterInput): Promise<AuthResult> => {
 export const login = async (input: LoginInput): Promise<AuthResult> => {
   const user = await User.findOne({ email: input.email }).select('+passwordHash');
 
-  // Same error for "no such user" and "wrong password" — a different message
+  // Same error for "no such user" and "wrong password", a different message
   // would let attackers probe which emails have accounts.
   if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
     throw ApiError.unauthorized('Invalid email or password');
@@ -96,7 +97,7 @@ export const refresh = async (rawToken: string): Promise<AuthResult> => {
     );
     logger.warn(
       { userId: tokenDoc.user.toString() },
-      'Refresh token reuse detected — family revoked',
+      'Refresh token reuse detected, family revoked',
     );
     throw ApiError.unauthorized('Invalid refresh token');
   }
@@ -107,7 +108,7 @@ export const refresh = async (rawToken: string): Promise<AuthResult> => {
   }
 
   // Suspending a user revokes their tokens, so a live session dies at its next
-  // refresh (≤ the access-token TTL) — this is the belt to that braces.
+  // refresh (≤ the access-token TTL), this is the belt to that braces.
   if (user.suspended) {
     throw ApiError.forbidden('Your account has been suspended');
   }
@@ -140,8 +141,8 @@ export const getAuthUser = async (userId: string): Promise<AuthUser> => {
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 /**
- * Start a password reset. ALWAYS succeeds from the caller's perspective —
- * whether or not the email has an account — so the endpoint can't be used to
+ * Start a password reset. ALWAYS succeeds from the caller's perspective,
+ * whether or not the email has an account, so the endpoint can't be used to
  * probe which addresses are registered. Reuses the refresh-token primitives:
  * an opaque random token, only its sha256 hash persisted.
  *
@@ -170,7 +171,7 @@ export const requestPasswordReset = async (email: string): Promise<string | null
 
 /**
  * Finish a reset: the token must exist, be unused, and be inside its hour.
- * One error message for every failure mode — a reset link is not an oracle.
+ * One error message for every failure mode, a reset link is not an oracle.
  * Changing the password revokes every refresh token, so any session an
  * attacker (or old device) holds dies at its next refresh.
  */
@@ -194,5 +195,60 @@ export const resetPassword = async (rawToken: string, password: string): Promise
 
   await RefreshToken.updateMany({ user: user._id, revokedAt: null }, { revokedAt: new Date() });
 
-  logger.info({ userId: user.id as string }, 'Password reset completed — sessions revoked');
+  logger.info({ userId: user.id as string }, 'Password reset completed, sessions revoked');
+};
+
+const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+/**
+ * Email the logged-in user a verification link. Mirrors the reset flow: an
+ * opaque random token, only its sha256 hash persisted. Returns the raw token
+ * for internal use (tests); the HTTP layer only ever emails it.
+ */
+export const requestEmailVerification = async (userId: string): Promise<string> => {
+  const user = await User.findById(userId);
+  if (!user) throw ApiError.unauthorized('Account no longer exists');
+  if (user.emailVerified) {
+    throw ApiError.badRequest('Your email is already verified');
+  }
+
+  const rawToken = generateRefreshToken();
+  await EmailVerifyToken.create({
+    user: user._id,
+    tokenHash: hashRefreshToken(rawToken),
+    expiresAt: new Date(Date.now() + VERIFY_TOKEN_TTL_MS),
+  });
+
+  const verifyUrl = `${env.CLIENT_ORIGIN}/verify-email?token=${rawToken}`;
+  // Fire-and-forget: an SMTP hiccup must not change the endpoint's answer.
+  void sendVerifyEmail(user.email, user.name, verifyUrl).catch((err: unknown) => {
+    logger.warn({ err, userId: user.id as string }, 'Verification email failed');
+  });
+
+  return rawToken;
+};
+
+/**
+ * Confirm a verification link: the token must exist, be unused, and be inside
+ * its 24 hours. One error message for every failure mode.
+ */
+export const verifyEmail = async (rawToken: string): Promise<void> => {
+  const tokenDoc = await EmailVerifyToken.findOne({ tokenHash: hashRefreshToken(rawToken) });
+
+  if (!tokenDoc || tokenDoc.usedAt !== null || tokenDoc.expiresAt < new Date()) {
+    throw ApiError.badRequest('This verification link is invalid or has expired');
+  }
+
+  const user = await User.findById(tokenDoc.user);
+  if (!user) {
+    throw ApiError.badRequest('This verification link is invalid or has expired');
+  }
+
+  user.emailVerified = true;
+  await user.save();
+
+  tokenDoc.usedAt = new Date();
+  await tokenDoc.save();
+
+  logger.info({ userId: user.id as string }, 'Email verified');
 };

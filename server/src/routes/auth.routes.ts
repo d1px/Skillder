@@ -3,6 +3,7 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
 } from '@skillder/shared';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -14,7 +15,7 @@ import { ApiError } from '../utils/api-error.js';
 
 /**
  * Strict limiter for credential endpoints: 20 attempts / 15 min per IP slows
- * password stuffing to uselessness. Refresh gets its own, looser limiter —
+ * password stuffing to uselessness. Refresh gets its own, looser limiter,
  * every open tab refreshes every ~15 min, so it must not starve real users.
  * Skipped under test: rate limiting is config, not logic worth flaky tests.
  */
@@ -25,7 +26,7 @@ const credentialLimiter = rateLimit({
   legacyHeaders: false,
   skip: () => isTest,
   handler: (_req, _res, next) =>
-    next(ApiError.tooManyRequests('Too many attempts — try again later')),
+    next(ApiError.tooManyRequests('Too many attempts, try again later')),
 });
 
 const refreshLimiter = rateLimit({
@@ -35,7 +36,7 @@ const refreshLimiter = rateLimit({
   legacyHeaders: false,
   skip: () => isTest,
   handler: (_req, _res, next) =>
-    next(ApiError.tooManyRequests('Too many attempts — try again later')),
+    next(ApiError.tooManyRequests('Too many attempts, try again later')),
 });
 
 export const authRouter: Router = Router();
@@ -51,7 +52,7 @@ authRouter.post('/refresh', refreshLimiter, authController.refresh);
 authRouter.post('/logout', refreshLimiter, authController.logout);
 authRouter.get('/me', requireAuth, authController.me);
 
-// Password reset — both behind the strict limiter: forgot sends email (spam
+// Password reset, both behind the strict limiter: forgot sends email (spam
 // vector), reset accepts guesses (brute-force vector).
 authRouter.post(
   '/forgot',
@@ -64,4 +65,20 @@ authRouter.post(
   credentialLimiter,
   validate({ body: resetPasswordSchema }),
   authController.resetPassword,
+);
+
+// Email verification, request needs a session (we email the account's own
+// address); confirm is public (the link lands wherever the email was opened).
+// Both behind the strict limiter: send is a spam vector, confirm accepts guesses.
+authRouter.post(
+  '/verify-email/request',
+  credentialLimiter,
+  requireAuth,
+  authController.requestEmailVerification,
+);
+authRouter.post(
+  '/verify-email',
+  credentialLimiter,
+  validate({ body: verifyEmailSchema }),
+  authController.verifyEmail,
 );

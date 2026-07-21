@@ -10,7 +10,7 @@ import { ensureSession } from '@/lib/api';
 /**
  * Every page below the landing screen is a lazy route: React Router keeps the
  * current UI on screen while the chunk loads, so navigation never flashes a
- * spinner — first paint just stops paying for pages it isn't showing. Guards
+ * spinner, first paint just stops paying for pages it isn't showing. Guards
  * and the realtime layer stay eager; they're tiny and wrap everything.
  */
 export const router = createBrowserRouter([
@@ -44,6 +44,12 @@ export const router = createBrowserRouter([
         path: 'reset-password',
         lazy: async () => ({
           Component: (await import('@/features/auth/reset-password-page')).ResetPasswordPage,
+        }),
+      },
+      {
+        path: 'verify-email',
+        lazy: async () => ({
+          Component: (await import('@/features/auth/verify-email-page')).VerifyEmailPage,
         }),
       },
       {

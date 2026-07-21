@@ -54,6 +54,7 @@ describe('LoginForm', () => {
         email: 'maya@skillder.app',
         role: 'user',
         isPremium: false,
+        emailVerified: false,
         onboardingCompleted: true,
         avatarUrl: null,
         createdAt: new Date().toISOString(),
@@ -67,7 +68,7 @@ describe('LoginForm', () => {
     await user.click(screen.getByRole('button', { name: /log in/i }));
 
     expect(await screen.findByRole('button', { name: /log in/i })).toBeEnabled();
-    // mutationFn also receives TanStack Query's context object — only the
+    // mutationFn also receives TanStack Query's context object, only the
     // first argument (our input) matters here.
     expect(mockedLogin.mock.calls[0]?.[0]).toEqual({
       email: 'maya@skillder.app',

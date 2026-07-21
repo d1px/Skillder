@@ -11,6 +11,7 @@ const userOf = (role: AuthUser['role']): AuthUser => ({
   email: 'someone@skillder.app',
   role,
   isPremium: false,
+  emailVerified: false,
   onboardingCompleted: true,
   avatarUrl: null,
   createdAt: new Date().toISOString(),

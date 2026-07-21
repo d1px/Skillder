@@ -33,6 +33,8 @@ const profile = (id: string, name: string): DiscoverProfile => ({
   skillsWanted: [{ name: 'Spanish', category: 'language' }],
   preferences: { format: 'Online', availability: ['evenings'] },
   compatibility: 72,
+  verified: false,
+  badges: [],
 });
 
 const setPlan = (isPremium: boolean) => {
@@ -45,6 +47,7 @@ const setPlan = (isPremium: boolean) => {
       email: 'user@skillder.app',
       role: 'user',
       isPremium,
+      emailVerified: false,
       onboardingCompleted: true,
       avatarUrl: null,
       createdAt: new Date().toISOString(),
@@ -80,7 +83,7 @@ describe('LikesPage', () => {
 
     expect(screen.getByText('3 people like you')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /unlock with premium/i })).toBeInTheDocument();
-    // No faces on the free plan — the server sent no profiles to show.
+    // No faces on the free plan, the server sent no profiles to show.
     expect(screen.queryByRole('button', { name: /like back/i })).not.toBeInTheDocument();
   });
 
