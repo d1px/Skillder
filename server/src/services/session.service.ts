@@ -11,6 +11,7 @@ import { Session, type SessionDocument } from '../models/session.model.js';
 import { User, type UserDocument } from '../models/user.model.js';
 import { emitToUser } from '../socket/registry.js';
 import { ApiError } from '../utils/api-error.js';
+import { issueForSession } from './completion-certificate.service.js';
 import { requireMatchMember } from './message.service.js';
 import { notify } from './notification.service.js';
 
@@ -102,6 +103,11 @@ export const respondToSession = async (
 
   session.status = target;
   await session.save();
+
+  // A completed session mints a diploma for each participant.
+  if (target === 'completed') {
+    await issueForSession(session);
+  }
 
   const partner = await loadPartner(partnerId);
   const dto = toSessionDto(session, partner, false);

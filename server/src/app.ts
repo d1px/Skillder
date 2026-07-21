@@ -11,6 +11,7 @@ import { sanitizeInput } from './middleware/sanitize.js';
 import { adminRouter } from './routes/admin.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { billingRouter } from './routes/billing.routes.js';
+import { certificatesRouter } from './routes/certificate.routes.js';
 import { discoverRouter, matchesRouter, swipesRouter } from './routes/discover.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { listingsRouter } from './routes/listing.routes.js';
@@ -64,6 +65,7 @@ export const createApp = (): Express => {
   app.use('/api/sessions', sessionsRouter);
   app.use('/api/conversations', conversationsRouter);
   app.use('/api/billing', billingRouter);
+  app.use('/api/certificates', certificatesRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/reports', reportsRouter);

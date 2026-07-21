@@ -111,6 +111,13 @@ export const router = createBrowserRouter([
                       Component: (await import('@/features/billing/premium-page')).PremiumPage,
                     }),
                   },
+                  {
+                    path: 'certificates/:id',
+                    lazy: async () => ({
+                      Component: (await import('@/features/certificates/certificate-page'))
+                        .CertificatePage,
+                    }),
+                  },
                 ],
               },
               {

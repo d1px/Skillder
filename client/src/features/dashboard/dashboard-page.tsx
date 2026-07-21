@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { BadgeCheck, Check, Crown, MailCheck, MapPin, Pencil, Target } from 'lucide-react';
+import { Award, BadgeCheck, Check, Crown, MailCheck, MapPin, Pencil, Target } from 'lucide-react';
 import { Link } from 'react-router';
 import { AppHeader } from '@/components/app-header';
 import { Avatar } from '@/components/ui/avatar';
@@ -7,6 +7,7 @@ import { Badge, CategoryBadge, FormatBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMyCertificates } from '@/features/certificates/api';
 import { useMe } from '@/features/profile/api';
 import { api, getApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -63,6 +64,41 @@ const VerifyEmailCard = () => {
         {send.isPending ? 'Sending…' : send.isSuccess ? 'Sent' : 'Send the link'}
       </Button>
     </Card>
+  );
+};
+
+const formatCertDate = (iso: string): string =>
+  new Date(iso).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+
+/** Diplomas earned from completed skill exchanges. Hidden until you have one. */
+const EarnedCertificates = () => {
+  const { data: certificates } = useMyCertificates();
+  if (!certificates || certificates.length === 0) return null;
+
+  return (
+    <div className="mt-4">
+      <SectionCard title="Certificates earned">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {certificates.map((cert) => (
+            <Link
+              key={cert.id}
+              to={`/app/certificates/${cert.id}`}
+              className="flex items-center gap-3 rounded-[10px] border border-border bg-surface px-3.5 py-3 no-underline transition-colors hover:border-primary-300"
+            >
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-soft text-primary-600">
+                <Award size={18} aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-ink">{cert.skill}</span>
+                <span className="block truncate text-xs text-muted">
+                  with {cert.mentorName} · {formatCertDate(cert.completedAt)}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </SectionCard>
+    </div>
   );
 };
 
@@ -176,6 +212,8 @@ const DashboardPage = () => {
                 </div>
               </SectionCard>
             </div>
+
+            <EarnedCertificates />
 
             <div className="mt-8 flex flex-wrap gap-2">
               <Button asChild size="sm">
