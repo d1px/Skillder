@@ -24,9 +24,11 @@ server/test-uploads/
 
 # OS / editor noise
 .DS_Store
+Icon?
 Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
 
 # Local tool state
+
