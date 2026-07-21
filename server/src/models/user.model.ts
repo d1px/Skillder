@@ -25,9 +25,18 @@ export interface ISkillWanted {
   category: CategoryId;
 }
 
+/** A credential a member uploaded (PDF/image) to prove a skill. */
+export interface ICertificate {
+  name: string;
+  url: string;
+  /** Cloudinary public id for cleanup; null on local-disk storage. */
+  publicId: string | null;
+  uploadedAt: Date;
+}
+
 /**
  * Billing state. `isPremium` stays the single flag the rest of the app reads
- * (authz, discover boost, swipe limits) — this subdoc holds the payment detail
+ * (authz, discover boost, swipe limits), this subdoc holds the payment detail
  * behind it, kept in sync by the billing service.
  */
 export interface ISubscription {
@@ -40,7 +49,7 @@ export interface ISubscription {
 export interface IUser {
   name: string;
   email: string;
-  /** bcrypt hash — `select: false` keeps it out of every query by default. */
+  /** bcrypt hash, `select: false` keeps it out of every query by default. */
   passwordHash: string;
   role: UserRole;
   /**
@@ -51,12 +60,14 @@ export interface IUser {
   subscription: ISubscription;
   /** Moderation flag: a suspended account can't log in or refresh its session. */
   suspended: boolean;
+  /** True once the emailed verification link was confirmed, earns the badge. */
+  emailVerified: boolean;
 
   /* Profile (filled during onboarding) */
   bio: string;
   city: string;
   avatarUrl: string | null;
-  /** Cloudinary public id — internal bookkeeping for deletes, never sent to clients. */
+  /** Cloudinary public id, internal bookkeeping for deletes, never sent to clients. */
   avatarPublicId: string | null;
   skillsOffered: ISkillOffered[];
   skillsWanted: ISkillWanted[];
@@ -65,9 +76,11 @@ export interface IUser {
     availability: AvailabilitySlot[];
   };
   onboardingCompleted: boolean;
+  /** Uploaded skill credentials, powers the "verified"/"Certified" signals. */
+  certificates: ICertificate[];
 
   /**
-   * Denormalized review stats — kept on the user so browse can filter/sort by
+   * Denormalized review stats, kept on the user so browse can filter/sort by
    * rating without joining reviews. The reviews phase recomputes these on
    * every new review; until then the seed provides realistic values.
    */
@@ -100,6 +113,13 @@ const skillWantedSchema = new Schema<ISkillWanted>(
   { _id: false },
 );
 
+const certificateSchema = new Schema<ICertificate>({
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  url: { type: String, required: true },
+  publicId: { type: String, default: null },
+  uploadedAt: { type: Date, default: Date.now },
+});
+
 const userSchema = new Schema<IUser>(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -120,6 +140,7 @@ const userSchema = new Schema<IUser>(
       currentPeriodEnd: { type: Date, default: null },
     },
     suspended: { type: Boolean, default: false },
+    emailVerified: { type: Boolean, default: false },
 
     bio: { type: String, default: '', maxlength: 500 },
     city: { type: String, default: '', maxlength: 80 },
@@ -132,6 +153,7 @@ const userSchema = new Schema<IUser>(
       availability: { type: [String], enum: AVAILABILITY_SLOTS, default: [] },
     },
     onboardingCompleted: { type: Boolean, default: false },
+    certificates: { type: [certificateSchema], default: [] },
     rating: {
       average: { type: Number, default: 0, min: 0, max: 5 },
       count: { type: Number, default: 0, min: 0 },
