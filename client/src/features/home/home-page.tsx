@@ -24,6 +24,7 @@ import { Avatar, gradientFor } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ScrollReveal } from '@/components/ui/gsap/scroll-reveal';
 import { StarRating } from '@/components/ui/star-rating';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -58,116 +59,133 @@ const SiteHeader = ({ ctaLabel, ctaHref }: { ctaLabel: string; ctaHref: string }
 
 /** A static mock of a Discover card, built from the real UI primitives. */
 const HeroPreviewCard = () => (
-  <Card className="w-full max-w-[340px] p-6">
-    <div className="flex items-center gap-3.5">
-      <Avatar name="Maya Chen" initials="MC" gradient={gradientFor('Maya Chen')} size={60} ring />
-      <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
-          <h3 className="m-0 truncate text-lg font-bold text-ink">Maya Chen</h3>
-          <BadgeCheck size={16} className="shrink-0 text-primary-500" aria-hidden />
+  <Card className="relative overflow-hidden w-full max-w-[340px] p-6">
+    <AnimatedGradient colors={['#6E45F2', '#8E6BFF', '#34D7A8']} speed={0.05} blur="medium" />
+    <div className="relative z-10 backdrop-blur-sm">
+      <div className="flex items-center gap-3.5">
+        <Avatar name="Maya Chen" initials="MC" gradient={gradientFor('Maya Chen')} size={60} ring />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h3 className="m-0 truncate text-lg font-bold text-ink">Maya Chen</h3>
+            <BadgeCheck size={16} className="shrink-0 text-primary-500" aria-hidden />
+          </div>
+          <p className="m-0 mt-0.5 flex items-center gap-1 text-xs text-muted">
+            <MapPin size={12} aria-hidden />
+            London, UK
+          </p>
+          <div className="mt-1">
+            <StarRating value={4.9} size={12} />
+          </div>
         </div>
-        <p className="m-0 mt-0.5 flex items-center gap-1 text-xs text-muted">
-          <MapPin size={12} aria-hidden />
-          London, UK
+        <Badge className="ml-auto self-start bg-primary-50 text-primary-700">92%</Badge>
+      </div>
+
+      <div className="mt-4">
+        <p className="m-0 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
+          Teaches
         </p>
-        <div className="mt-1">
-          <StarRating value={4.9} size={12} />
+        <div className="flex flex-wrap gap-1.5">
+          {['React', 'TypeScript', 'UI design'].map((skill) => (
+            <Badge key={skill} className="bg-success-bg text-success-fg">
+              {skill}
+            </Badge>
+          ))}
         </div>
       </div>
-      <Badge className="ml-auto self-start bg-primary-50 text-primary-700">92%</Badge>
-    </div>
 
-    <div className="mt-4">
-      <p className="m-0 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
-        Teaches
-      </p>
-      <div className="flex flex-wrap gap-1.5">
-        {['React', 'TypeScript', 'UI design'].map((skill) => (
-          <Badge key={skill} className="bg-success-bg text-success-fg">
-            {skill}
-          </Badge>
-        ))}
+      <div className="mt-3.5">
+        <p className="m-0 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
+          Wants to learn
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {['Spanish', 'Piano'].map((skill) => (
+            <Badge key={skill} className="bg-surface-2 text-ink-2">
+              {skill}
+            </Badge>
+          ))}
+        </div>
       </div>
-    </div>
 
-    <div className="mt-3.5">
-      <p className="m-0 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
-        Wants to learn
-      </p>
-      <div className="flex flex-wrap gap-1.5">
-        {['Spanish', 'Piano'].map((skill) => (
-          <Badge key={skill} className="bg-surface-2 text-ink-2">
-            {skill}
-          </Badge>
-        ))}
+      <div className="mt-5 flex items-center justify-center gap-3">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-muted">
+          ✕
+        </span>
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-info-bg text-info">
+          <Star size={20} aria-hidden />
+        </span>
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-primary text-white shadow-glow">
+          <Heart size={18} aria-hidden />
+        </span>
       </div>
-    </div>
-
-    <div className="mt-5 flex items-center justify-center gap-3">
-      <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-muted">
-        ✕
-      </span>
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-info-bg text-info">
-        <Star size={20} aria-hidden />
-      </span>
-      <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-primary text-white shadow-glow">
-        <Heart size={18} aria-hidden />
-      </span>
     </div>
   </Card>
 );
 
 /* ---------------------------------------------------------------- content --- */
 
-const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
+/**
+ * Each box carries its own drifting gradient, all drawn from the brand ramp
+ * (violet, magenta, coral, teal) so the grid reads as one family.
+ */
+const FEATURES: { icon: LucideIcon; title: string; body: string; colors: string[] }[] = [
   {
     icon: Zap,
     title: 'Swipe to discover',
     body: 'A card deck of people near you, ranked by how well your skills fit theirs. Swipe right to trade, left to pass, up to Super Like.',
+    colors: ['#6E45F2', '#8E6BFF', '#B098FF'],
   },
   {
     icon: Heart,
     title: 'Smart matching',
     body: 'When two people like each other it is a match. Every card shows a live compatibility score based on what each of you teaches and wants.',
+    colors: ['#B65EE3', '#FB5E40', '#8E6BFF'],
   },
   {
     icon: MessageCircle,
     title: 'Real time chat',
     body: 'Matches open a private conversation with typing indicators, read receipts, and presence, so you can plan your first trade in minutes.',
+    colors: ['#6E45F2', '#34D7A8', '#B098FF'],
   },
   {
     icon: CalendarCheck,
     title: 'Session scheduling',
     body: 'Propose a time, pick what each of you teaches, and confirm. Skillder reminds you both the moment your session is due.',
+    colors: ['#8E6BFF', '#B65EE3', '#D1C2FF'],
   },
   {
     icon: Star,
     title: 'Reviews and endorsements',
     body: 'Rate a session when it wraps and endorse the skills you saw first hand. Reputation is earned from real trades, never bought.',
+    colors: ['#FB5E40', '#B65EE3', '#FF8870'],
   },
   {
     icon: ShieldCheck,
     title: 'Verified and badged',
     body: 'Confirm your email for a verified badge, upload certificates, and earn standout badges like Top Rated and Super Teacher.',
+    colors: ['#14B987', '#34D7A8', '#6E45F2'],
   },
 ];
 
-const STEPS: { title: string; body: string }[] = [
+const STEPS: { title: string; body: string; colors: string[] }[] = [
   {
     title: 'Build your profile',
     body: 'Add your city, the skills you teach, and the skills you want to learn. A photo and short bio are optional.',
+    colors: ['#6E45F2', '#B098FF', '#8E6BFF'],
   },
   {
     title: 'Swipe and match',
     body: 'Work through your Discover deck. When someone you like likes you back, you match instantly.',
+    colors: ['#8E6BFF', '#B65EE3', '#D1C2FF'],
   },
   {
     title: 'Chat and schedule',
     body: 'Break the ice, agree on a skill swap, and lock in a session time that works for both of you.',
+    colors: ['#B65EE3', '#FB5E40', '#FF8870'],
   },
   {
     title: 'Trade and review',
     body: 'Meet, teach, learn, then leave a review and endorse the skills you traded. Your reputation grows with every session.',
+    colors: ['#FB5E40', '#14B987', '#34D7A8'],
   },
 ];
 
@@ -274,52 +292,67 @@ const HomePage = () => {
       {/* Features */}
       <section id="features" className="border-t border-border bg-surface py-20">
         <div className="container-page">
-          <SectionHeading
-            kicker="What you get"
-            title="Everything you need to trade a skill"
-            subtitle="From the first swipe to the final review, Skillder carries the whole exchange."
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, body }) => (
-              <Card key={title} className="p-6">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-soft text-primary-600">
-                  <Icon size={20} aria-hidden />
-                </span>
-                <h3 className="mt-4 mb-2 text-lg font-bold text-ink">{title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-muted">{body}</p>
+          <ScrollReveal>
+            <SectionHeading
+              kicker="What you get"
+              title="Everything you need to trade a skill"
+              subtitle="From the first swipe to the final review, Skillder carries the whole exchange."
+            />
+          </ScrollReveal>
+          <ScrollReveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
+            {FEATURES.map(({ icon: Icon, title, body, colors }) => (
+              <Card key={title} className="relative overflow-hidden p-6">
+                <AnimatedGradient colors={colors} speed={0.05} blur="medium" />
+                <div className="relative z-10 backdrop-blur-sm">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-soft text-primary-600">
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  <h3 className="mt-4 mb-2 text-lg font-bold text-ink">{title}</h3>
+                  <p className="m-0 text-sm leading-relaxed text-muted">{body}</p>
+                </div>
               </Card>
             ))}
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* How it works */}
       <section id="how" className="py-20">
         <div className="container-page">
-          <SectionHeading
-            kicker="How it works"
-            title="Four steps to your first trade"
-            subtitle="No lessons to buy, no credits to earn. You teach what you know and learn what you want in return."
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ScrollReveal>
+            <SectionHeading
+              kicker="How it works"
+              title="Four steps to your first trade"
+              subtitle="No lessons to buy, no credits to earn. You teach what you know and learn what you want in return."
+            />
+          </ScrollReveal>
+          <ScrollReveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
             {STEPS.map((step, i) => (
-              <Card key={step.title} className="p-6">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary font-display text-base font-bold text-white shadow-glow">
-                  {i + 1}
-                </span>
-                <h3 className="mt-4 mb-2 text-base font-bold text-ink">{step.title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-muted">{step.body}</p>
+              <Card key={step.title} className="relative overflow-hidden p-6">
+                <AnimatedGradient colors={step.colors} speed={0.05} blur="medium" />
+                <div className="relative z-10 backdrop-blur-sm">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary font-display text-base font-bold text-white shadow-glow">
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-4 mb-2 text-base font-bold text-ink">{step.title}</h3>
+                  <p className="m-0 text-sm leading-relaxed text-muted">{step.body}</p>
+                </div>
               </Card>
             ))}
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Premium */}
       <section id="premium" className="border-t border-border bg-surface py-20">
         <div className="container-page">
-          <Card className="overflow-hidden p-0">
-            <div className="grid lg:grid-cols-2">
+          <Card className="relative overflow-hidden p-0">
+            <AnimatedGradient
+              colors={['#6E45F2', '#B65EE3', '#FB5E40']}
+              speed={0.05}
+              blur="medium"
+            />
+            <div className="relative z-10 grid lg:grid-cols-2 backdrop-blur-sm">
               <div className="p-8 sm:p-10">
                 <span className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-3.5 py-1 text-xs font-bold tracking-[0.06em] text-white uppercase">
                   <Crown size={13} aria-hidden />
@@ -349,7 +382,7 @@ const HomePage = () => {
                   </Link>
                 </Button>
               </div>
-              <div className="flex items-center justify-center bg-gradient-soft p-8 sm:p-10">
+              <div className="flex items-center justify-center bg-gradient-soft/50 p-8 sm:p-10 backdrop-blur-md">
                 <div className="flex flex-col items-center gap-4 text-center">
                   <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-primary text-white shadow-glow">
                     <Zap size={30} aria-hidden />
@@ -368,24 +401,31 @@ const HomePage = () => {
       {/* Final CTA */}
       <section className="py-20">
         <div className="container-page">
-          <div className="rounded-2xl bg-gradient-primary px-6 py-14 text-center shadow-glow-strong">
-            <h2 className="m-0 font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
-              Ready to trade your first skill?
-            </h2>
-            <p className="mx-auto mt-3 mb-8 max-w-xl text-base text-white/85">
-              Join a community that learns from each other. It takes two minutes to set up your
-              profile.
-            </p>
-            <Button
-              asChild
-              size="lg"
-              className="border-white bg-white text-primary-700 hover:bg-white/90"
-            >
-              <Link to={primaryHref}>
-                {primaryLabel}
-                <ArrowRight size={18} aria-hidden />
-              </Link>
-            </Button>
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-primary px-6 py-14 text-center shadow-glow-strong">
+            <AnimatedGradient
+              colors={['#EC4899', '#F472B6', '#3B82F6']}
+              speed={0.05}
+              blur="medium"
+            />
+            <div className="relative z-10 backdrop-blur-sm">
+              <h2 className="m-0 font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
+                Ready to trade your first skill?
+              </h2>
+              <p className="mx-auto mt-3 mb-8 max-w-xl text-base text-white/85">
+                Join a community that learns from each other. It takes two minutes to set up your
+                profile.
+              </p>
+              <Button
+                asChild
+                size="lg"
+                className="border-white bg-white text-primary-700 hover:bg-white/90"
+              >
+                <Link to={primaryHref}>
+                  {primaryLabel}
+                  <ArrowRight size={18} aria-hidden />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
