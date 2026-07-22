@@ -26,6 +26,7 @@ import { Avatar, gradientFor } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { GlowingEffect } from '@/components/ui/glowing-effect';
 import { ScrollReveal } from '@/components/ui/gsap/scroll-reveal';
 import { StarRating } from '@/components/ui/star-rating';
 import { useAuthStore } from '@/stores/auth-store';
@@ -344,16 +345,27 @@ const HomePage = () => {
           </ScrollReveal>
           <ScrollReveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
             {FEATURES.map(({ icon: Icon, title, body, colors }) => (
-              <Card key={title} className="relative overflow-hidden p-6">
-                <AnimatedGradient colors={colors} speed={0.05} blur="medium" />
-                <div className="relative z-10 backdrop-blur-sm">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-soft text-primary-600">
-                    <Icon size={20} aria-hidden />
-                  </span>
-                  <h3 className="mt-4 mb-2 text-lg font-bold text-ink">{title}</h3>
-                  <p className="m-0 text-sm leading-relaxed text-muted">{body}</p>
-                </div>
-              </Card>
+              // Wrapper carries the glow: it must NOT clip, while the Card
+              // inside still needs overflow-hidden for its gradient.
+              <div key={title} className="relative h-full rounded-lg">
+                <GlowingEffect
+                  spread={40}
+                  glow
+                  proximity={64}
+                  inactiveZone={0.01}
+                  borderWidth={2}
+                />
+                <Card className="relative h-full overflow-hidden p-6">
+                  <AnimatedGradient colors={colors} speed={0.05} blur="medium" />
+                  <div className="relative z-10 backdrop-blur-sm">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-soft text-primary-600">
+                      <Icon size={20} aria-hidden />
+                    </span>
+                    <h3 className="mt-4 mb-2 text-lg font-bold text-ink">{title}</h3>
+                    <p className="m-0 text-sm leading-relaxed text-muted">{body}</p>
+                  </div>
+                </Card>
+              </div>
             ))}
           </ScrollReveal>
         </div>
@@ -371,16 +383,25 @@ const HomePage = () => {
           </ScrollReveal>
           <ScrollReveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
             {STEPS.map((step, i) => (
-              <Card key={step.title} className="relative overflow-hidden p-6">
-                <AnimatedGradient colors={step.colors} speed={0.05} blur="medium" />
-                <div className="relative z-10 backdrop-blur-sm">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary font-display text-base font-bold text-white shadow-glow">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-4 mb-2 text-base font-bold text-ink">{step.title}</h3>
-                  <p className="m-0 text-sm leading-relaxed text-muted">{step.body}</p>
-                </div>
-              </Card>
+              <div key={step.title} className="relative h-full rounded-lg">
+                <GlowingEffect
+                  spread={40}
+                  glow
+                  proximity={64}
+                  inactiveZone={0.01}
+                  borderWidth={2}
+                />
+                <Card className="relative h-full overflow-hidden p-6">
+                  <AnimatedGradient colors={step.colors} speed={0.05} blur="medium" />
+                  <div className="relative z-10 backdrop-blur-sm">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary font-display text-base font-bold text-white shadow-glow">
+                      {i + 1}
+                    </span>
+                    <h3 className="mt-4 mb-2 text-base font-bold text-ink">{step.title}</h3>
+                    <p className="m-0 text-sm leading-relaxed text-muted">{step.body}</p>
+                  </div>
+                </Card>
+              </div>
             ))}
           </ScrollReveal>
         </div>

@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Badge, CategoryBadge, FormatBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { GlowingEffect } from '@/components/ui/glowing-effect';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMyCertificates } from '@/features/certificates/api';
 import { useMe } from '@/features/profile/api';
@@ -29,10 +30,14 @@ const SectionCard = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <Card className={cn('p-5', className)}>
-    <h2 className="mb-3.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">{title}</h2>
-    {children}
-  </Card>
+  // The glow lives on a non-clipping wrapper so it is not cut off at the edge.
+  <div className={cn('relative h-full rounded-lg', className)}>
+    <GlowingEffect spread={36} glow proximity={56} inactiveZone={0.05} borderWidth={2} />
+    <Card className="relative h-full p-5">
+      <h2 className="mb-3.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">{title}</h2>
+      {children}
+    </Card>
+  </div>
 );
 
 /** Nudge card shown until the email address is confirmed. */
