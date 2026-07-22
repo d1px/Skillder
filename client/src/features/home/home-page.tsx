@@ -19,6 +19,8 @@ import {
 import { Link } from 'react-router';
 import { AnimatedGradient } from '@/components/animated-gradient';
 import { Logo } from '@/components/logo';
+import { SplineScene } from '@/components/spline-scene';
+import { Spotlight } from '@/components/spotlight';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, gradientFor } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -286,6 +288,47 @@ const HomePage = () => {
           <div className="flex justify-center lg:justify-end">
             <HeroPreviewCard />
           </div>
+        </div>
+      </section>
+
+      {/* Interactive 3D showcase — deliberately dark in BOTH themes, a "space"
+          panel. The spotlight follows the cursor; the Spline scene only loads
+          once it scrolls into view. */}
+      <section className="pb-20">
+        <div className="container-page">
+          <ScrollReveal animation="scale">
+            <Card className="relative overflow-hidden border-white/10 bg-[#08060F] p-0">
+              <Spotlight className="-top-24 left-0 md:top-0 md:left-1/3" size={340} />
+
+              <div className="flex min-h-[520px] flex-col md:flex-row">
+                <div className="relative z-10 flex flex-1 flex-col justify-center p-8 sm:p-12">
+                  <span className="inline-flex w-fit items-center gap-2 rounded-pill border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-semibold tracking-[0.06em] text-primary-300 uppercase">
+                    <Sparkles size={13} aria-hidden />
+                    Built to feel alive
+                  </span>
+                  <h2 className="mt-4 mb-0 bg-gradient-to-b from-white to-white/45 bg-clip-text font-display text-4xl font-extrabold tracking-[-0.02em] text-transparent sm:text-5xl">
+                    Learning, in motion
+                  </h2>
+                  <p className="mt-4 mb-0 max-w-md leading-relaxed text-white/65">
+                    Skillder is a living deck of people. Swipe through real members, match on skills
+                    that fit each other, and turn a first message into a booked session.
+                  </p>
+                  <div className="mt-8">
+                    <Button asChild size="lg">
+                      <Link to={primaryHref}>
+                        {primaryLabel}
+                        <ArrowRight size={18} aria-hidden />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="relative min-h-[280px] flex-1 md:min-h-0">
+                  <SplineScene scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode" />
+                </div>
+              </div>
+            </Card>
+          </ScrollReveal>
         </div>
       </section>
 
