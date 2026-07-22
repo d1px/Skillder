@@ -258,7 +258,10 @@ const HomePage = () => {
               chat, and grow together, one skill at a time.
             </p>
             <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-              <Button asChild size="lg">
+              {/* `solid` auto-inverts per theme (near-white on dark, near-black
+                  on light), so the primary action is the highest-contrast thing
+                  on a page otherwise full of violet gradients. */}
+              <Button asChild variant="solid" size="lg">
                 <Link to={primaryHref}>
                   <LogIn size={18} aria-hidden />
                   {primaryLabel}
@@ -315,7 +318,12 @@ const HomePage = () => {
                     that fit each other, and turn a first message into a booked session.
                   </p>
                   <div className="mt-8">
-                    <Button asChild size="lg">
+                    {/* Always-dark panel, so pin the button white for contrast. */}
+                    <Button
+                      asChild
+                      size="lg"
+                      className="border-white bg-white text-primary-700 hover:bg-white/90"
+                    >
                       <Link to={primaryHref}>
                         {primaryLabel}
                         <ArrowRight size={18} aria-hidden />
