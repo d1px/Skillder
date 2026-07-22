@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Link } from 'react-router';
+import { AnimatedGradient } from '@/components/animated-gradient';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, gradientFor } from '@/components/ui/avatar';
@@ -201,9 +202,9 @@ const SectionHeading = ({
 /* ------------------------------------------------------------------- page --- */
 
 /**
- * Landing page: a full, static description of the product. Deliberately calm,
- * no scroll animation, built entirely from the existing design tokens and
- * `components/ui` primitives.
+ * Landing page: a full description of the product. Calm and content-first, with
+ * a single ambient animated-gradient behind the hero for life. Built from the
+ * existing design tokens and `components/ui` primitives.
  */
 const HomePage = () => {
   const isAuthenticated = useAuthStore((s) => s.status === 'authenticated');
@@ -215,50 +216,58 @@ const HomePage = () => {
       <SiteHeader ctaLabel={isAuthenticated ? 'Dashboard' : 'Log in'} ctaHref={primaryHref} />
 
       {/* Hero */}
-      <section className="container-page grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
-        <div className="text-center lg:text-left">
-          <span className="mb-6 inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-4 py-1.5 text-sm font-medium text-muted">
-            <Sparkles size={15} aria-hidden />
-            Peer to peer skill exchange
-          </span>
-          <h1 className="m-0 font-display text-4xl leading-[1.05] font-bold text-ink sm:text-6xl">
-            Swipe. Match. Trade skills.
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted lg:mx-0">
-            Find people who teach what you want to learn and learn what you already know. Match,
-            chat, and grow together, one skill at a time.
-          </p>
-          <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-            <Button asChild size="lg">
-              <Link to={primaryHref}>
-                <LogIn size={18} aria-hidden />
-                {primaryLabel}
-              </Link>
-            </Button>
-            <Button asChild variant="secondary" size="lg">
-              <Link to="/browse">
-                <Search size={18} aria-hidden />
-                Browse skill listings
-              </Link>
-            </Button>
-          </div>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted lg:justify-start">
-            <span className="inline-flex items-center gap-1.5">
-              <Users size={15} aria-hidden />
-              1,200+ members
-            </span>
-            <span className="inline-flex items-center gap-1.5">
+      <section className="relative overflow-hidden">
+        {/* Ambient animated colour behind the hero — brand palette, calm drift. */}
+        <AnimatedGradient
+          colors={['#6E45F2', '#B65EE3', '#FB5E40', '#14B987']}
+          speed={0.05}
+          blur="medium"
+        />
+        <div className="container-page relative z-10 grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
+          <div className="text-center lg:text-left">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-4 py-1.5 text-sm font-medium text-muted">
               <Sparkles size={15} aria-hidden />
-              40+ skill categories
+              Peer to peer skill exchange
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Check size={15} aria-hidden />
-              Free to join
-            </span>
+            <h1 className="m-0 font-display text-4xl leading-[1.05] font-bold text-ink sm:text-6xl">
+              Swipe. Match. Trade skills.
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted lg:mx-0">
+              Find people who teach what you want to learn and learn what you already know. Match,
+              chat, and grow together, one skill at a time.
+            </p>
+            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
+              <Button asChild size="lg">
+                <Link to={primaryHref}>
+                  <LogIn size={18} aria-hidden />
+                  {primaryLabel}
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" size="lg">
+                <Link to="/browse">
+                  <Search size={18} aria-hidden />
+                  Browse skill listings
+                </Link>
+              </Button>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted lg:justify-start">
+              <span className="inline-flex items-center gap-1.5">
+                <Users size={15} aria-hidden />
+                1,200+ members
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles size={15} aria-hidden />
+                40+ skill categories
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check size={15} aria-hidden />
+                Free to join
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="flex justify-center lg:justify-end">
-          <HeroPreviewCard />
+          <div className="flex justify-center lg:justify-end">
+            <HeroPreviewCard />
+          </div>
         </div>
       </section>
 

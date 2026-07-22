@@ -393,6 +393,15 @@
   animation: page-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Ambient animated-gradient blobs (see components/animated-gradient.tsx). Each
+   blob sets its own --tx/--ty drift targets and --background-gradient-speed
+   inline. Frozen by the global reduced-motion rule below. */
+@utility animate-background-gradient {
+  animation: background-gradient var(--background-gradient-speed, 15s)
+    cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
+  animation-delay: var(--background-gradient-delay, 0s);
+}
+
 @utility marquee-track {
   display: flex;
   gap: 12px;
@@ -630,6 +639,25 @@
   }
   100% {
     background-position: 200% 50%;
+  }
+}
+
+@keyframes background-gradient {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(calc(100% * var(--tx-1, 1)), calc(100% * var(--ty-1, 1)));
+  }
+  40% {
+    transform: translate(calc(100% * var(--tx-2, -1)), calc(100% * var(--ty-2, 1)));
+  }
+  60% {
+    transform: translate(calc(100% * var(--tx-3, 1)), calc(100% * var(--ty-3, -1)));
+  }
+  80% {
+    transform: translate(calc(100% * var(--tx-4, -1)), calc(100% * var(--ty-4, -1)));
   }
 }
 
