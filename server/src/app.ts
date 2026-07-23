@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path';
 import cookieParser from 'cookie-parser';
-import cors from 'cors';
+import cors, { type CorsOptions } from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
@@ -25,6 +25,38 @@ import { usersRouter } from './routes/user.routes.js';
 import { uploadDir } from './services/upload.service.js';
 
 /**
+ * Origins a native wrapper serves the app from. Capacitor uses these fixed
+ * scheme/host pairs, so they are safe to name explicitly.
+ *
+ * `file://` (Electron) is deliberately absent: it sends `Origin: null`, and
+ * every sandboxed iframe on the web sends that too, so allowing it would open
+ * the API to any page that can host one. Electron should load the app over a
+ * custom protocol or from the deployed origin instead.
+ */
+const WRAPPER_ORIGINS = ['capacitor://localhost', 'ionic://localhost', 'http://localhost'];
+
+const allowedOrigins = new Set(
+  [
+    env.CLIENT_ORIGIN,
+    ...WRAPPER_ORIGINS,
+    ...env.CORS_EXTRA_ORIGINS.split(',').map((o) => o.trim()),
+  ].filter(Boolean),
+);
+
+/**
+ * Explicit allowlist, never `*`, because the API is used with credentials.
+ * Requests with no Origin header (same origin navigation, curl, server to
+ * server) are allowed through, matching the previous behaviour.
+ */
+const corsOrigin: NonNullable<CorsOptions['origin']> = (origin, callback) => {
+  if (!origin || allowedOrigins.has(origin)) {
+    callback(null, true);
+    return;
+  }
+  callback(new Error(`Origin not allowed by CORS: ${origin}`));
+};
+
+/**
  * Builds the Express app without binding a port or touching the database,
  * so tests can drive it directly through supertest.
  */
@@ -40,7 +72,7 @@ export const createApp = (): Express => {
   app.set('query parser', 'simple');
 
   app.use(helmet());
-  app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
+  app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());

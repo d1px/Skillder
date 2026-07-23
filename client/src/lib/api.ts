@@ -1,10 +1,15 @@
 import { type ApiEnvelope, type AuthResponse } from '@skillder/shared';
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { apiUrl, API_ORIGIN } from '@/lib/api-origin';
 import { useAuthStore } from '@/stores/auth-store';
 
-/** The one axios instance every feature uses. Cookies ride along for /api/auth. */
+/**
+ * The one axios instance every feature uses. Cookies ride along for /api/auth.
+ * `API_ORIGIN` is empty on the web (same origin) and set to the deployed API in
+ * wrapper builds, where relative paths do not resolve.
+ */
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_ORIGIN}/api`,
   withCredentials: true,
 });
 
@@ -26,7 +31,7 @@ let refreshInFlight: Promise<string | null> | null = null;
 
 export const refreshSession = (): Promise<string | null> => {
   refreshInFlight ??= axios
-    .post<ApiEnvelope<AuthResponse>>('/api/auth/refresh', null, { withCredentials: true })
+    .post<ApiEnvelope<AuthResponse>>(apiUrl('/auth/refresh'), null, { withCredentials: true })
     .then((res) => {
       const data = res.data.data;
       if (!data) return null;

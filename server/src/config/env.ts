@@ -16,6 +16,12 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   MONGO_URI: z.string().min(1).default('mongodb://localhost:27017/skillder'),
   CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
+  /**
+   * Extra origins allowed by CORS, comma separated. Native wrapper origins are
+   * always allowed (see app.ts); this is for anything else, such as a staging
+   * front end pointed at this API.
+   */
+  CORS_EXTRA_ORIGINS: z.string().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
   /** Signs the 15-minute access JWTs. Min 32 chars of entropy. */

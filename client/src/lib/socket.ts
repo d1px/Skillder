@@ -1,6 +1,7 @@
 import { type ClientToServerEvents, type ServerToClientEvents } from '@skillder/shared';
 import { io, type Socket } from 'socket.io-client';
 import { refreshSession } from '@/lib/api';
+import { API_ORIGIN } from '@/lib/api-origin';
 import { useAuthStore } from '@/stores/auth-store';
 
 export type AppClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -18,8 +19,10 @@ export const getSocket = (): AppClientSocket | null => socket;
 export const connectSocket = (): AppClientSocket => {
   if (socket) return socket;
 
-  socket = io({
-    // Same origin, Vite proxies /socket.io to the API in dev, Nginx in prod.
+  // On the web `API_ORIGIN` is empty, so this stays same origin exactly as
+  // before: Vite proxies /socket.io in dev, the server handles it in prod.
+  // Wrapper builds point it at the deployed API, which has no same origin.
+  socket = io(API_ORIGIN || undefined, {
     path: '/socket.io',
     autoConnect: true,
     auth: (cb) => cb({ token: useAuthStore.getState().accessToken ?? '' }),
