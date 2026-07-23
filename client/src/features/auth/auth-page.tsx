@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/stores/auth-store';
 import { AuthShowcase } from './auth-showcase';
 import { LoginForm } from './login-form';
 import { RegisterForm } from './register-form';
@@ -16,6 +17,11 @@ const AuthPage = () => {
   const location = useLocation();
 
   const onSuccess = (): void => {
+    const user = useAuthStore.getState().user;
+    if (user?.role === 'admin') {
+      void navigate('/admin', { replace: true });
+      return;
+    }
     const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
     void navigate(from ?? '/app', { replace: true });
   };

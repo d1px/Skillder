@@ -11,6 +11,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, CircleAlert, Save } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { AnimatedGradient } from '@/components/animated-gradient';
 import { AppHeader } from '@/components/app-header';
 import { SkillListEditor } from '@/components/skill-list-editor';
 import { Avatar } from '@/components/ui/avatar';
@@ -41,9 +42,14 @@ const initialsOf = (name: string): string =>
     .toUpperCase();
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <Card className="p-5">
-    <h2 className="mt-0 mb-4 text-xs font-bold tracking-[0.08em] text-muted uppercase">{title}</h2>
-    {children}
+  <Card className="relative overflow-hidden p-5">
+    <AnimatedGradient colors={['#6E45F2', '#B65EE3', '#34D7A8']} speed={0.05} blur="medium" />
+    <div className="relative z-10 backdrop-blur-sm">
+      <h2 className="mt-0 mb-4 text-xs font-bold tracking-[0.08em] text-muted uppercase">
+        {title}
+      </h2>
+      {children}
+    </div>
   </Card>
 );
 
@@ -260,10 +266,11 @@ const EditProfilePage = () => {
   const { data: profile, isPending, isError, refetch } = useMe();
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="relative min-h-screen overflow-hidden bg-canvas">
+      <AnimatedGradient colors={['#6E45F2', '#B65EE3', '#FB5E40']} speed={0.04} blur="heavy" />
       <AppHeader />
 
-      <main className="container-page page-in mx-auto max-w-[640px] pt-10 pb-20">
+      <main className="container-page page-in relative z-10 mx-auto max-w-[640px] pt-10 pb-20">
         <h1 className="m-0 mb-6 text-[28px] font-extrabold tracking-[-0.025em] text-ink">
           Edit profile
         </h1>

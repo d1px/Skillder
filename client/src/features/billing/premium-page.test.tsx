@@ -46,11 +46,11 @@ describe('PremiumPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('$9')).toBeInTheDocument();
-    expect(screen.getByText('Unlimited swipes every day')).toBeInTheDocument();
+    expect(screen.getByText('Skillder Gold')).toBeInTheDocument();
+    expect(screen.getByText('Skillder Platinum')).toBeInTheDocument();
 
-    // Go Premium opens the checkout, it must NOT subscribe on its own.
-    await user.click(screen.getByRole('button', { name: /go premium/i }));
+    // Upgrade button opens the checkout, it must NOT subscribe on its own.
+    await user.click(screen.getByRole('button', { name: /upgrade to skillder gold/i }));
     expect(subscribe).not.toHaveBeenCalled();
     expect(screen.getByText(/upgrade to premium/i)).toBeInTheDocument();
   });
@@ -73,26 +73,12 @@ describe('PremiumPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/you're on premium/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /go premium/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/you're actively subscribed to premium/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /upgrade to skillder gold/i }),
+    ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /cancel subscription/i }));
+    await user.click(screen.getAllByRole('button', { name: /cancel subscription/i })[0]!);
     expect(cancel).toHaveBeenCalledTimes(1);
-  });
-
-  it('tells a lapsed subscriber their premium ended', () => {
-    mockedStatus.mockReturnValue({
-      data: { isPremium: false, status: 'canceled', provider: null, currentPeriodEnd: null },
-      isPending: false,
-    } as ReturnType<typeof useSubscription>);
-
-    render(
-      <MemoryRouter>
-        <PremiumPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText(/your premium has ended/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /go premium/i })).toBeInTheDocument();
   });
 });

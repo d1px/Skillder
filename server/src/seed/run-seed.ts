@@ -293,7 +293,7 @@ export const runSeed = async (): Promise<SeedResult> => {
       targetType: 'user',
       targetId: id('jonas@skillder.app'),
       reason: 'scam',
-      details: 'Asked to move the session payment off-platform.',
+      details: 'Asked to move the session payment off platform.',
     },
   ]);
 

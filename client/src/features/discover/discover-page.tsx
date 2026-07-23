@@ -11,7 +11,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { AnimatedGradient } from '@/components/animated-gradient';
 import { AppHeader } from '@/components/app-header';
+import { FloatingPaths } from '@/components/ui/background-paths';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLikes } from '@/features/likes/api';
@@ -173,10 +175,17 @@ const DiscoverPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="relative min-h-screen overflow-hidden bg-canvas">
+      <AnimatedGradient
+        colors={['#6E45F2', '#B65EE3', '#FB5E40', '#14B987']}
+        speed={0.04}
+        blur="heavy"
+      />
+      <FloatingPaths position={1} />
+      <FloatingPaths position={-1} />
       <AppHeader />
 
-      <main className="container-page page-in flex flex-col items-center pt-8 pb-16">
+      <main className="container-page page-in relative z-10 flex flex-col items-center pt-8 pb-16">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <h1 className="m-0 text-[32px] font-extrabold tracking-[-0.025em] text-ink">Discover</h1>
           <p className="m-0 text-muted">

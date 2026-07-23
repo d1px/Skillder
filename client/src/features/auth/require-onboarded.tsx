@@ -9,6 +9,9 @@ import { useAuthStore } from '@/stores/auth-store';
 const RequireOnboarded = () => {
   const user = useAuthStore((s) => s.user);
 
+  if (user && user.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
   if (user && !user.onboardingCompleted) {
     return <Navigate to="/onboarding" replace />;
   }

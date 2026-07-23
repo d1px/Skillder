@@ -96,12 +96,23 @@ interface FormatBadgeProps extends Omit<BadgeProps, 'children'> {
   format: SessionFormat;
 }
 
+/**
+ * Display labels. The stored values (`SESSION_FORMATS`) are part of the API
+ * contract and live in the database, so they stay as they are; only what the
+ * reader sees is spelled out.
+ */
+const FORMAT_LABEL: Record<SessionFormat, string> = {
+  Online: 'Online',
+  'In-Person': 'In person',
+  Both: 'Both',
+};
+
 const FormatBadge = ({ format, className, size, ...props }: FormatBadgeProps) => {
   const Icon = FORMAT_ICON[format];
   return (
     <Badge size={size} className={cn('bg-surface-2 text-ink-2', className)} {...props}>
       <Icon size={12} strokeWidth={2.5} aria-hidden />
-      {format}
+      {FORMAT_LABEL[format]}
     </Badge>
   );
 };

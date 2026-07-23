@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Crown, Heart, Lock, MapPin, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { AnimatedGradient } from '@/components/animated-gradient';
 import { AppHeader } from '@/components/app-header';
 import { EmptyState } from '@/components/empty-state';
 import { Avatar, gradientFor } from '@/components/ui/avatar';
@@ -33,57 +34,60 @@ const LikeCard = ({
   onDecision: (direction: 'like' | 'pass') => void;
   pending: boolean;
 }) => (
-  <Card className="flex flex-col gap-4 p-5">
-    <div className="flex items-center gap-3">
-      <Avatar
-        name={profile.name}
-        initials={initialsOf(profile.name)}
-        gradient={gradientFor(profile.name)}
-        imageUrl={profile.avatarUrl}
-        size={52}
-        ring
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 className="m-0 truncate text-base font-bold text-ink">{profile.name}</h3>
-          <Badge className="bg-primary-50 text-primary-700">{profile.compatibility}%</Badge>
-        </div>
-        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
-          <MapPin size={12} aria-hidden />
-          {profile.city}
-          {profile.rating.count > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <StarRating value={profile.rating.average} size={11} />
-            </>
-          )}
+  <Card className="relative overflow-hidden p-5">
+    <AnimatedGradient colors={['#6E45F2', '#B65EE3', '#FB5E40']} speed={0.05} blur="medium" />
+    <div className="relative z-10 flex flex-col gap-4 backdrop-blur-sm">
+      <div className="flex items-center gap-3">
+        <Avatar
+          name={profile.name}
+          initials={initialsOf(profile.name)}
+          gradient={gradientFor(profile.name)}
+          imageUrl={profile.avatarUrl}
+          size={52}
+          ring
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="m-0 truncate text-base font-bold text-ink">{profile.name}</h3>
+            <Badge className="bg-primary-50 text-primary-700">{profile.compatibility}%</Badge>
+          </div>
+          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+            <MapPin size={12} aria-hidden />
+            {profile.city}
+            {profile.rating.count > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <StarRating value={profile.rating.average} size={11} />
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
 
-    <div className="flex flex-wrap gap-1.5">
-      {profile.skillsOffered.slice(0, 3).map((skill) => (
-        <Badge key={skill.name} className="bg-success-bg text-success-fg">
-          {skill.name}
-        </Badge>
-      ))}
-    </div>
+      <div className="flex flex-wrap gap-1.5">
+        {profile.skillsOffered.slice(0, 3).map((skill) => (
+          <Badge key={skill.name} className="bg-success-bg text-success-fg">
+            {skill.name}
+          </Badge>
+        ))}
+      </div>
 
-    <div className="mt-auto flex items-center gap-2 border-t border-border pt-3">
-      <Button
-        variant="secondary"
-        size="sm"
-        className="flex-1"
-        disabled={pending}
-        onClick={() => onDecision('pass')}
-      >
-        <X size={14} aria-hidden />
-        Pass
-      </Button>
-      <Button size="sm" className="flex-1" disabled={pending} onClick={() => onDecision('like')}>
-        <Heart size={14} aria-hidden />
-        Like back
-      </Button>
+      <div className="mt-auto flex items-center gap-2 border-t border-border pt-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="flex-1"
+          disabled={pending}
+          onClick={() => onDecision('pass')}
+        >
+          <X size={14} aria-hidden />
+          Pass
+        </Button>
+        <Button size="sm" className="flex-1" disabled={pending} onClick={() => onDecision('like')}>
+          <Heart size={14} aria-hidden />
+          Like back
+        </Button>
+      </div>
     </div>
   </Card>
 );

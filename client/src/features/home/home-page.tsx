@@ -3,21 +3,39 @@ import {
   BadgeCheck,
   CalendarCheck,
   Check,
-  Crown,
+  CheckCircle2,
+  ExternalLink,
   Heart,
   type LucideIcon,
   LogIn,
+  Mail,
   MapPin,
   MessageCircle,
+  RotateCcw,
   Search,
+  Shield,
   ShieldCheck,
   Sparkles,
   Star,
   Users,
   Zap,
 } from 'lucide-react';
+
+const LinkedInIcon = ({ size = 22, className = '' }: { size?: number; className?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+  </svg>
+);
+
+const GitHubIcon = ({ size = 22, className = '' }: { size?: number; className?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+  </svg>
+);
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatedGradient } from '@/components/animated-gradient';
+import { FloatingPaths } from '@/components/ui/background-paths';
 import { Logo } from '@/components/logo';
 import { SplineScene } from '@/components/spline-scene';
 import { Spotlight } from '@/components/spotlight';
@@ -27,27 +45,20 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { GlowingEffect } from '@/components/ui/glowing-effect';
-import { ScrollReveal } from '@/components/ui/gsap/scroll-reveal';
+import { ParallaxCard, ScrollReveal } from '@/components/ui/gsap';
 import { StarRating } from '@/components/ui/star-rating';
+import { MegaHeaderNav } from '@/components/mega-header-menu';
 import { useAuthStore } from '@/stores/auth-store';
 
 /* ---------------------------------------------------------------- header --- */
 
 const SiteHeader = ({ ctaLabel, ctaHref }: { ctaLabel: string; ctaHref: string }) => (
-  <header className="border-b border-border">
+  <header className="relative z-40 border-b border-border bg-canvas/80 backdrop-blur-md">
     <div className="container-page flex items-center justify-between py-4">
       <Logo size={34} />
-      <nav className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
-        <a href="#features" className="transition-colors hover:text-ink">
-          Features
-        </a>
-        <a href="#how" className="transition-colors hover:text-ink">
-          How it works
-        </a>
-        <a href="#premium" className="transition-colors hover:text-ink">
-          Premium
-        </a>
-      </nav>
+      <div className="hidden md:flex">
+        <MegaHeaderNav />
+      </div>
       <div className="flex items-center gap-3">
         <ThemeToggle />
         <Button asChild size="sm">
@@ -60,9 +71,8 @@ const SiteHeader = ({ ctaLabel, ctaHref }: { ctaLabel: string; ctaHref: string }
 
 /* ------------------------------------------------------------- hero card --- */
 
-/** A static mock of a Discover card, built from the real UI primitives. */
 const HeroPreviewCard = () => (
-  <Card className="relative overflow-hidden w-full max-w-[340px] p-6">
+  <Card className="relative overflow-hidden w-full max-w-[340px] p-6 shadow-2xl backdrop-blur-xl border border-white/10">
     <AnimatedGradient colors={['#6E45F2', '#8E6BFF', '#34D7A8']} speed={0.05} blur="medium" />
     <div className="relative z-10 backdrop-blur-sm">
       <div className="flex items-center gap-3.5">
@@ -80,7 +90,9 @@ const HeroPreviewCard = () => (
             <StarRating value={4.9} size={12} />
           </div>
         </div>
-        <Badge className="ml-auto self-start bg-primary-50 text-primary-700">92%</Badge>
+        <Badge className="ml-auto self-start bg-primary-50 text-primary-700 font-extrabold">
+          92%
+        </Badge>
       </div>
 
       <div className="mt-4">
@@ -88,7 +100,7 @@ const HeroPreviewCard = () => (
           Teaches
         </p>
         <div className="flex flex-wrap gap-1.5">
-          {['React', 'TypeScript', 'UI design'].map((skill) => (
+          {['React 19', 'TypeScript', 'UI design'].map((skill) => (
             <Badge key={skill} className="bg-success-bg text-success-fg">
               {skill}
             </Badge>
@@ -110,10 +122,10 @@ const HeroPreviewCard = () => (
       </div>
 
       <div className="mt-5 flex items-center justify-center gap-3">
-        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-muted">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-muted shadow-sm">
           ✕
         </span>
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-info-bg text-info">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-info-bg text-info shadow-md">
           <Star size={20} aria-hidden />
         </span>
         <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-primary text-white shadow-glow">
@@ -124,12 +136,170 @@ const HeroPreviewCard = () => (
   </Card>
 );
 
-/* ---------------------------------------------------------------- content --- */
+/* ------------------------------------------------ TINDER POWER-UPS BLOCK --- */
 
-/**
- * Each box carries its own drifting gradient, all drawn from the brand ramp
- * (violet, magenta, coral, teal) so the grid reads as one family.
- */
+const POWERUPS = [
+  {
+    icon: Zap,
+    title: 'Skillder Boost',
+    badge: '30 min Priority',
+    color: 'from-amber-500/20 to-yellow-500/10 border-amber-500/30 text-amber-400',
+    description:
+      'Skip the line. Push your profile to the #1 top spot in local Discover decks for 30 minutes for 3x match speed.',
+  },
+  {
+    icon: Star,
+    title: 'Super Likes',
+    badge: 'Priority Alert',
+    color: 'from-cyan-500/20 to-blue-500/10 border-cyan-500/30 text-cyan-400',
+    description:
+      'Stand out from the crowd. Send a top priority match notification with your personal skill offer highlighted.',
+  },
+  {
+    icon: RotateCcw,
+    title: 'Swipe Rewind',
+    badge: 'Instant Undo',
+    color: 'from-pink-500/20 to-violet-500/10 border-pink-500/30 text-pink-400',
+    description:
+      'Accidentally passed on a top mentor? Tap Rewind to instantly restore their profile card to your deck.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Verified Badging',
+    badge: 'Credential Check',
+    color: 'from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-400',
+    description:
+      'Upload your degrees and certificates to unlock the blue checkmark badge and build instant trust.',
+  },
+];
+
+const PowerUpsSection = () => (
+  <section
+    id="powerups"
+    className="relative overflow-hidden border-t border-border bg-black/80 py-20"
+  >
+    <AnimatedGradient colors={['#FFB547', '#6E45F2', '#FB5E40']} speed={0.04} blur="heavy" />
+    <FloatingPaths position={1} />
+    <FloatingPaths position={-1} />
+    <div className="container-page relative z-10">
+      <ScrollReveal>
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-pill border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold tracking-[0.06em] text-amber-400 uppercase shadow-lg shadow-amber-500/10">
+            <Zap size={13} />
+            Skillder Power Ups
+          </span>
+          <h2 className="mt-4 mb-0 font-display text-3xl font-extrabold tracking-[-0.02em] text-ink sm:text-4xl">
+            Supercharge your match speed
+          </h2>
+          <p className="mt-3 mb-0 text-lg leading-relaxed text-muted">
+            Power ups tailored for peer skill trading: Boost your reach, Super Like mentors, and
+            rewind missed profiles.
+          </p>
+        </div>
+      </ScrollReveal>
+
+      <ScrollReveal className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
+        {POWERUPS.map((pu) => {
+          const Icon = pu.icon;
+          return (
+            <ParallaxCard key={pu.title} tiltAmount={10}>
+              <Card
+                className={`relative h-full overflow-hidden border bg-gradient-to-br p-6 backdrop-blur-xl ${pu.color}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-black/40 text-white shadow-md">
+                    <Icon size={22} />
+                  </span>
+                  <Badge className="bg-white/10 text-white border border-white/20 text-[10px] font-extrabold uppercase">
+                    {pu.badge}
+                  </Badge>
+                </div>
+                <h3 className="mt-5 mb-2 text-lg font-bold text-ink">{pu.title}</h3>
+                <p className="m-0 text-xs leading-relaxed text-muted">{pu.description}</p>
+              </Card>
+            </ParallaxCard>
+          );
+        })}
+      </ScrollReveal>
+    </div>
+  </section>
+);
+
+/* ------------------------------------------------ SAFETY & TRUST CENTER --- */
+
+const SafetySection = () => (
+  <section
+    id="safety"
+    className="relative overflow-hidden border-t border-border bg-black/80 py-20"
+  >
+    <AnimatedGradient colors={['#34D7A8', '#6E45F2', '#00E5FF']} speed={0.04} blur="heavy" />
+    <FloatingPaths position={-1} />
+    <div className="container-page relative z-10">
+      <ScrollReveal>
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-pill border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold tracking-[0.06em] text-emerald-400 uppercase shadow-lg shadow-emerald-500/10">
+            <Shield size={13} />
+            Safety & Trust Center
+          </span>
+          <h2 className="mt-4 mb-0 font-display text-3xl font-extrabold tracking-[-0.02em] text-ink sm:text-4xl">
+            Designed for safe, verified human connections
+          </h2>
+          <p className="mt-3 mb-0 text-lg leading-relaxed text-muted">
+            Safety Center principles: verified identities, double blind matching privacy, and peer
+            reviewed reputation.
+          </p>
+        </div>
+      </ScrollReveal>
+
+      <ScrollReveal className="grid gap-6 md:grid-cols-3" stagger={0.08}>
+        <Card className="relative overflow-hidden p-6 border border-white/10 bg-black/30 backdrop-blur-xl">
+          <AnimatedGradient colors={['#34D7A8', '#6E45F2']} speed={0.05} blur="medium" />
+          <div className="relative z-10 backdrop-blur-sm">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mb-4">
+              <CheckCircle2 size={24} />
+            </span>
+            <h3 className="text-lg font-bold text-ink">Photo & Certificate Verification</h3>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              Verified members upload government ID or degree certificates to earn the trusted blue
+              badge icon.
+            </p>
+          </div>
+        </Card>
+
+        <Card className="relative overflow-hidden p-6 border border-white/10 bg-black/30 backdrop-blur-xl">
+          <AnimatedGradient colors={['#6E45F2', '#FB5E40']} speed={0.05} blur="medium" />
+          <div className="relative z-10 backdrop-blur-sm">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-400 border border-violet-500/30 mb-4">
+              <ShieldCheck size={24} />
+            </span>
+            <h3 className="text-lg font-bold text-ink">Double Blind Matching Privacy</h3>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              No uninvited messages. Private chats open only when both members swipe right on each
+              other.
+            </p>
+          </div>
+        </Card>
+
+        <Card className="relative overflow-hidden p-6 border border-white/10 bg-black/30 backdrop-blur-xl">
+          <AnimatedGradient colors={['#FB5E40', '#34D7A8']} speed={0.05} blur="medium" />
+          <div className="relative z-10 backdrop-blur-sm">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-4">
+              <Star size={24} />
+            </span>
+            <h3 className="text-lg font-bold text-ink">Peer Reputation Ratings</h3>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              Reviews are earned from completed skill sessions. Top Rated and Super Teacher badges
+              are non-transferable.
+            </p>
+          </div>
+        </Card>
+      </ScrollReveal>
+    </div>
+  </section>
+);
+
+/* ----------------------------------------------- FEATURES DATA --- */
+
 const FEATURES: { icon: LucideIcon; title: string; body: string; colors: string[] }[] = [
   {
     icon: Zap,
@@ -192,14 +362,6 @@ const STEPS: { title: string; body: string; colors: string[] }[] = [
   },
 ];
 
-const PREMIUM_PERKS = [
-  'Unlimited swipes every day',
-  'See everyone who already liked you',
-  'Advanced Discover filters: city, rating, and badges',
-  'Five Super Likes every 48 hours',
-  'A visibility boost in other people’s decks',
-];
-
 const SectionHeading = ({
   kicker,
   title,
@@ -220,30 +382,363 @@ const SectionHeading = ({
   </div>
 );
 
+const RobotExperienceSection = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: '50px' },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={containerRef}
+      className="relative overflow-hidden border-t border-border bg-black/90 py-24 text-white"
+    >
+      <AnimatedGradient colors={['#6E45F2', '#34D7A8', '#FB5E40']} speed={0.04} blur="heavy" />
+      <Spotlight className="opacity-80" size={360} />
+
+      <div className="container-page relative z-10 grid items-center gap-12 lg:grid-cols-2">
+        <div className="flex flex-col justify-center">
+          <span className="inline-flex w-fit items-center gap-2 rounded-pill border border-violet-500/40 bg-violet-500/15 px-4 py-1.5 text-xs font-extrabold tracking-widest text-violet-300 uppercase shadow-lg shadow-violet-500/20">
+            <Sparkles size={14} className="text-violet-400" />
+            Intelligent AI Skill Matching Engine
+          </span>
+
+          <h2 className="mt-5 font-display text-4xl font-black text-white sm:text-5xl leading-[1.15] tracking-tight">
+            Smart AI Skill Matching Engine
+          </h2>
+
+          <p className="mt-4 text-base leading-relaxed text-slate-300">
+            Skillder intelligently pairs you with compatible peer mentors based on mutual skills
+            offered, proficiency overlap, location proximity, and verified session reputation
+            ratings.
+          </p>
+
+          {/* 3 Metric Cards Grid */}
+          <div className="mt-8 grid grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="font-display text-2xl font-black text-violet-400">98.4%</div>
+              <div className="mt-1 text-[11px] font-bold text-slate-300">Match Accuracy</div>
+              <div className="mt-0.5 text-[10px] text-slate-400">Vector compatibility</div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="font-display text-2xl font-black text-emerald-400">Instant</div>
+              <div className="mt-1 text-[11px] font-bold text-slate-300">Peer Pairing</div>
+              <div className="mt-0.5 text-[10px] text-slate-400">Realtime socket queue</div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="font-display text-2xl font-black text-amber-400">100%</div>
+              <div className="mt-1 text-[11px] font-bold text-slate-300">Verified Reputation</div>
+              <div className="mt-0.5 text-[10px] text-slate-400">Double blind privacy</div>
+            </div>
+          </div>
+
+          {/* Feature Badges */}
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Badge className="bg-violet-500/20 text-violet-300 border border-violet-500/30 px-3.5 py-1.5 text-xs font-extrabold">
+              ⚡ Real-time Skill Compatibility Engine
+            </Badge>
+            <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3.5 py-1.5 text-xs font-extrabold">
+              🤖 Intelligent Peer Matching
+            </Badge>
+            <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3.5 py-1.5 text-xs font-extrabold">
+              🎯 Automated Skill Gap Analysis
+            </Badge>
+          </div>
+
+          {/* CTA Button */}
+          <div className="mt-8">
+            <Button
+              asChild
+              size="lg"
+              className="bg-gradient-primary text-white shadow-glow px-7 py-3 text-sm font-bold"
+            >
+              <Link to="/app/discover">
+                Try AI Skill Matching
+                <ArrowRight size={16} className="ml-2" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+
+        <div className="relative h-[480px] w-full overflow-hidden rounded-3xl border border-white/20 bg-black/60 shadow-2xl backdrop-blur-2xl">
+          {isVisible ? (
+            <SplineScene
+              scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+              className="h-full w-full"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 text-center p-6 bg-gradient-to-b from-indigo-950/40 to-black/80">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 shadow-lg animate-pulse">
+                <Sparkles size={28} />
+              </div>
+              <div>
+                <p className="font-display text-sm font-bold text-white">
+                  Interactive 3D Robot Ready
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Scroll into view to activate 3D animation
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ----------------------------------------------------------- about us section --- */
+
+const AboutUsSection = () => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = () => {
+    void navigator.clipboard.writeText('dipx2019@gmail.com');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <section
+      id="about"
+      className="py-20 border-t border-border bg-surface relative overflow-hidden"
+    >
+      <div className="container-page">
+        <ScrollReveal>
+          <SectionHeading
+            kicker="About Us & Visionary Founder"
+            title="Building the World's First True Skill Economy"
+            subtitle="Skillder was created to make personal growth, mentorship, and high value skill exchange accessible to everyone—without financial barriers."
+          />
+        </ScrollReveal>
+
+        <div className="grid gap-6 lg:grid-cols-12 items-stretch">
+          {/* Main Founder Bio Card */}
+          <ScrollReveal className="lg:col-span-7">
+            <ParallaxCard tiltAmount={6} className="h-full">
+              <div className="relative h-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+                <GlowingEffect
+                  spread={40}
+                  glow
+                  proximity={64}
+                  inactiveZone={0.01}
+                  borderWidth={2}
+                />
+                <Card className="relative h-full p-8 border-none bg-black/60 backdrop-blur-xl flex flex-col justify-between">
+                  <AnimatedGradient
+                    colors={['#6E45F2', '#B65EE3', '#34D7A8']}
+                    speed={0.04}
+                    blur="heavy"
+                  />
+                  <div className="relative z-10 backdrop-blur-sm space-y-6">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-purple-500 font-display text-2xl font-black text-white shadow-lg shadow-indigo-500/40 ring-4 ring-white/10">
+                        D
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="m-0 font-display text-2xl font-black text-ink">Dip</h3>
+                          <Badge className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold">
+                            Founder & Lead Architect
+                          </Badge>
+                        </div>
+                        <p className="m-0 mt-1 text-sm font-semibold text-muted flex items-center gap-1.5">
+                          <Sparkles size={14} className="text-amber-400" />
+                          Skillder Platform Creator
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="m-0 text-base leading-relaxed text-ink-2 font-normal">
+                      "Skillder was born out of a simple belief: everyone possesses a skill someone
+                      else is desperate to learn. Whether it's coding, digital design, music
+                      production, or language fluency—financial constraints should never stop people
+                      from expanding their knowledge. We built Skillder to connect passionate
+                      learners with skilled mentors through reciprocal bartering."
+                    </p>
+
+                    <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-center">
+                      <div className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-md">
+                        <div className="font-display text-xl font-black text-indigo-400">100%</div>
+                        <div className="text-[11px] font-bold text-muted uppercase mt-0.5">
+                          Peer Barter
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-md">
+                        <div className="font-display text-xl font-black text-violet-400">$0.00</div>
+                        <div className="text-[11px] font-bold text-muted uppercase mt-0.5">
+                          Zero Fees
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-md">
+                        <div className="font-display text-xl font-black text-emerald-400">
+                          Global
+                        </div>
+                        <div className="text-[11px] font-bold text-muted uppercase mt-0.5">
+                          Network
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            </ParallaxCard>
+          </ScrollReveal>
+
+          {/* Contact Details & Links Column */}
+          <ScrollReveal className="lg:col-span-5 flex flex-col gap-4">
+            {/* Email / Gmail Contact Card */}
+            <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-xl">
+              <GlowingEffect spread={30} glow proximity={50} inactiveZone={0.01} borderWidth={2} />
+              <Card className="relative p-6 border-none bg-black/60 backdrop-blur-xl">
+                <AnimatedGradient colors={['#FB5E40', '#6E45F2']} speed={0.05} blur="medium" />
+                <div className="relative z-10 backdrop-blur-sm flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-600 text-white shadow-md">
+                      <Mail size={22} />
+                    </span>
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                        Direct Email
+                      </div>
+                      <div className="text-sm font-bold text-ink mt-0.5 select-all">
+                        dipx2019@gmail.com
+                      </div>
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleCopyEmail}
+                    className="shrink-0 border border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs font-bold"
+                  >
+                    {copied ? 'Copied!' : 'Copy Email'}
+                  </Button>
+                </div>
+              </Card>
+            </div>
+
+            {/* LinkedIn Card */}
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative rounded-2xl overflow-hidden border border-white/15 shadow-xl group no-underline block"
+            >
+              <GlowingEffect spread={30} glow proximity={50} inactiveZone={0.01} borderWidth={2} />
+              <Card className="relative p-6 border-none bg-black/60 backdrop-blur-xl transition-all group-hover:bg-black/80">
+                <AnimatedGradient colors={['#0077B5', '#6E45F2']} speed={0.05} blur="medium" />
+                <div className="relative z-10 backdrop-blur-sm flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md">
+                      <LinkedInIcon size={22} />
+                    </span>
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                        LinkedIn Network
+                      </div>
+                      <div className="text-sm font-bold text-white mt-0.5 flex items-center gap-1">
+                        Connect on LinkedIn
+                        <ExternalLink
+                          size={13}
+                          className="text-blue-400 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white group-hover:bg-blue-600 transition-colors">
+                    <ArrowRight size={16} />
+                  </span>
+                </div>
+              </Card>
+            </a>
+
+            {/* GitHub Card */}
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative rounded-2xl overflow-hidden border border-white/15 shadow-xl group no-underline block"
+            >
+              <GlowingEffect spread={30} glow proximity={50} inactiveZone={0.01} borderWidth={2} />
+              <Card className="relative p-6 border-none bg-black/60 backdrop-blur-xl transition-all group-hover:bg-black/80">
+                <AnimatedGradient colors={['#24292E', '#B65EE3']} speed={0.05} blur="medium" />
+                <div className="relative z-10 backdrop-blur-sm flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-800 to-purple-700 text-white shadow-md">
+                      <GitHubIcon size={22} />
+                    </span>
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                        GitHub Repositories
+                      </div>
+                      <div className="text-sm font-bold text-white mt-0.5 flex items-center gap-1">
+                        Explore GitHub Codebase
+                        <ExternalLink
+                          size={13}
+                          className="text-purple-400 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white group-hover:bg-purple-600 transition-colors">
+                    <ArrowRight size={16} />
+                  </span>
+                </div>
+              </Card>
+            </a>
+          </ScrollReveal>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 /* ------------------------------------------------------------------- page --- */
 
-/**
- * Landing page: a full description of the product. Calm and content-first, with
- * a single ambient animated-gradient behind the hero for life. Built from the
- * existing design tokens and `components/ui` primitives.
- */
 const HomePage = () => {
+  const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.status === 'authenticated');
-  const primaryHref = isAuthenticated ? '/app' : '/auth';
-  const primaryLabel = isAuthenticated ? 'Open your dashboard' : 'Get started';
+  const isAdmin = user?.role === 'admin';
+  const primaryHref = isAuthenticated ? (isAdmin ? '/admin' : '/app') : '/auth';
+  const primaryLabel = isAuthenticated
+    ? isAdmin
+      ? 'Open Admin Cockpit'
+      : 'Open your dashboard'
+    : 'Get started';
 
   return (
     <div className="min-h-screen bg-canvas">
-      <SiteHeader ctaLabel={isAuthenticated ? 'Dashboard' : 'Log in'} ctaHref={primaryHref} />
+      <SiteHeader
+        ctaLabel={isAuthenticated ? (isAdmin ? 'Admin Cockpit' : 'Dashboard') : 'Log in'}
+        ctaHref={primaryHref}
+      />
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        {/* Ambient animated colour behind the hero — brand palette, calm drift. */}
         <AnimatedGradient
           colors={['#6E45F2', '#B65EE3', '#FB5E40', '#14B987']}
           speed={0.05}
           blur="medium"
         />
+        <FloatingPaths position={1} />
+        <FloatingPaths position={-1} />
         <div className="container-page relative z-10 grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
           <div className="text-center lg:text-left">
             <span className="mb-6 inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-4 py-1.5 text-sm font-medium text-muted">
@@ -258,10 +753,7 @@ const HomePage = () => {
               chat, and grow together, one skill at a time.
             </p>
             <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-              {/* `solid` auto-inverts per theme (near-white on dark, near-black
-                  on light), so the primary action is the highest-contrast thing
-                  on a page otherwise full of violet gradients. */}
-              <Button asChild variant="solid" size="lg">
+              <Button asChild size="lg">
                 <Link to={primaryHref}>
                   <LogIn size={18} aria-hidden />
                   {primaryLabel}
@@ -295,52 +787,6 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Interactive 3D showcase — deliberately dark in BOTH themes, a "space"
-          panel. The spotlight follows the cursor; the Spline scene only loads
-          once it scrolls into view. */}
-      <section className="pb-20">
-        <div className="container-page">
-          <ScrollReveal animation="scale">
-            <Card className="relative overflow-hidden border-white/10 bg-[#08060F] p-0">
-              <Spotlight className="-top-24 left-0 md:top-0 md:left-1/3" size={340} />
-
-              <div className="flex min-h-[520px] flex-col md:flex-row">
-                <div className="relative z-10 flex flex-1 flex-col justify-center p-8 sm:p-12">
-                  <span className="inline-flex w-fit items-center gap-2 rounded-pill border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-semibold tracking-[0.06em] text-primary-300 uppercase">
-                    <Sparkles size={13} aria-hidden />
-                    Built to feel alive
-                  </span>
-                  <h2 className="mt-4 mb-0 bg-gradient-to-b from-white to-white/45 bg-clip-text font-display text-4xl font-extrabold tracking-[-0.02em] text-transparent sm:text-5xl">
-                    Learning, in motion
-                  </h2>
-                  <p className="mt-4 mb-0 max-w-md leading-relaxed text-white/65">
-                    Skillder is a living deck of people. Swipe through real members, match on skills
-                    that fit each other, and turn a first message into a booked session.
-                  </p>
-                  <div className="mt-8">
-                    {/* Always-dark panel, so pin the button white for contrast. */}
-                    <Button
-                      asChild
-                      size="lg"
-                      className="border-white bg-white text-primary-700 hover:bg-white/90"
-                    >
-                      <Link to={primaryHref}>
-                        {primaryLabel}
-                        <ArrowRight size={18} aria-hidden />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="relative min-h-[280px] flex-1 md:min-h-0">
-                  <SplineScene scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode" />
-                </div>
-              </div>
-            </Card>
-          </ScrollReveal>
-        </div>
-      </section>
-
       {/* Features */}
       <section id="features" className="border-t border-border bg-surface py-20">
         <div className="container-page">
@@ -353,34 +799,43 @@ const HomePage = () => {
           </ScrollReveal>
           <ScrollReveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
             {FEATURES.map(({ icon: Icon, title, body, colors }) => (
-              // Wrapper carries the glow: it must NOT clip, while the Card
-              // inside still needs overflow-hidden for its gradient.
-              <div key={title} className="relative h-full rounded-lg">
-                <GlowingEffect
-                  spread={40}
-                  glow
-                  proximity={64}
-                  inactiveZone={0.01}
-                  borderWidth={2}
-                />
-                <Card className="relative h-full overflow-hidden p-6">
-                  <AnimatedGradient colors={colors} speed={0.05} blur="medium" />
-                  <div className="relative z-10 backdrop-blur-sm">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-soft text-primary-600">
-                      <Icon size={20} aria-hidden />
-                    </span>
-                    <h3 className="mt-4 mb-2 text-lg font-bold text-ink">{title}</h3>
-                    <p className="m-0 text-sm leading-relaxed text-muted">{body}</p>
-                  </div>
-                </Card>
-              </div>
+              <ParallaxCard key={title} tiltAmount={8}>
+                <div className="relative h-full rounded-2xl overflow-hidden border border-white/10 shadow-xl">
+                  <GlowingEffect
+                    spread={40}
+                    glow
+                    proximity={64}
+                    inactiveZone={0.01}
+                    borderWidth={2}
+                  />
+                  <Card className="relative h-full overflow-hidden p-6 border-none bg-black/40 backdrop-blur-xl">
+                    <AnimatedGradient colors={colors} speed={0.05} blur="medium" />
+                    <div className="relative z-10 backdrop-blur-sm">
+                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-primary-400 border border-white/15 shadow-md">
+                        <Icon size={22} aria-hidden />
+                      </span>
+                      <h3 className="mt-5 mb-2 text-lg font-bold text-ink">{title}</h3>
+                      <p className="m-0 text-sm leading-relaxed text-muted">{body}</p>
+                    </div>
+                  </Card>
+                </div>
+              </ParallaxCard>
             ))}
           </ScrollReveal>
         </div>
       </section>
 
+      {/* 3D Robot Interactive Experience Section */}
+      <RobotExperienceSection />
+
+      {/* Skillder Power-Ups Section */}
+      <PowerUpsSection />
+
+      {/* Safety & Trust Section */}
+      <SafetySection />
+
       {/* How it works */}
-      <section id="how" className="py-20">
+      <section id="how" className="py-20 border-t border-border">
         <div className="container-page">
           <ScrollReveal>
             <SectionHeading
@@ -391,82 +846,29 @@ const HomePage = () => {
           </ScrollReveal>
           <ScrollReveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
             {STEPS.map((step, i) => (
-              <div key={step.title} className="relative h-full rounded-lg">
-                <GlowingEffect
-                  spread={40}
-                  glow
-                  proximity={64}
-                  inactiveZone={0.01}
-                  borderWidth={2}
-                />
-                <Card className="relative h-full overflow-hidden p-6">
-                  <AnimatedGradient colors={step.colors} speed={0.05} blur="medium" />
-                  <div className="relative z-10 backdrop-blur-sm">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary font-display text-base font-bold text-white shadow-glow">
-                      {i + 1}
-                    </span>
-                    <h3 className="mt-4 mb-2 text-base font-bold text-ink">{step.title}</h3>
-                    <p className="m-0 text-sm leading-relaxed text-muted">{step.body}</p>
-                  </div>
-                </Card>
-              </div>
+              <ParallaxCard key={step.title} tiltAmount={8}>
+                <div className="relative h-full rounded-2xl overflow-hidden border border-white/10 shadow-xl">
+                  <GlowingEffect
+                    spread={40}
+                    glow
+                    proximity={64}
+                    inactiveZone={0.01}
+                    borderWidth={2}
+                  />
+                  <Card className="relative h-full overflow-hidden p-6 border-none bg-black/40 backdrop-blur-xl">
+                    <AnimatedGradient colors={step.colors} speed={0.05} blur="medium" />
+                    <div className="relative z-10 backdrop-blur-sm">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-primary font-display text-base font-extrabold text-white shadow-glow">
+                        {i + 1}
+                      </span>
+                      <h3 className="mt-5 mb-2 text-base font-bold text-ink">{step.title}</h3>
+                      <p className="m-0 text-sm leading-relaxed text-muted">{step.body}</p>
+                    </div>
+                  </Card>
+                </div>
+              </ParallaxCard>
             ))}
           </ScrollReveal>
-        </div>
-      </section>
-
-      {/* Premium */}
-      <section id="premium" className="border-t border-border bg-surface py-20">
-        <div className="container-page">
-          <Card className="relative overflow-hidden p-0">
-            <AnimatedGradient
-              colors={['#6E45F2', '#B65EE3', '#FB5E40']}
-              speed={0.05}
-              blur="medium"
-            />
-            <div className="relative z-10 grid lg:grid-cols-2 backdrop-blur-sm">
-              <div className="p-8 sm:p-10">
-                <span className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-3.5 py-1 text-xs font-bold tracking-[0.06em] text-white uppercase">
-                  <Crown size={13} aria-hidden />
-                  Premium
-                </span>
-                <h2 className="mt-4 mb-2 font-display text-3xl font-extrabold tracking-[-0.02em] text-ink">
-                  Go further, faster
-                </h2>
-                <p className="m-0 mb-6 text-muted">
-                  Skillder is free forever. Upgrade when you want more reach and more control over
-                  who you meet.
-                </p>
-                <ul className="m-0 mb-8 flex list-none flex-col gap-3 p-0">
-                  {PREMIUM_PERKS.map((perk) => (
-                    <li key={perk} className="flex items-start gap-3 text-sm text-ink-2">
-                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success-bg text-success-fg">
-                        <Check size={13} aria-hidden />
-                      </span>
-                      {perk}
-                    </li>
-                  ))}
-                </ul>
-                <Button asChild size="lg">
-                  <Link to={isAuthenticated ? '/app/premium' : '/auth'}>
-                    <Crown size={18} aria-hidden />
-                    Go Premium
-                  </Link>
-                </Button>
-              </div>
-              <div className="flex items-center justify-center bg-gradient-soft/50 p-8 sm:p-10 backdrop-blur-md">
-                <div className="flex flex-col items-center gap-4 text-center">
-                  <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-primary text-white shadow-glow">
-                    <Zap size={30} aria-hidden />
-                  </span>
-                  <p className="m-0 font-display text-5xl font-extrabold text-ink">Unlimited</p>
-                  <p className="m-0 max-w-[240px] text-sm text-muted">
-                    Swipe as much as you like and never miss someone who already liked you.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
         </div>
       </section>
 
@@ -502,6 +904,9 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* About Us & Visionary Founder Section (Bottom) */}
+      <AboutUsSection />
+
       {/* Footer */}
       <footer className="border-t border-border bg-surface">
         <div className="container-page flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
@@ -511,8 +916,17 @@ const HomePage = () => {
             <a href="#features" className="transition-colors hover:text-ink">
               Features
             </a>
-            <a href="#how" className="transition-colors hover:text-ink">
-              How it works
+            <a href="#passport" className="transition-colors hover:text-ink">
+              Passport
+            </a>
+            <a href="#powerups" className="transition-colors hover:text-ink">
+              Power-Ups
+            </a>
+            <a href="#safety" className="transition-colors hover:text-ink">
+              Safety
+            </a>
+            <a href="#about" className="transition-colors hover:text-ink">
+              About Us
             </a>
             <Link to="/browse" className="transition-colors hover:text-ink">
               Browse

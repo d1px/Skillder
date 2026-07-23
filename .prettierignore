@@ -3,3 +3,10 @@ design-prototype/
 dist/
 coverage/
 .husky/
+
+# Local working docs (git-ignored, not part of the repo)
+DEPLOYMENT_PLAN.md
+AGENT_*.md
+COLLABORATION.md
+CLAUDE.md
+antigravity.md

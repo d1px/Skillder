@@ -591,7 +591,7 @@ export const SEED_LISTINGS: (CreateListingInput & { ownerEmail: string })[] = [
     ownerEmail: 'sofia@skillder.app',
     title: 'Pasta from scratch: dough, shapes, sauces',
     blurb:
-      'Nonna-taught, opinions are strong. We make tagliatelle, cacio e pepe, and a ragù base you can riff on for months.',
+      'Taught by my nonna, opinions are strong. We make tagliatelle, cacio e pepe, and a ragù base you can riff on for months.',
     category: 'cooking',
     format: 'In-Person',
     looking: ['Illustrator', 'Brand strategy'],
@@ -885,7 +885,7 @@ export const SEED_SESSIONS: SeedSession[] = [
     review: {
       reviewer: 'rahul@skillder.app',
       rating: 5,
-      text: 'Top-notch session, highly recommend.',
+      text: 'Top notch session, highly recommend.',
     },
   },
   {

@@ -11,6 +11,10 @@ const buttonVariants = cva(
         // Gradient CTA with glow + shine sweep on hover (prototype .btn-primary)
         primary:
           'bg-gradient-primary text-white shadow-glow after:pointer-events-none after:absolute after:inset-0 after:-translate-x-[110%] after:rounded-[inherit] after:bg-[linear-gradient(120deg,transparent_30%,rgba(255,255,255,0.25)_50%,transparent_70%)] after:transition-transform after:duration-[600ms] after:ease-out hover:-translate-y-0.5 hover:shadow-glow-strong hover:after:translate-x-[110%]',
+        gradient:
+          'gradient-button text-white shadow-glow hover:-translate-y-0.5 hover:shadow-glow-strong',
+        'gradient-variant':
+          'gradient-button gradient-button-variant text-white shadow-glow hover:-translate-y-0.5 hover:shadow-glow-strong',
         // Ink block (prototype .btn-solid)
         solid: 'bg-ink text-canvas hover:-translate-y-px hover:bg-ink-2',
         // Outlined on surface (prototype .btn-secondary)

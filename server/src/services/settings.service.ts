@@ -19,7 +19,7 @@ export const getAppSettings = async (): Promise<AppSettingsDto> => {
 export const setForcedTheme = async (forcedTheme: AppTheme | null): Promise<AppSettingsDto> => {
   await AppSettings.updateOne({ key: 'app' }, { $set: { forcedTheme } }, { upsert: true });
 
-  logger.info({ forcedTheme }, 'App-wide theme changed by admin');
+  logger.info({ forcedTheme }, 'App wide theme changed by admin');
   emitToAll('settings:theme', { forcedTheme });
 
   return toDto(forcedTheme);

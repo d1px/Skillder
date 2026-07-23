@@ -1,5 +1,6 @@
 import { type DiscoverProfile } from '@skillder/shared';
 import { MapPin, Sparkles, Target } from 'lucide-react';
+import { AnimatedGradient } from '@/components/animated-gradient';
 import { Avatar, gradientFor } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/ui/star-rating';
@@ -25,26 +26,33 @@ const compatibilityTone = (score: number): string => {
  * drag/gesture state and passes a settled profile in.
  */
 const SwipeCard = ({ profile }: { profile: DiscoverProfile }) => (
-  <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-lg">
+  <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-lg">
     {/* Header: gradient banner with avatar + compatibility */}
     <div className="relative h-[168px] shrink-0 bg-gradient-primary">
-      <div className="absolute inset-0 bg-gradient-mesh opacity-60" aria-hidden />
+      <div className="absolute inset-0 overflow-hidden">
+        <AnimatedGradient
+          colors={['#6E45F2', '#B65EE3', '#FB5E40', '#34D7A8']}
+          speed={0.05}
+          blur="medium"
+        />
+        <div className="absolute inset-0 bg-gradient-mesh opacity-60" aria-hidden />
+      </div>
       {profile.isPremium && (
-        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-pill bg-black/25 px-2.5 py-1 font-display text-[11px] font-bold text-white backdrop-blur-sm">
+        <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 rounded-pill bg-black/25 px-2.5 py-1 font-display text-[11px] font-bold text-white backdrop-blur-sm">
           <Sparkles size={11} aria-hidden />
           Premium
         </span>
       )}
       <span
         className={cn(
-          'absolute top-3 right-3 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 font-display text-xs font-bold shadow-sm',
+          'absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 font-display text-xs font-bold shadow-sm',
           compatibilityTone(profile.compatibility),
         )}
         title="How well your skills trade"
       >
         {profile.compatibility}% match
       </span>
-      <div className="absolute -bottom-9 left-6">
+      <div className="absolute -bottom-9 left-6 z-10">
         <Avatar
           name={profile.name}
           initials={initialsOf(profile.name)}

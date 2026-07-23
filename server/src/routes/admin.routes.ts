@@ -24,7 +24,7 @@ adminRouter.use(requireAuth, requireRole('admin'));
 
 adminRouter.get('/stats', adminController.stats);
 
-// App-wide theme: force light/dark on everyone, or null to hand the choice back.
+// App wide theme: force light/dark on everyone, or null to hand the choice back.
 adminRouter.patch(
   '/theme',
   validate({ body: updateForcedThemeSchema }),
