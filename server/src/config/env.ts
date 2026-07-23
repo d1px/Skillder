@@ -1,5 +1,6 @@
 import { config } from 'dotenv';
 import { z } from 'zod';
+import { formatReadinessErrors, productionReadinessErrors } from './production-checks.js';
 
 config({ quiet: true });
 
@@ -22,6 +23,15 @@ const envSchema = z.object({
    * front end pointed at this API.
    */
   CORS_EXTRA_ORIGINS: z.string().default(''),
+  /**
+   * Waives the production readiness checks for managed services (database,
+   * SMTP, Cloudinary). Intended for throwaway demos. The JWT secret check is
+   * never waived. See config/production-checks.ts.
+   */
+  ALLOW_INCOMPLETE_PRODUCTION: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
   /** Signs the 15-minute access JWTs. Min 32 chars of entropy. */
@@ -84,7 +94,21 @@ export const isDev = env.NODE_ENV === 'development';
 export const isTest = env.NODE_ENV === 'test';
 export const isProd = env.NODE_ENV === 'production';
 
-if (isProd && env.JWT_ACCESS_SECRET === DEV_ACCESS_SECRET) {
-  process.stderr.write('JWT_ACCESS_SECRET must be set to a real secret in production.\n');
-  process.exit(1);
+if (isProd) {
+  const problems = productionReadinessErrors(
+    {
+      MONGO_URI: env.MONGO_URI,
+      CLIENT_ORIGIN: env.CLIENT_ORIGIN,
+      SMTP_URL: env.SMTP_URL,
+      CLOUDINARY_URL: env.CLOUDINARY_URL,
+      JWT_ACCESS_SECRET: env.JWT_ACCESS_SECRET,
+      ALLOW_INCOMPLETE_PRODUCTION: env.ALLOW_INCOMPLETE_PRODUCTION,
+    },
+    DEV_ACCESS_SECRET,
+  );
+
+  if (problems.length > 0) {
+    process.stderr.write(formatReadinessErrors(problems));
+    process.exit(1);
+  }
 }
