@@ -13,6 +13,8 @@ export default tseslint.config(
       '**/node_modules/**',
       'design-prototype/**',
       '.husky/**',
+      // Plain node build scripts, outside the typed app projects.
+      '**/scripts/**',
     ],
   },
   js.configs.recommended,
