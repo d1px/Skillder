@@ -53,6 +53,18 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: 'privacy',
+        lazy: async () => ({
+          Component: (await import('@/features/legal/privacy-page')).PrivacyPage,
+        }),
+      },
+      {
+        path: 'terms',
+        lazy: async () => ({
+          Component: (await import('@/features/legal/terms-page')).TermsPage,
+        }),
+      },
+      {
         path: 'browse',
         lazy: async () => ({
           Component: (await import('@/features/listings/browse-page')).BrowsePage,
@@ -152,6 +164,14 @@ export const router = createBrowserRouter([
             ],
           },
         ],
+      },
+      // Catch all. Must stay LAST: React Router matches in order, so anything
+      // below this would be unreachable.
+      {
+        path: '*',
+        lazy: async () => ({
+          Component: (await import('@/features/errors/not-found-page')).NotFoundPage,
+        }),
       },
     ],
   },

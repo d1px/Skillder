@@ -931,6 +931,12 @@ const HomePage = () => {
             <Link to="/browse" className="transition-colors hover:text-ink">
               Browse
             </Link>
+            <Link to="/privacy" className="transition-colors hover:text-ink">
+              Privacy
+            </Link>
+            <Link to="/terms" className="transition-colors hover:text-ink">
+              Terms
+            </Link>
           </nav>
         </div>
         <div className="container-page pb-8">

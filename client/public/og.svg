@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <!-- Square on purpose: the renderer pads non-square SVGs to a square canvas,
+       which made the crop offset guesswork. Content sits in the middle 630px
+       band (y 285..915), so a centred 1200x630 crop lands exactly on it. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0A1A" />
+      <stop offset="1" stop-color="#15132A" />
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6E45F2" />
+      <stop offset=".5" stop-color="#B65EE3" />
+      <stop offset="1" stop-color="#FB5E40" />
+    </linearGradient>
+    <radialGradient id="glowA" cx="50%" cy="50%">
+      <stop offset="0" stop-color="#6E45F2" stop-opacity=".55" />
+      <stop offset="1" stop-color="#6E45F2" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%">
+      <stop offset="0" stop-color="#FB5E40" stop-opacity=".4" />
+      <stop offset="1" stop-color="#FB5E40" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="1200" fill="url(#bg)" />
+  <circle cx="200" cy="420" r="360" fill="url(#glowA)" />
+  <circle cx="1030" cy="820" r="340" fill="url(#glowB)" />
+
+  <rect x="80" y="352" width="64" height="64" rx="16" fill="url(#brand)" />
+  <path d="M116 366 96 400h14l-4 22 20-34h-14l4-22z" fill="#fff" />
+  <text x="164" y="408" font-family="Helvetica, Arial, sans-serif" font-size="42"
+        font-weight="700" fill="#F4F2FA">Skillder</text>
+
+  <text x="80" y="562" font-family="Helvetica, Arial, sans-serif" font-size="82"
+        font-weight="700" fill="#F4F2FA">Swipe. Match.</text>
+  <text x="80" y="654" font-family="Helvetica, Arial, sans-serif" font-size="82"
+        font-weight="700" fill="url(#brand)">Trade skills.</text>
+
+  <text x="80" y="726" font-family="Helvetica, Arial, sans-serif" font-size="30"
+        fill="#9892B5">Teach what you know. Learn what you want.</text>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="600">
+    <rect x="80" y="782" width="176" height="52" rx="26" fill="#6E45F2" fill-opacity=".18" stroke="#6E45F2" stroke-opacity=".45" />
+    <text x="108" y="815" fill="#B098FF">Peer to peer</text>
+    <rect x="272" y="782" width="196" height="52" rx="26" fill="#14B987" fill-opacity=".16" stroke="#34D7A8" stroke-opacity=".4" />
+    <text x="300" y="815" fill="#4DE4B8">Free to join</text>
+    <rect x="484" y="782" width="214" height="52" rx="26" fill="#FB5E40" fill-opacity=".16" stroke="#FB5E40" stroke-opacity=".4" />
+    <text x="512" y="815" fill="#FF8870">Real sessions</text>
+  </g>
+</svg>

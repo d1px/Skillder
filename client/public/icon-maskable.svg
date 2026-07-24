@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6E45F2" />
+      <stop offset=".5" stop-color="#B65EE3" />
+      <stop offset="1" stop-color="#FB5E40" />
+    </linearGradient>
+  </defs>
+  <!-- Full bleed: Android crops maskable icons to a circle, so the gradient
+       must reach every edge and the bolt must sit inside the safe 80% -->
+  <rect width="512" height="512" fill="url(#g)" />
+  <path d="M272 141 176 294h64l-19 102 96-153h-64l19-102z" fill="#fff" />
+</svg>
