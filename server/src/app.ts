@@ -2,12 +2,14 @@ import { join, resolve } from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors, { type CorsOptions } from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env, isProd, isTest } from './config/env.js';
 import { logger } from './config/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { sanitizeInput } from './middleware/sanitize.js';
+import { ApiError } from './utils/api-error.js';
 import { adminRouter } from './routes/admin.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { billingRouter } from './routes/billing.routes.js';
@@ -48,6 +50,19 @@ const allowedOrigins = new Set(
  * Requests with no Origin header (same origin navigation, curl, server to
  * server) are allowed through, matching the previous behaviour.
  */
+/**
+ * Blanket API limiter. Skipped under test for the same reason the auth limiters
+ * are: rate limiting is configuration, not logic worth making tests flaky over.
+ */
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => isTest,
+  handler: (_req, _res, next) => next(ApiError.tooManyRequests('Slow down and try again shortly')),
+});
+
 const corsOrigin: NonNullable<CorsOptions['origin']> = (origin, callback) => {
   if (!origin || allowedOrigins.has(origin)) {
     callback(null, true);
@@ -73,6 +88,13 @@ export const createApp = (): Express => {
 
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
+  // Blanket limiter for the whole API. The auth routes add their own, far
+  // stricter limits on top; this one only exists so the REST of the surface
+  // (swipes, messages, uploads) is not wide open to a scripted client. The
+  // ceiling is deliberately generous: a real session polls and chats happily
+  // under it, and `trust proxy` above means the count is keyed on the real
+  // client IP rather than the proxy's.
+  app.use('/api', apiLimiter);
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
