@@ -96,7 +96,11 @@ const AnimatedGradient = ({
               cy="50"
               r="50"
               fill={colors[index]}
-              className="opacity-30 dark:opacity-[0.15]"
+              // Light mode used to be twice as strong as dark (0.30 vs 0.15).
+              // On a light card that saturates the surface and drags body text
+              // under the contrast floor, so the blobs are now the quieter of
+              // the two. They still read as colour, just as a tint.
+              className="opacity-[0.28] dark:opacity-[0.18]"
             />
           </svg>
         ))}

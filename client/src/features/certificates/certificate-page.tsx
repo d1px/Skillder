@@ -68,7 +68,8 @@ const CertificatePage = () => {
 
           <div className="relative">
             <div className="flex items-center justify-center gap-2.5">
-              <Logo size={30} showWord={false} />
+              {/* Printable diploma: the mark must not be a link. */}
+              <Logo size={30} showWord={false} to={null} />
               <span className="font-display text-sm font-bold tracking-[0.35em] text-[#23203a] uppercase">
                 Skillder
               </span>

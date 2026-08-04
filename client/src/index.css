@@ -303,6 +303,10 @@
   --shadow-glow: var(--shadow-glow);
   --shadow-glow-strong: var(--shadow-glow-strong);
   --shadow-glow-coral: var(--shadow-glow-coral);
+
+  /* Must live in `@theme inline`: the value is emitted literally, so
+     `--duration` resolves against the button rather than against :root. */
+  --animate-star-btn: star-btn calc(var(--duration) * 1s) linear infinite;
 }
 
 /* ========================================================================
@@ -310,6 +314,23 @@
    ======================================================================== */
 
 @layer base {
+  /* In-page jumps (the header's Features link, the footer anchors) glide
+     instead of teleporting. `scroll-margin-top` keeps the sticky header from
+     covering the heading it just scrolled to. */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
   body {
     font-family: var(--font-body);
     background: var(--color-bg);
@@ -559,6 +580,15 @@
 /* ========================================================================
    6. KEYFRAMES
    ======================================================================== */
+
+@keyframes star-btn {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
 
 @keyframes floaty-scale {
   0%,
@@ -879,4 +909,79 @@
   --border-angle: 210deg;
   --border-color-1: hsla(285, 95%, 75%, 0.4);
   --border-color-2: hsla(16, 95%, 70%, 0.85);
+}
+
+/* ------------------------------------------------------------------------
+   Price shine
+
+   The text equivalent of the shine sweep on .btn-primary. A bright brand
+   coloured band lives inside the text's own gradient, parked off to the right,
+   and slides through the numerals on hover.
+
+   Done with background-position rather than an overlay element on purpose: an
+   overlay would sit ON TOP of the glyphs and wash them out, where this travels
+   THROUGH them. At rest the visible window is solid ink, so the price looks
+   exactly as it did before anyone hovers.
+   ------------------------------------------------------------------------ */
+
+.price-shine {
+  display: inline-block;
+  cursor: pointer;
+  background-image: linear-gradient(
+    100deg,
+    var(--color-ink) 0%,
+    var(--color-ink) 40%,
+    #6e45f2 46%,
+    #b65ee3 50%,
+    #fb5e40 54%,
+    var(--color-ink) 60%,
+    var(--color-ink) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition:
+    background-position 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.3s ease;
+  will-change: transform, background-position;
+}
+
+[data-theme='dark'] .price-shine {
+  background-image: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #ffffff 40%,
+    #9577ff 46%,
+    #e080ff 50%,
+    #ff8870 54%,
+    #ffffff 60%,
+    #ffffff 100%
+  );
+}
+
+.price-shine:hover,
+.group\/tier:hover .price-shine,
+.group\/price:hover .price-shine {
+  background-position: 0 0;
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 4px 14px rgba(110, 69, 242, 0.45));
+}
+
+.price-shine:active {
+  transform: translateY(0px) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-shine {
+    transition: none;
+  }
+  .group\/tier:hover .price-shine,
+  .group\/price:hover .price-shine,
+  .price-shine:hover {
+    transform: none;
+    filter: none;
+  }
 }

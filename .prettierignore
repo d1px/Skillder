@@ -6,6 +6,8 @@ coverage/
 
 # Local working docs (git-ignored, not part of the repo)
 DEPLOYMENT_PLAN.md
+AZURE_DEPLOY.md
+SERVICES_SETUP.md
 AGENT_*.md
 COLLABORATION.md
 CLAUDE.md

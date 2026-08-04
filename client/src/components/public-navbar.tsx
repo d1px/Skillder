@@ -27,9 +27,7 @@ const PublicNavbar = () => {
       )}
     >
       <div className="container-page flex h-[72px] items-center justify-between gap-4">
-        <Link to="/" aria-label="Skillder home" className="no-underline">
-          <Logo size={32} />
-        </Link>
+        <Logo size={32} />
 
         <nav className="hidden gap-1 sm:flex" aria-label="Main">
           <Link

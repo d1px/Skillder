@@ -17,9 +17,7 @@ const NotFoundPage = () => {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas px-6 text-center">
-      <Link to="/" aria-label="Skillder home" className="no-underline">
-        <Logo size={34} />
-      </Link>
+      <Logo size={34} />
 
       <p className="m-0 font-display text-[64px] leading-none font-extrabold text-primary-500">
         404

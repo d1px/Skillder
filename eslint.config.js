@@ -13,6 +13,8 @@ export default tseslint.config(
       '**/node_modules/**',
       'design-prototype/**',
       '.husky/**',
+      '**/android/**',
+      '**/capacitor.config.ts',
       // Plain node build scripts, outside the typed app projects.
       '**/scripts/**',
     ],
@@ -23,7 +25,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['eslint.config.js'],
+          allowDefaultProject: ['eslint.config.js', 'client/capacitor.config.ts'],
         },
         tsconfigRootDir: import.meta.dirname,
       },

@@ -1,6 +1,7 @@
 import { type ApiEnvelope, type AppSettingsDto, type MatchDto } from '@skillder/shared';
 import { lazy, Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { ScrollToHash } from '@/app/scroll-to-hash';
 import { LoadingScreen } from '@/components/loading-screen';
 import { useRealtime } from '@/features/chat/use-realtime';
 import { api } from '@/lib/api';
@@ -44,6 +45,7 @@ const RealtimeLayer = () => {
 
   return (
     <>
+      <ScrollToHash />
       {/* Branded fallback while a lazy route chunk loads. */}
       <Suspense fallback={<LoadingScreen />}>
         <Outlet />

@@ -8,7 +8,6 @@ import {
   Activity,
   Ban,
   Bell,
-  Calendar as CalendarIcon,
   CalendarCheck,
   ChevronDown,
   ChevronRight,
@@ -16,18 +15,14 @@ import {
   Crown,
   Eye,
   Flag,
-  Globe,
   LayoutDashboard,
   LayoutList,
   LogOut,
-  Moon,
-  RotateCcw,
   Search,
   Settings,
   ShieldAlert,
   Sparkles,
   Star,
-  Sun,
   Trash2,
   Users,
   Zap,
@@ -45,7 +40,6 @@ import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { logoutRequest } from '@/features/auth/api';
 import { useAuthStore } from '@/stores/auth-store';
-import { useThemeStore } from '@/stores/theme-store';
 import {
   useAdminListings,
   useAdminReports,
@@ -53,7 +47,6 @@ import {
   useAdminUsers,
   useRemoveListing,
   useResolveReport,
-  useSetForcedTheme,
   useSuspendUser,
 } from './api';
 
@@ -68,7 +61,6 @@ const HORIZON_NAV = [
   { id: 'listings', label: 'Skill Marketplace', icon: LayoutList, badge: '12' },
   { id: 'reports', label: 'Safety & Reports Queue', icon: Flag, badge: '2' },
   { id: 'analytics', label: 'Analytics & SLA', icon: Activity },
-  { id: 'theme', label: 'System Theme Control', icon: Globe },
 ];
 
 const HorizonSidebar = ({
@@ -178,8 +170,6 @@ const HorizonHeader = ({
   onTabChange?: (tab: string) => void;
 }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const theme = useThemeStore((s) => s.theme);
-  const toggle = useThemeStore((s) => s.toggle);
   const me = useAuthStore((s) => s.user);
   const navigate = useNavigate();
 
@@ -221,14 +211,6 @@ const HorizonHeader = ({
         <button className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition-colors">
           <Bell size={16} />
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-indigo-500 ring-2 ring-black" />
-        </button>
-
-        {/* Dark / Light Mode Toggle */}
-        <button
-          onClick={toggle}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition-colors"
-        >
-          {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} />}
         </button>
 
         {/* Admin Avatar Hover Trigger Dropdown */}
@@ -335,23 +317,8 @@ const HorizonHeader = ({
                   )}
                 </div>
 
-                {/* Theme Toggle & Logout Footer */}
-                <div className="mt-4 border-t border-white/10 pt-3 flex flex-col gap-2">
-                  <button
-                    onClick={toggle}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-white/10 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      {theme === 'dark' ? (
-                        <Sun size={14} className="text-amber-400" />
-                      ) : (
-                        <Moon size={14} />
-                      )}
-                      System Theme
-                    </span>
-                    <span className="text-[10px] text-slate-400 capitalize">{theme} mode</span>
-                  </button>
-
+                {/* Logout Footer */}
+                <div className="mt-4 border-t border-white/10 pt-3">
                   <button
                     disabled={logoutMutation.isPending}
                     onClick={() => logoutMutation.mutate()}
@@ -929,140 +896,6 @@ const HorizonReportsTable = () => {
   );
 };
 
-/* ------------------------------------------------ SYSTEM THEME CONTROL --- */
-
-const HorizonThemeControl = () => {
-  const { data: forcedTheme } = useThemeStore((s) => ({ data: s.forcedTheme }));
-  const setForcedTheme = useSetForcedTheme();
-
-  return (
-    <Card className="relative overflow-hidden border border-white/10 bg-black/40 p-6 backdrop-blur-xl max-w-xl">
-      <h3 className="m-0 font-display text-base font-black text-white mb-1">
-        App wide theme control
-      </h3>
-      <p className="m-0 text-xs text-slate-400 mb-6">
-        Override or sync system color scheme across all connected platform devices.
-      </p>
-
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { key: 'dark', label: 'Force Dark', icon: Moon },
-          { key: 'light', label: 'Force Light', icon: Sun },
-          { key: null, label: 'User Choice', icon: RotateCcw },
-        ].map((item) => {
-          const Icon = item.icon;
-          const isSelected = forcedTheme === item.key;
-          return (
-            <button
-              key={String(item.key)}
-              disabled={setForcedTheme.isPending}
-              onClick={() => setForcedTheme.mutate(item.key as 'dark' | 'light' | null)}
-              className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-xs font-bold transition-all ${
-                isSelected
-                  ? 'border-indigo-500 bg-indigo-600/30 text-white shadow-lg shadow-indigo-500/20'
-                  : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <Icon size={20} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </Card>
-  );
-};
-
-/* ------------------------------------------------ HORIZON UI MINI WIDGETS --- */
-
-const HorizonCalendarWidget = () => (
-  <Card className="relative overflow-hidden border border-white/10 bg-black/40 p-5 backdrop-blur-xl">
-    <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-      <div className="flex items-center gap-2 font-display text-sm font-bold text-white">
-        <CalendarIcon size={16} className="text-indigo-400" />
-        July 2026 Audit Schedule
-      </div>
-      <span className="text-[10px] font-extrabold text-indigo-400 uppercase">Q3 Cycle</span>
-    </div>
-
-    <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-400">
-      <span>Mo</span>
-      <span>Tu</span>
-      <span>We</span>
-      <span>Th</span>
-      <span>Fr</span>
-      <span>Sa</span>
-      <span>Su</span>
-    </div>
-    <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-300">
-      {Array.from({ length: 31 }, (_, i) => {
-        const day = i + 1;
-        const isToday = day === 22;
-        return (
-          <div
-            key={day}
-            className={`py-1.5 rounded-lg ${
-              isToday
-                ? 'bg-indigo-600 text-white font-black shadow-lg shadow-indigo-600/30'
-                : 'hover:bg-white/5'
-            }`}
-          >
-            {day}
-          </div>
-        );
-      })}
-    </div>
-  </Card>
-);
-
-const HorizonTeamWidget = () => (
-  <Card className="relative overflow-hidden border border-white/10 bg-black/40 p-5 backdrop-blur-xl">
-    <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
-      <h4 className="m-0 font-display text-xs font-extrabold text-white uppercase tracking-wider">
-        Active Security Admins
-      </h4>
-      <Badge className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[9px]">
-        3 Online
-      </Badge>
-    </div>
-
-    <div className="flex flex-col gap-3">
-      {[
-        {
-          name: 'Antigravity Executive',
-          role: 'Super Admin',
-          avatar: 'AE',
-          color: 'bg-indigo-600',
-        },
-        { name: 'Alex Rivera', role: 'Security Mod', avatar: 'AR', color: 'bg-violet-600' },
-        {
-          name: 'Elena Rostova',
-          role: 'Compliance Officer',
-          avatar: 'ER',
-          color: 'bg-emerald-600',
-        },
-      ].map((admin) => (
-        <div key={admin.name} className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Avatar
-              name={admin.name}
-              initials={admin.avatar}
-              size={30}
-              ring
-              className={admin.color}
-            />
-            <div>
-              <div className="text-xs font-bold text-white">{admin.name}</div>
-              <div className="text-[10px] text-slate-400">{admin.role}</div>
-            </div>
-          </div>
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-        </div>
-      ))}
-    </div>
-  </Card>
-);
-
 /* ------------------------------------------------ MAIN ADMIN PAGE --- */
 
 export function AdminPage() {
@@ -1074,7 +907,6 @@ export function AdminPage() {
     listings: 'Skill Marketplace Control',
     reports: 'Safety & Report Queue',
     analytics: 'Analytics & System SLA',
-    theme: 'Platform Theme Governance',
   };
 
   return (
@@ -1150,12 +982,6 @@ export function AdminPage() {
                 <HorizonRevenueChart />
                 <HorizonTrafficGauge />
               </div>
-            </ScrollReveal>
-          )}
-
-          {activeTab === 'theme' && (
-            <ScrollReveal animation="slide-up">
-              <HorizonThemeControl />
             </ScrollReveal>
           )}
         </main>

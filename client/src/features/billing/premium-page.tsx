@@ -5,6 +5,7 @@ import { AppHeader } from '@/components/app-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ShaderAnimation } from '@/components/ui/shader-lines';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getApiError } from '@/lib/api';
 import { useCancelSubscription, useSubscribe, useSubscription } from './api';
@@ -84,6 +85,7 @@ const PremiumPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-canvas">
+      <ShaderAnimation />
       <AnimatedGradient colors={['#6E45F2', '#B65EE3', '#FB5E40']} speed={0.04} blur="heavy" />
       <AppHeader />
 
@@ -121,9 +123,9 @@ const PremiumPage = () => {
                       onClick={() =>
                         tier.id !== 'free' && setSelectedTier(tier.id as 'gold' | 'platinum')
                       }
-                      className={`relative overflow-hidden flex flex-col justify-between p-6 backdrop-blur-xl border transition-all cursor-pointer ${
+                      className={`group/tier relative overflow-hidden flex flex-col justify-between p-6 backdrop-blur-xl border transition-all duration-300 hover:-translate-y-2 hover:scale-[1.025] hover:shadow-glow cursor-pointer ${
                         tier.color
-                      } ${isSelected ? 'ring-2 ring-primary-500 scale-[1.02]' : 'hover:border-white/20'}`}
+                      } ${isSelected ? 'ring-2 ring-primary-500 scale-[1.02]' : 'hover:border-white/30'}`}
                     >
                       <div>
                         <div className="flex items-center justify-between">
@@ -135,11 +137,17 @@ const PremiumPage = () => {
                           </Badge>
                         </div>
 
-                        <div className="mt-4 flex items-baseline gap-1">
-                          <span className="font-display text-3xl font-extrabold text-white">
-                            {tier.price}
-                          </span>
-                          <span className="text-xs text-muted">{tier.period}</span>
+                        {/* Interactive price button box */}
+                        <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 transition-all duration-300 group-hover/tier:border-white/30 group-hover/tier:bg-black/60">
+                          <div className="flex items-baseline gap-1 group/price">
+                            <span className="price-shine font-display text-3xl font-extrabold text-white">
+                              {tier.price}
+                            </span>
+                            <span className="text-xs text-muted">{tier.period}</span>
+                          </div>
+                          <Badge className="bg-white/10 text-[10px] text-white border border-white/20 uppercase">
+                            {tier.id === 'free' ? 'Basic' : 'Priority'}
+                          </Badge>
                         </div>
 
                         <ul className="mt-6 flex flex-col gap-2.5 p-0 list-none text-xs text-slate-200">

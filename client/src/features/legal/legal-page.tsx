@@ -39,9 +39,7 @@ export const LegalPage = ({ title, updated, intro, children }: LegalPageProps) =
   <div className="min-h-screen bg-canvas">
     <header className="border-b border-border">
       <div className="container-page flex items-center justify-between py-4">
-        <Link to="/" aria-label="Skillder home" className="no-underline">
-          <Logo size={32} />
-        </Link>
+        <Logo size={32} />
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Button asChild variant="secondary" size="sm">

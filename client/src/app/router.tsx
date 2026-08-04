@@ -65,6 +65,15 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        // Public pricing. `/app/premium` is the signed in page that actually
+        // takes payment; this one exists so the tiers can be read without an
+        // account.
+        path: 'subscription',
+        lazy: async () => ({
+          Component: (await import('@/features/billing/subscription-page')).SubscriptionPage,
+        }),
+      },
+      {
         path: 'browse',
         lazy: async () => ({
           Component: (await import('@/features/listings/browse-page')).BrowsePage,
@@ -157,9 +166,10 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: 'admin',
-                lazy: async () => ({
-                  Component: (await import('@/features/admin/admin-page')).AdminPage,
-                }),
+                async lazy() {
+                  const { AdminPage } = await import('@/features/admin/admin-page');
+                  return { Component: AdminPage };
+                },
               },
             ],
           },

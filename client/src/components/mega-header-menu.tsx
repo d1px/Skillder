@@ -14,46 +14,7 @@ import { Link } from 'react-router';
 import { AnimatedGradient } from '@/components/animated-gradient';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-
-const TIERS = [
-  {
-    name: 'Skillder Free',
-    badge: 'Standard',
-    price: '$0 / mo',
-    color: 'from-slate-500/20 to-zinc-500/10 border-slate-500/30 text-slate-300',
-    barColor: 'bg-slate-400',
-    matchScore: 65,
-    perks: ['Unlimited Local Swipes', 'Basic Compatibility Scoring', 'Standard Chat Queue'],
-  },
-  {
-    name: 'Skillder Gold',
-    badge: 'Most Popular',
-    price: '$12 / mo',
-    color: 'from-amber-500/20 to-yellow-500/10 border-amber-500/30 text-amber-300',
-    barColor: 'bg-amber-400',
-    matchScore: 88,
-    perks: [
-      '5x Super Likes / 48 hrs',
-      '1x Free Monthly Boost',
-      'Global Location Switcher',
-      'See Who Liked You',
-    ],
-  },
-  {
-    name: 'Skillder Platinum',
-    badge: 'Ultimate Tier',
-    price: '$24 / mo',
-    color: 'from-violet-500/20 to-indigo-500/10 border-violet-500/30 text-violet-300',
-    barColor: 'bg-violet-400',
-    matchScore: 98,
-    perks: [
-      'Priority DM Previews',
-      'Unlimited Boosts',
-      'Verified Blue Checkmark',
-      'Custom AI Match Digest',
-    ],
-  },
-];
+import { TIERS } from '@/features/billing/tiers';
 
 export const MegaHeaderNav = () => {
   const [activeMenu, setActiveMenu] = useState<'tiers' | 'features' | 'location' | 'safety' | null>(
@@ -71,19 +32,22 @@ export const MegaHeaderNav = () => {
         onMouseEnter={() => setActiveMenu('tiers')}
         onMouseLeave={() => setActiveMenu(null)}
       >
-        <button
-          onClick={() => setActiveMenu(activeMenu === 'tiers' ? null : 'tiers')}
-          className={`flex items-center gap-1.5 font-semibold transition-colors ${
-            activeMenu === 'tiers' ? 'text-primary-500' : 'hover:text-ink'
+        {/* Hovering opens the comparison; clicking goes to the full page. */}
+        <Link
+          to="/subscription"
+          onClick={() => setActiveMenu(null)}
+          className={`flex items-center gap-1.5 font-semibold no-underline transition-colors ${
+            activeMenu === 'tiers' ? 'text-primary-500' : 'text-muted hover:text-ink'
           }`}
         >
-          <Crown size={15} className="text-amber-400" />
+          <Crown size={15} className="text-amber-400" aria-hidden />
           Subscription
           <ChevronDown
             size={14}
+            aria-hidden
             className={`transition-transform duration-200 ${activeMenu === 'tiers' ? 'rotate-180 text-primary-500' : ''}`}
           />
-        </button>
+        </Link>
 
         {activeMenu === 'tiers' && (
           <div className="absolute left-1/2 top-full z-50 mt-2 w-[720px] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/90 p-6 shadow-2xl backdrop-blur-2xl transition-all">
@@ -120,8 +84,11 @@ export const MegaHeaderNav = () => {
                         {tier.badge}
                       </Badge>
                     </div>
-                    <div className="mt-2 font-display text-xl font-extrabold text-white">
-                      {tier.price}
+                    <div className="mt-2 font-display text-xl font-extrabold text-white group/price cursor-pointer">
+                      <span className="price-shine">{tier.price}</span>
+                      <span className="ml-1 text-xs font-semibold text-slate-400">
+                        {tier.period}
+                      </span>
                     </div>
 
                     {/* Chart Meter */}
@@ -160,9 +127,9 @@ export const MegaHeaderNav = () => {
                   className="bg-gradient-primary text-white shadow-glow"
                   onClick={() => setActiveMenu(null)}
                 >
-                  <Link to="/app/premium">
-                    Upgrade Subscription
-                    <ArrowRight size={14} className="ml-1" />
+                  <Link to="/subscription">
+                    Compare all tiers
+                    <ArrowRight size={14} aria-hidden />
                   </Link>
                 </Button>
               </div>
@@ -177,18 +144,22 @@ export const MegaHeaderNav = () => {
         onMouseEnter={() => setActiveMenu('features')}
         onMouseLeave={() => setActiveMenu(null)}
       >
-        <button
-          onClick={() => setActiveMenu(activeMenu === 'features' ? null : 'features')}
-          className={`flex items-center gap-1.5 font-semibold transition-colors ${
-            activeMenu === 'features' ? 'text-primary-500' : 'hover:text-ink'
+        {/* Hovering opens the summary; clicking scrolls to the full feature
+            section on the landing page, from whatever route you are on. */}
+        <Link
+          to="/#features"
+          onClick={() => setActiveMenu(null)}
+          className={`flex items-center gap-1.5 font-semibold no-underline transition-colors ${
+            activeMenu === 'features' ? 'text-primary-500' : 'text-muted hover:text-ink'
           }`}
         >
           Features
           <ChevronDown
             size={14}
+            aria-hidden
             className={`transition-transform duration-200 ${activeMenu === 'features' ? 'rotate-180 text-primary-500' : ''}`}
           />
-        </button>
+        </Link>
 
         {activeMenu === 'features' && (
           <div className="absolute left-1/2 top-full z-50 mt-2 w-[420px] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/90 p-5 shadow-2xl backdrop-blur-2xl transition-all">
@@ -239,24 +210,24 @@ export const MegaHeaderNav = () => {
       </div>
 
       {/* Safety Link */}
-      <a
-        href="#safety"
+      <Link
+        to="/#safety"
         onMouseEnter={() => setActiveMenu(null)}
         onClick={() => setActiveMenu(null)}
-        className="transition-colors hover:text-ink font-semibold"
+        className="no-underline transition-colors hover:text-ink font-semibold"
       >
         Safety
-      </a>
+      </Link>
 
       {/* About Us Link */}
-      <a
-        href="#about"
+      <Link
+        to="/#about"
         onMouseEnter={() => setActiveMenu(null)}
         onClick={() => setActiveMenu(null)}
-        className="transition-colors hover:text-ink font-semibold"
+        className="no-underline transition-colors hover:text-ink font-semibold"
       >
         About Us
-      </a>
+      </Link>
     </div>
   );
 };

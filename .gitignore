@@ -32,3 +32,8 @@ Thumbs.db
 
 # Local tool state
 
+# Generated PDF Study Guides & Reports
+*.pdf
+Skillder_*.pdf
+# Mobile builds
+client/android/
